@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MondoPet – Thế giới đồ ăn & phụ kiện thú cưng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&amp;family=Lora:wght@600..700&amp;display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--brown:#684936;--brown2:#8A674F;--cream:#F3E8DB;--paper:#FFFCF7;--tan:#E4D0BB;--muted:#887568;--gold:#BD9568;--font-body:"Be Vietnam Pro",system-ui,sans-serif;--font-heading:"Lora",Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:#35271f;font:400 .9375rem/1.65 var(--font-body)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;background:var(--brown);color:white;font-weight:600;line-height:1.45}button.secondary{background:#EFE1D1;color:var(--brown)}button.danger{background:#a33c32}button:disabled{opacity:.5;cursor:not-allowed}
+header{background:var(--paper);border-bottom:1px solid var(--tan);position:sticky;top:0;z-index:5}.head{max-width:1180px;margin:auto;padding:15px 22px;display:flex;align-items:center;gap:20px}.brand{font:700 clamp(1.4375rem,1.3rem + .65vw,1.6875rem)/1.2 var(--font-heading);letter-spacing:.055em;color:var(--brown)}.brand small{display:block;font:600 .625rem/1.5 var(--font-body);letter-spacing:.1em;color:var(--muted)}.search{flex:1;max-width:440px}.search input{width:100%;padding:12px 15px;border:1px solid var(--tan);border-radius:30px;background:#F8F1E8}.head-actions{margin-left:auto;display:flex;gap:8px}
+h1,h2{font-family:var(--font-heading);font-weight:600;line-height:1.25}h2{font-size:1.5rem;color:var(--brown)}.section-head h2{font-size:clamp(1.5rem,1.3rem + .65vw,1.875rem);margin:0}.panel h2{margin:0 0 12px}
+main{max-width:1180px;margin:auto;padding:24px 22px}.hero{background:linear-gradient(115deg,#624331 0%,#87634A 58%,#B18A69 100%);border-radius:24px;color:white;padding:54px 6%;min-height:270px;display:flex;align-items:center;position:relative;overflow:hidden}.hero:after{content:"🐾";font-size:150px;position:absolute;right:7%;opacity:.13}.hero h1{font-size:clamp(1.875rem,1.25rem + 2.35vw,2.75rem);max-width:550px;margin:0 0 14px}.hero p{max-width:500px;color:#f2e8dc}.eyebrow{letter-spacing:.1em;text-transform:uppercase;font-size:.6875rem;font-weight:600;color:#d9bc98}.hero .eyebrow{margin-bottom:8px}.section{margin:34px 0}.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:16px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}.product{background:var(--paper);border:1px solid #E9D9C8;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}.photo{height:185px;background:#EFE1D1;display:grid;place-items:center;color:#9b8977;font-size:42px;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.product-gallery-thumbs{display:flex;gap:6px;padding:8px 10px 0;overflow-x:auto}.product-gallery-thumbs button{border:1px solid #e3d4c5;background:#fff;padding:2px;border-radius:7px;flex:0 0 42px;width:42px;height:42px;cursor:pointer}.product-gallery-thumbs button img{width:100%;height:100%;object-fit:cover;border-radius:4px}.pbody{padding:15px;display:flex;flex-direction:column;flex:1}.pbody h3{margin:0 0 6px;font-size:1rem;font-weight:700;line-height:1.4}.price,.old{font-variant-numeric:tabular-nums}.price{font-weight:700;color:var(--brown);font-size:1.125rem}.old{color:#a79a8e;text-decoration:line-through;font-size:13px;margin-left:7px}.pbody button{margin-top:auto;width:100%}.empty{padding:35px;text-align:center;background:var(--paper);border-radius:16px;color:var(--muted)}
+footer{background:#50392C;color:#FFF8EF;margin-top:55px;padding:35px 22px}.foot{max-width:1180px;margin:auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.foot a{color:#FFF8EF}
+.footer-admin{max-width:1180px;margin:14px auto 0;text-align:right}.footer-admin button{background:none;color:#d6c5b7;padding:5px 0;font-size:.75rem;font-weight:400}.footer-admin button:hover,.footer-admin button:focus-visible{text-decoration:underline}
+.variant-editor{min-width:0;border:1px solid var(--tan);border-radius:14px;padding:12px;margin:16px 0 0}.variant-editor legend{padding:0 6px;color:var(--brown);font-weight:700}.variant-editor p{margin:0 0 10px;font-size:.8125rem}.variant-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;align-items:end;gap:8px;padding:7px 0;border-bottom:1px solid var(--tan);margin-bottom:8px}.variant-row .field{margin:0}.variant-row button{padding:10px}.variant-notice:not(:empty){margin:10px 0 0;color:#a33c32}.pbody .variant-choice{margin:0 0 10px}.variant-choice select{padding:8px;background:#F8F1E8}.promo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.promo-card{background:#fffdf9;border:1px solid var(--tan);border-radius:16px;padding:16px}.promo-card strong{display:block;color:var(--brown);font-size:1rem}.promo-tag{display:inline-block;background:#F0E2D2;color:var(--brown);border-radius:20px;padding:3px 9px;font-size:12px;font-weight:700;margin-bottom:8px}.lookup-panel{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}.lookup-result{margin-top:14px}.lookup-result:empty{display:none}.promo-admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.promo-admin-form .field{margin:4px 0}.order-variants:not(:empty){margin-top:16px}.order-variants h3{margin:0 0 6px}.order-variants table{min-width:450px}
+.account-dialog{border:1px solid var(--tan);color:inherit;max-width:calc(100% - 32px);max-height:90dvh}.account-dialog::backdrop{background:#21171099}.account-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.account-top h2{margin:0 0 10px}.account-close{padding:6px 11px;font-size:1.1rem}.account-intro{margin:0 0 12px}.account-form{margin-top:14px}.account-form [type=submit]{width:100%;margin-top:5px}.account-switch{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px}.account-link{color:var(--brown);background:none;padding:5px 0;text-decoration:underline;text-underline-offset:3px;text-align:left}.account-notice{margin:0}.account-notice:not(:empty){margin:10px 0;padding:10px 12px;border-radius:10px;background:#EFE1D1;color:var(--brown)}.account-notice[data-error]:not(:empty){color:#842f27;background:#fae9e4}.account-profile dt{font-size:.8125rem;font-weight:600}.account-profile dd{margin:0 0 10px;overflow-wrap:anywhere}
+.overlay{position:fixed;inset:0;background:#21171099;z-index:20;display:none;align-items:center;justify-content:center;padding:16px}.modal{background:var(--paper);border-radius:20px;padding:24px;width:min(560px,100%);max-height:90vh;overflow:auto}.modal h2{font-size:1.625rem;margin:0 0 15px}.field{margin:11px 0}.field label{display:block;font-size:.8125rem;font-weight:600;margin-bottom:5px}.field input,.field textarea,.field select{width:100%;padding:11px 12px;border:1px solid var(--tan);border-radius:10px;background:white}.field textarea{min-height:75px}.modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px}.cartline{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--tan);gap:12px}.admin-wrap{display:none}.adminbar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.admin-stat{background:var(--paper);border:1px solid var(--tan);border-radius:14px;padding:14px}.admin-stat span{display:block;color:var(--muted);font-size:12px}.admin-stat strong{display:block;color:var(--brown);font-size:22px;line-height:1.3;margin-top:4px}.stock-low{color:#9b5a16;font-weight:700}.stock-out{color:#a33c32;font-weight:800}.panel{background:var(--paper);border:1px solid var(--tan);border-radius:16px;padding:18px;margin:14px 0}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:left;padding:11px;border-bottom:1px solid #E9D9C8;font-size:14px}th{color:var(--muted)}.status{padding:5px 9px;border-radius:20px;background:#f1e6d8;font-size:12px}.hidden{display:none!important}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#34271f;color:white;padding:12px 18px;border-radius:12px;z-index:50;display:none}
+@media(max-width:850px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.promo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lookup-panel{grid-template-columns:1fr 1fr}.lookup-panel button{grid-column:1/-1}.head{flex-wrap:wrap}.search{order:3;max-width:none;flex-basis:100%}}
+@media(max-width:480px){.promo-grid,.promo-admin-form,.lookup-panel{grid-template-columns:1fr}main{padding:16px}.grid{gap:10px}.photo{height:140px}.pbody{padding:11px}.hero{padding:32px 23px;min-height:240px}.head{padding:12px 15px}.head-actions button,.pbody button{font-size:.875rem}}
+@media(max-width:700px){.variant-row{grid-template-columns:repeat(2,minmax(0,1fr))}.variant-row button{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="brand">MONDOPET<small>THẾ GIỚI THÚ CƯNG</small></div><div class="search"><input id="search" placeholder="Tìm món ngon cho bé..." oninput="renderProducts()"></div><div class="head-actions"><button class="secondary" onclick="openCart()">Giỏ hàng <span id="cartCount">0</span></button><button id="openCustomerAccount" type="button" aria-haspopup="dialog">Tài khoản</button></div></div></header>
+<main id="store">
+<section class="hero"><div><div class="eyebrow">Yêu thương từ những điều nhỏ nhất</div><h1>Chọn điều tốt cho bé cưng</h1><p>Đồ ăn ngon, phụ kiện xinh và những lựa chọn được tuyển chọn dành cho người bạn bốn chân.</p><button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Khám phá sản phẩm</button></div></section>
+<section class="section"><div class="section-head"><div><div class="eyebrow" style="color:var(--gold)">MONDOPET PICKS</div><h2>Sản phẩm dành cho bé</h2></div><span class="muted" id="productCount"></span></div><div id="products" class="grid"><div class="empty">Đang tải sản phẩm...</div></div></section>
+<section class="section" id="promotionsSection"><div class="section-head"><div><div class="eyebrow" style="color:var(--gold)">MONDOPET DEALS</div><h2>Ưu đãi đang diễn ra</h2></div></div><div id="storePromotions" class="promo-grid"><div class="empty">Đang tải ưu đãi...</div></div></section>
+<section class="section"><div class="panel"><h2>Tra cứu đơn hàng</h2><p class="muted">Nhập mã đơn hàng và số điện thoại đặt hàng để xem tình trạng đơn.</p><div class="lookup-panel"><div class="field"><label for="lookupCode">Mã đơn hàng</label><input id="lookupCode" placeholder="Ví dụ: MP-..." autocomplete="off"></div><div class="field"><label for="lookupPhone">Số điện thoại đặt hàng</label><input id="lookupPhone" type="tel" placeholder="09xxxxxxxx" autocomplete="tel"></div><button onclick="lookupOrder()">Tra cứu đơn</button></div><div id="lookupResult" class="lookup-result" aria-live="polite"></div></div></section>
+<section class="section"><div class="panel"><h2>Đặt hàng thật dễ dàng</h2><div class="muted">Chọn sản phẩm, điền thông tin nhận hàng và MondoPet sẽ tiếp nhận đơn của bạn.</div><p><b>Zalo hỗ trợ:</b> <a href="https://zalo.me/0392002648">0392 002 648</a> &nbsp;·&nbsp; <b>TikTok:</b> MondoPet-PANI</p></div></section>
+</main>
+<main id="admin" class="admin-wrap">
+<div class="section-head"><div><div class="eyebrow" style="color:var(--gold)">MONDOPET BACK OFFICE</div><h2>Quản lý cửa hàng</h2></div><button class="secondary" onclick="showStore()">← Về cửa hàng</button></div>
+<div id="loginPanel" class="panel"><h2>Đăng nhập quản trị</h2><div class="field"><label>Email</label><input id="adminEmail" type="email"></div><div class="field"><label>Mật khẩu</label><input id="adminPassword" type="password"></div><button onclick="login()">Đăng nhập</button></div>
+<div id="dashboard" class="hidden">
+<div class="adminbar"><button onclick="loadOrders()">Đơn hàng</button><button class="secondary" onclick="loadAdminProducts()">Sản phẩm</button><button class="secondary" onclick="newProduct()">+ Thêm sản phẩm</button><button class="secondary" onclick="loadMarketing()">Marketing & ưu đãi</button><button class="secondary" onclick="loadCustomers()">Khách hàng</button><button class="secondary" onclick="exportOrders()">Xuất CSV</button><button class="secondary" onclick="exportKiotVietOrders()">Xuất KiotViet</button><button class="danger" onclick="logout()">Đăng xuất</button></div>
+<div id="adminContent" class="panel">Chọn mục quản lý.</div>
+</div></main>
+<footer><div class="foot"><div><div class="brand" style="color:#fff">MONDOPET</div><p>Thế giới đồ ăn và phụ kiện thú cưng.</p></div><div><b>Liên hệ đặt hàng</b><p>Zalo: 0392 002 648<br>TikTok: MondoPet-PANI</p></div><div><b>Đồng hành cùng bé</b><p>Chọn điều tốt lành mỗi ngày.</p></div></div><div class="footer-admin"><button type="button" onclick="showAdmin()">THANKS</button></div></footer>
+<dialog id="customerAccount" class="modal account-dialog" aria-labelledby="accountTitle">
+  <div class="account-top"><h2 id="accountTitle">Tạo tài khoản</h2><form method="dialog"><button class="secondary account-close" aria-label="Đóng">×</button></form></div>
+  <p id="accountNotice" class="account-notice" role="status" aria-live="polite"></p>
+  <form class="account-form" method="post" data-account-view="signup">
+    <p class="muted account-intro">Đăng ký bằng số điện thoại, không cần email.</p>
+    <div class="field"><label for="signupName">Họ tên</label><input id="signupName" name="name" autocomplete="name" maxlength="80" required></div>
+    <div class="field"><label for="signupPhone">Số điện thoại</label><input id="signupPhone" name="phone" type="tel" autocomplete="tel" placeholder="09xxxxxxxx" maxlength="30" required></div>
+    <div class="field"><label for="signupPasscode">Mật khẩu (ít nhất 8 ký tự)</label><input id="signupPasscode" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+    <button type="submit">Tạo tài khoản</button>
+    <div class="account-switch"><button class="account-link" type="button" data-account-target="login">Đã có tài khoản? Đăng nhập</button></div>
+  </form>
+  <form class="account-form" method="post" data-account-view="login" hidden>
+    <div class="field"><label for="loginPhone">Số điện thoại</label><input id="loginPhone" name="phone" type="tel" autocomplete="username" placeholder="09xxxxxxxx" maxlength="30" required></div>
+    <div class="field"><label for="loginPasscode">Mật khẩu</label><input id="loginPasscode" name="password" type="password" autocomplete="current-password" maxlength="128" required></div>
+    <button type="submit">Đăng nhập</button>
+    <div class="account-switch"><button class="account-link" type="button" data-account-target="signup">Tạo tài khoản</button><button class="account-link" type="button" data-account-target="forgot">Quên mật khẩu?</button></div>
+  </form>
+  <form class="account-form" method="post" data-account-view="forgot" hidden>
+    <p class="muted account-intro">Nhập số điện thoại, mã khôi phục và mật khẩu mới.</p>
+    <div class="field"><label for="recoveryPhone">Số điện thoại</label><input id="recoveryPhone" name="phone" type="tel" autocomplete="tel" required></div>
+    <div class="field"><label for="recoveryCode">Mã khôi phục</label><input id="recoveryCode" name="recoveryCode" autocomplete="off" required></div>
+    <div class="field"><label for="recoveryPassword">Mật khẩu mới (ít nhất 8 ký tự)</label><input id="recoveryPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+    <button type="submit">Khôi phục mật khẩu</button>
+    <div class="account-switch"><button class="account-link" type="button" data-account-target="login">Quay lại đăng nhập</button></div>
+  </form>
+  <section data-account-view="recovery" hidden>
+    <p><b>Mã khôi phục tài khoản của bạn</b></p><p class="muted">Hãy lưu lại mã này. MondoPet cũng lưu bản mã hóa để hỗ trợ bạn khi cần.</p>
+    <div id="newRecoveryCode" class="panel" style="font-size:20px;font-weight:800;letter-spacing:.06em;text-align:center;overflow-wrap:anywhere"></div>
+    <button class="secondary" type="button" id="copyRecoveryCode">Sao chép mã</button>
+    <button type="button" data-account-target="profile">Tiếp tục</button>
+  </section>
+  <section data-account-view="profile" hidden>
+    <dl class="account-profile"><dt>Họ tên</dt><dd id="accountName"></dd><dt>Số điện thoại đăng nhập</dt><dd id="accountPhone"></dd></dl>
+    <button class="secondary" type="button" data-account-logout>Đăng xuất</button>
+  </section>
+</dialog>
+<script type="module" src="/customer-account.js"></script>
+<div class="overlay" id="orderSuccessModal" role="dialog" aria-modal="true" aria-labelledby="orderSuccessTitle"><div class="modal"><div style="text-align:center"><div style="font-size:42px" aria-hidden="true">🎉</div><h2 id="orderSuccessTitle">Đặt hàng thành công!</h2><p class="muted">MondoPet đã tiếp nhận đơn của bạn. Hãy lưu mã đơn để tiện tra cứu và liên hệ shop.</p><div class="panel" style="margin:16px 0"><div class="muted" style="font-size:13px">MÃ ĐƠN HÀNG</div><div id="successOrderCode" style="font-size:25px;font-weight:800;letter-spacing:.06em;color:var(--brown);overflow-wrap:anywhere"></div></div><div class="modal-actions" style="justify-content:center;flex-wrap:wrap"><button class="secondary" type="button" onclick="copySuccessOrderCode()">Sao chép mã đơn</button><button type="button" onclick="closeOrderSuccess()">Đã hiểu</button></div></div></div></div>
+<div class="overlay" id="cartModal"><div class="modal"><h2>Giỏ hàng của bạn</h2><div id="cartLines"></div><div class="field"><label>Họ tên người nhận</label><input id="custName" placeholder="Nguyễn Văn A"></div><div class="field"><label>Số điện thoại</label><input id="custPhone" placeholder="09xxxxxxxx"></div><div class="field"><label>Địa chỉ nhận hàng</label><textarea id="custAddress" placeholder="Số nhà, đường, phường/xã, tỉnh/thành"></textarea></div><div class="field"><label>Ghi chú</label><textarea id="custNote" placeholder="Ghi chú thêm (nếu có)" maxlength="1500"></textarea></div><div id="cartTotal" style="font-weight:800;font-size:19px;margin:12px 0"></div><div class="modal-actions"><button class="secondary" onclick="closeCart()">Đóng</button><button id="checkoutSubmit" onclick="checkout()">Gửi đơn hàng</button></div></div></div>
+<div class="overlay" id="productModal"><div class="modal"><h2 id="productModalTitle">Sản phẩm</h2><input type="hidden" id="editId"><div class="field"><label>Tên sản phẩm</label><input id="fName"></div><div class="field"><label>Mô tả</label><textarea id="fDesc"></textarea></div><div class="field"><label>Ảnh sản phẩm</label><input id="fImageFile" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="muted" style="font-size:12px;margin:6px 0">Chọn tối đa 8 ảnh trực tiếp từ máy tính (JPG, PNG hoặc WebP; tối đa 5 MB/ảnh). Ảnh đầu tiên là ảnh đại diện.</p><div id="productImagePreview" class="muted" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"></div><input id="fImage" type="hidden"><input id="fImages" type="hidden"></div><div class="field"><label for="fSku">SKU chung (không bắt buộc)</label><input id="fSku"></div><div class="field"><label>Giá bán (VNĐ)</label><input id="fPrice" type="number" min="0"></div><div class="field"><label>Giá khuyến mãi (để trống nếu không giảm)</label><input id="fSale" type="number" min="0"></div><div class="field"><label>Tồn kho</label><input id="fStock" type="number" min="0"></div>
+  <fieldset class="variant-editor">
+    <legend>Phân loại sản phẩm</legend>
+    <p class="muted">Thêm từng lựa chọn, ví dụ “Gà 500 g”. Mỗi phân loại có SKU, giá bán, giá khuyến mãi và tồn kho riêng. Để trống giá/tồn kho nếu muốn dùng giá hoặc kho chung của sản phẩm.</p>
+    <div id="variantRows"></div>
+    <button class="secondary" type="button" onclick="addVariantRow()">+ Thêm phân loại</button>
+    <p class="variant-notice" id="variantNotice" role="status"></p>
+  </fieldset>
+  <div class="modal-actions"><button class="secondary" onclick="closeProduct()">Hủy</button><button id="saveProductButton" onclick="saveProduct()">Lưu sản phẩm</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const SUPABASE_URL = "https://ozamsyeosbityncgnmpo.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_S8RBpFZvvUQ1CRxmQIDYuw_pxVMjAVG";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let products=[], cart={}, ordersCache=[];
+let selectedProductImages = [];
+const PRODUCT_IMAGE_BUCKET = 'product-images';
+const productVariantsById = new Map();
+let variantsReady = false;
+const money=n=>new Intl.NumberFormat('vi-VN').format(Number(n||0))+'₫';
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2800)}
+let lastCreatedOrderCode='';
+async function copyText(value){try{await navigator.clipboard.writeText(String(value));toast('Đã sao chép mã đơn.')}catch{const field=document.createElement('textarea');field.value=String(value);field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();try{document.execCommand('copy');toast('Đã sao chép mã đơn.')}catch{toast('Không sao chép được. Bạn hãy bôi đen mã để sao chép.')}field.remove()}}
+function copySuccessOrderCode(){if(lastCreatedOrderCode)copyText(lastCreatedOrderCode)}
+function closeOrderSuccess(){document.getElementById('orderSuccessModal').style.display='none'}
+async function init(){document.getElementById('fImageFile')?.addEventListener('change',handleProductImageSelection);await Promise.all([loadProducts(),loadPromotions()]);db.auth.onAuthStateChange((_e,session)=>{if(session){document.getElementById('loginPanel').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden')}else{document.getElementById('loginPanel').classList.remove('hidden');document.getElementById('dashboard').classList.add('hidden')}})}
+async function catalogRequest(path, {body, admin=false}={}) {
+  const headers = {};
+  if (admin) {
+    const {data} = await db.auth.getSession();
+    if (!data.session) throw new Error('Vui lòng đăng nhập quản trị.');
+    headers.Authorization = `Bearer ${data.session.access_token}`;
+  }
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const response = await fetch(`/api/catalog/${path}`, {method:body===undefined?'GET':'POST', headers, body:body===undefined?undefined:JSON.stringify(body)});
+  const result = await response.json().catch(()=>({}));
+  if (!response.ok) throw Object.assign(new Error(result.error||'Tạm thời không kết nối được cửa hàng.'), {savedId:result.id, status:response.status});
+  return result;
+}
+async function fetchVariants(ids) {
+  const variants = [];
+  for (let offset=0; offset<ids.length; offset+=50) {
+    const batch = await catalogRequest(`variants?ids=${encodeURIComponent(ids.slice(offset,offset+50).join(','))}`);
+    if (!Array.isArray(batch.variants)) throw new Error('Chưa tải được phân loại.');
+    variants.push(...batch.variants);
+  }
+  return variants;
+}
+const orderStatusLabels={new:'Mới tiếp nhận',confirmed:'Đã xác nhận',shipping:'Đang giao',completed:'Đã hoàn thành',cancelled:'Đã hủy'};
+const promoTypeLabels={voucher:'VOUCHER',gift:'QUÀ TẶNG',combo:'COMBO DEAL'};
+async function loadPromotions(){
+  const target=document.getElementById('storePromotions');
+  const {data,error}=await db.from('store_promotions').select('*').eq('is_active',true).order('created_at',{ascending:false});
+  if(error){target.innerHTML='<div class="empty" style="grid-column:1/-1">Ưu đãi sẽ sớm được cập nhật.</div>';return}
+  const now=Date.now();const active=(data||[]).filter(p=>(!p.starts_at||new Date(p.starts_at).getTime()<=now)&&(!p.ends_at||new Date(p.ends_at).getTime()>=now));
+  target.innerHTML=active.length?active.map(p=>`<article class="promo-card"><span class="promo-tag">${esc(promoTypeLabels[p.type]||'ƯU ĐÃI')}</span><strong>${esc(p.title)}</strong><p>${esc(p.description||'')}</p>${p.code?`<p><b>Mã: ${esc(p.code)}</b></p>`:''}${p.discount_value?`<p class="price">${p.type==='voucher'?(p.discount_mode==='percent'?`Giảm ${Number(p.discount_value)}%`:`Giảm ${money(p.discount_value)}`):`Ưu đãi ${money(p.discount_value)}`}</p>`:''}${p.ends_at?`<small class="muted">Đến ${new Date(p.ends_at).toLocaleDateString('vi-VN')}</small>`:''}</article>`).join(''):'<div class="empty" style="grid-column:1/-1">Hiện chưa có ưu đãi. Sen nhớ quay lại nhé!</div>';
+}
+async function lookupOrder(){
+  const code=document.getElementById('lookupCode').value.trim(),phone=document.getElementById('lookupPhone').value.trim(),target=document.getElementById('lookupResult');
+  if(!code||!phone){target.innerHTML='<p class="muted">Vui lòng nhập cả mã đơn và số điện thoại.</p>';return}
+  target.innerHTML='<p class="muted">Đang kiểm tra đơn hàng...</p>';
+  try{const {data,error}=await db.rpc('lookup_mondopet_order',{p_order_code:code,p_phone:phone});if(error)throw error;if(!data||data.found!==true){target.innerHTML='<p role="alert">Không tìm thấy đơn phù hợp. Bạn kiểm tra lại mã đơn và số điện thoại nhé.</p>';return}
+    const items=data.items||[];target.innerHTML=`<div class="panel"><h3>Đơn hàng ${esc(data.order_code)}</h3><p><b>Trạng thái:</b> <span class="status">${esc(orderStatusLabels[data.status]||data.status)}</span><br><b>Ngày đặt:</b> ${new Date(data.created_at).toLocaleString('vi-VN')}<br><b>Người nhận:</b> ${esc(data.customer_name)}<br><b>Địa chỉ:</b> ${esc(data.address)}</p><div class="tablewrap"><table><thead><tr><th>Sản phẩm</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.product_name)}</td><td>${Number(i.quantity)}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td></tr>`).join('')}</tbody></table></div><h3>Tổng đơn: ${money(data.total)}</h3></div>`;
+  }catch(e){target.innerHTML='<p role="alert">Chức năng tra cứu chưa được kích hoạt. MondoPet đang hoàn thiện kết nối dữ liệu.</p>';console.error(e)}
+}
+async function loadProducts() {
+  const {data,error}=await db.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false});
+  if(error){variantsReady=false;document.getElementById('products').innerHTML='<div class="empty">Chưa tải được sản phẩm. Vui lòng thử lại.</div>';return}
+  products=data||[];
+  variantsReady=false;
+  try {
+    const variants = await fetchVariants(products.map(product=>String(product.id)));
+    productVariantsById.clear();
+    for (const variant of variants) {
+      if (!productVariantsById.has(variant.productId)) productVariantsById.set(variant.productId, []);
+      productVariantsById.get(variant.productId).push(variant);
+    }
+    variantsReady=true;
+  } catch { toast('Chưa tải được phân loại. Vui lòng tải lại trang.'); }
+  renderProducts();
+}
+function variantChoice(product) {
+  const variants = productVariantsById.get(String(product.id));
+  if (!variants?.length) return '';
+  const selectId = `select-variant-${product.id}`;
+  const current = document.getElementById(selectId)?.value;
+  return `<div class="field variant-choice"><label for="${esc(selectId)}">Phân loại</label><select id="${esc(selectId)}" onchange="updateVariantPrice('${esc(product.id)}')" aria-label="Phân loại của ${esc(product.name)}"><option value="">Chọn phân loại</option>${variants.map(variant=>`<option value="${esc(variant.id)}" data-price="${esc(variant.price??'')}" data-sale="${esc(variant.salePrice??'')}" ${variant.id===current?'selected':''}>${esc(variant.label)}</option>`).join('')}</select></div>`;
+}
+function renderProducts(){let q=(document.getElementById('search')?.value||'').toLowerCase();let list=products.filter(p=>p.name.toLowerCase().includes(q));document.getElementById('productCount').textContent=list.length+' sản phẩm';document.getElementById('products').innerHTML=list.length?list.map(p=>{const images=Array.isArray(p.image_urls)&&p.image_urls.length?p.image_urls:(p.image_url?[p.image_url]:[]);const cover=images[0];return `<article class="product" data-product-card="${esc(p.id)}"><div class="photo">${cover?`<img src="${esc(cover)}" alt="${esc(p.name)}">`:'🐾'}</div>${images.length>1?`<div class="product-gallery-thumbs">${images.map((url,index)=>`<button type="button" aria-label="Xem ảnh ${index+1} của ${esc(p.name)}" onclick="changeProductCover('${esc(p.id)}',${index})"><img src="${esc(url)}" alt=""></button>`).join('')}</div>`:''}<div class="pbody"><h3>${esc(p.name)}</h3><div class="muted" style="font-size:13px;min-height:38px">${esc(p.description||'')}</div><p id="card-price-${esc(p.id)}"><span class="price">${money(p.sale_price||p.price)}</span>${p.sale_price?`<span class="old">${money(p.price)}</span>`:''}</p>${variantChoice(p)}<button ${variantsReady?'':'disabled'} onclick="addCart('${esc(p.id)}')">Thêm vào giỏ</button></div></article>`}).join(''):'<div class="empty" style="grid-column:1/-1">Chưa có sản phẩm phù hợp.</div>'}
+function changeProductCover(id,index){const product=products.find(p=>String(p.id)===String(id));const images=Array.isArray(product?.image_urls)&&product.image_urls.length?product.image_urls:(product?.image_url?[product.image_url]:[]);const card=document.querySelector(`[data-product-card="${CSS.escape(String(id))}"] .photo img`);if(card&&images[index])card.src=images[index]}
+function updateVariantPrice(id){const select=document.getElementById(`select-variant-${id}`);const option=select?.selectedOptions?.[0];const product=products.find(p=>String(p.id)===String(id));const box=document.getElementById(`card-price-${id}`);if(!box||!product)return;const price=option?.dataset.price!==undefined&&option.dataset.price!==''?Number(option.dataset.price):Number(product.price);const sale=option?.dataset.sale?Number(option.dataset.sale):Number(product.sale_price||0);box.innerHTML=`<span class="price">${money(sale||price)}</span>${sale?`<span class="old">${money(price)}</span>`:''}`;}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addCart(id) {
+  if (!variantsReady) return;
+  const picker = document.getElementById(`select-variant-${id}`);
+  const variant_id = picker?.value || null;
+  if (picker && !variant_id) {toast('Vui lòng chọn phân loại.');picker.focus();return}
+  const key = `${id}:${variant_id||''}`;
+  if (!cart[key]) cart[key] = {product_id:id,variant_id,quantity:0};
+  cart[key].quantity++;
+  updateCartCount();
+  toast('Đã thêm vào giỏ hàng');
+}
+async function openCart(){
+  drawCart();
+  document.getElementById('cartModal').style.display='flex';
+  try {
+    const response=await fetch('/api/customer/profile',{credentials:'same-origin'});
+    if(response.ok){const {profile}=await response.json();if(profile){document.getElementById('custName').value=profile.name||'';document.getElementById('custPhone').value=(profile.phone||'').replace(/^\+84/,'0')}}
+  } catch {}
+}function closeCart(){document.getElementById('cartModal').style.display='none'}
+function updateCartCount(){document.getElementById('cartCount').textContent=Object.values(cart).reduce((total,item)=>total+item.quantity,0)}
+function getCartLines() {
+  return Object.entries(cart).map(([key,item])=>{
+    const product=products.find(product=>String(product.id)===item.product_id);
+    const variants=productVariantsById.get(item.product_id)||[];
+    const variant=variants.find(variant=>variant.id===item.variant_id);
+    const available=Boolean(product)&&(!item.variant_id?!variants.length:Boolean(variant));
+    return {...item,key,product,variant,available};
+  });
+}
+function drawCart() {
+  const lines=getCartLines();
+  document.getElementById('cartLines').innerHTML=lines.length?lines.map(line=>{
+    const {key,product,variant,quantity,available}=line;
+    const price=variant?(variant.salePrice!==null&&variant.salePrice!==undefined?Number(variant.salePrice):(variant.price!==null&&variant.price!==undefined?Number(variant.price):Number(product?.sale_price||product?.price||0))):Number(product?.sale_price||product?.price||0);return `<div class="cartline"><div><b>${esc(product?.name||'Sản phẩm không còn bán')}</b>${variant?`<div class="muted">${esc(variant.label)} · SKU: ${esc(variant.sku)}</div>`:''}<div class="muted">${available?`${money(price)} × ${quantity}`:'Lựa chọn không còn khả dụng. Vui lòng xóa và chọn lại.'}</div></div><div>${available?`<button class="secondary" aria-label="Giảm số lượng" onclick="changeQty('${esc(key)}',-1)">−</button> ${quantity} <button class="secondary" aria-label="Tăng số lượng" onclick="changeQty('${esc(key)}',1)">+</button>`:`<button class="secondary" onclick="changeQty('${esc(key)}',-${quantity})">Xóa</button>`}</div></div>`;
+  }).join(''):'<div class="empty">Giỏ hàng đang trống.</div>';
+  const total=lines.reduce((sum,line)=>sum+(line.available?(line.variant?(line.variant.salePrice!==null&&line.variant.salePrice!==undefined?Number(line.variant.salePrice):(line.variant.price!==null&&line.variant.price!==undefined?Number(line.variant.price):Number(line.product.sale_price||line.product.price))):Number(line.product.sale_price||line.product.price))*line.quantity:0),0);
+  document.getElementById('cartTotal').textContent='Tạm tính: '+money(total);
+}
+function changeQty(key,delta){if(!cart[key])return;cart[key].quantity+=delta;if(cart[key].quantity<=0)delete cart[key];updateCartCount();drawCart()}
+async function checkout() {
+  const button=document.getElementById('checkoutSubmit');
+  const name=document.getElementById('custName').value.trim(),phone=document.getElementById('custPhone').value.trim(),address=document.getElementById('custAddress').value.trim();
+  const items=Object.values(cart);
+  if(button.disabled)return;
+  if(!items.length){toast('Giỏ hàng đang trống.');return}
+  let accountResponse;
+  try { accountResponse=await fetch('/api/customer/profile',{credentials:'same-origin'}); }
+  catch { toast('Không kiểm tra được đăng nhập. Vui lòng thử lại.');return }
+  if(!accountResponse.ok){toast('Bạn cần đăng nhập trước khi đặt hàng.');document.getElementById('openCustomerAccount').click();return}
+  const {profile}=await accountResponse.json();
+  if(profile){document.getElementById('custName').value=profile.name||name;document.getElementById('custPhone').value=(profile.phone||phone).replace(/^\+84/,'0')}
+  const finalName=document.getElementById('custName').value.trim(),finalPhone=document.getElementById('custPhone').value.trim();
+  if(!finalName||!finalPhone||!address){toast('Vui lòng điền đủ họ tên, số điện thoại và địa chỉ nhận hàng.');return}
+  if(!variantsReady||getCartLines().some(line=>!line.available)){toast('Vui lòng kiểm tra lại phân loại trong giỏ hàng.');return}
+  button.disabled=true;
+  try {
+    const data=await catalogRequest('checkout',{body:{name:finalName,phone:finalPhone,address,note:document.getElementById('custNote').value,items}});
+    cart={};updateCartCount();closeCart();
+    lastCreatedOrderCode=String(data.order_code||'');
+    document.getElementById('successOrderCode').textContent=lastCreatedOrderCode;
+    document.getElementById('orderSuccessModal').style.display='flex';
+    await loadProducts();
+  } catch(error) {
+    toast(error.message);
+    if(error.status===409){await loadProducts();drawCart()}
+  } finally {button.disabled=false}
+}
+function showAdmin(){document.getElementById('store').style.display='none';document.getElementById('admin').style.display='block';window.scrollTo(0,0)}function showStore(){document.getElementById('admin').style.display='none';document.getElementById('store').style.display='block';window.scrollTo(0,0)}
+async function login(){let {error}=await db.auth.signInWithPassword({email:document.getElementById('adminEmail').value,password:document.getElementById('adminPassword').value});if(error)toast('Đăng nhập lỗi: '+error.message);else{toast('Đăng nhập thành công');loadOrders()}}
+async function logout(){await db.auth.signOut();toast('Đã đăng xuất')}
+async function loadOrders(){let {data,error}=await db.from('orders').select('*,order_items(*)').order('created_at',{ascending:false});if(error){toast('Không tải được đơn hàng: '+error.message);return}ordersCache=data||[];const count=s=>ordersCache.filter(o=>o.status===s).length;const revenue=ordersCache.filter(o=>o.status==='completed').reduce((sum,o)=>sum+Number(o.total||0),0);document.getElementById('adminContent').innerHTML='<h2>Tổng quan đơn hàng</h2><div class="admin-stats"><div class="admin-stat"><span>Tổng đơn</span><strong>'+ordersCache.length+'</strong></div><div class="admin-stat"><span>Đơn mới</span><strong>'+count('new')+'</strong></div><div class="admin-stat"><span>Đang giao</span><strong>'+count('shipping')+'</strong></div><div class="admin-stat"><span>Doanh thu đơn hoàn thành</span><strong>'+money(revenue)+'</strong></div></div><h2>Quản lý đơn hàng</h2><div class="field"><label for="orderSearch">Tìm theo mã đơn, tên hoặc số điện thoại</label><input id="orderSearch" placeholder="Nhập mã đơn / tên khách / số điện thoại..." oninput="renderAdminOrders()"></div><div class="field"><label for="orderStatusFilter">Lọc trạng thái</label><select id="orderStatusFilter" onchange="renderAdminOrders()"><option value="">Tất cả trạng thái</option><option value="new">Mới</option><option value="confirmed">Đã xác nhận</option><option value="shipping">Đang giao</option><option value="completed">Hoàn thành</option><option value="cancelled">Đã hủy</option></select></div><div id="adminOrdersTable"></div>';renderAdminOrders()}
+async function loadCustomers(){
+  document.getElementById('adminContent').innerHTML='<h2>Quản lý tài khoản khách hàng</h2><p class="muted">Tìm bằng tên hoặc số điện thoại. Mã khôi phục chỉ hiển thị cho tài khoản quản trị.</p><div class="field"><label for="customerSearch">Tên hoặc số điện thoại</label><input id="customerSearch" placeholder="Nhập ít nhất 2 ký tự"><button onclick="searchCustomers()">Tìm khách hàng</button></div><div id="customerResults"></div>';
+}
+async function searchCustomers(){
+  const input=document.getElementById('customerSearch'),target=document.getElementById('customerResults');
+  const q=input?.value.trim()||'';if(q.length<2){toast('Nhập ít nhất 2 ký tự để tìm.');return}
+  target.textContent='Đang tìm...';
+  try{
+    const {data:{session}}=await db.auth.getSession();if(!session)throw new Error('Vui lòng đăng nhập quản trị.');
+    const response=await fetch('/api/customer/admin-list?q='+encodeURIComponent(q),{headers:{Authorization:`Bearer ${session.access_token}`}});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||'Không tải được danh sách.');
+    target.innerHTML=result.customers.length?'<div class="tablewrap"><table><thead><tr><th>Khách hàng</th><th>Số điện thoại</th><th>Mã khôi phục</th><th>Loại tài khoản</th></tr></thead><tbody>'+result.customers.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${c.recoveryCode?`<b>${esc(c.recoveryCode)}</b> <button class="secondary" onclick="copyText(decodeURIComponent('${encodeURIComponent(c.recoveryCode)}'))">Sao chép</button>`:'Chưa có mã (tài khoản cũ)'}</td><td>${c.accountType==='phone-password'?'Số điện thoại + mật khẩu':'Tài khoản email cũ'}</td></tr>`).join('')+'</tbody></table></div>':'<p class="muted">Không tìm thấy khách hàng.</p>';
+  }catch(error){target.textContent=error.message;}
+}
+function renderAdminOrders(){const target=document.getElementById('adminOrdersTable');if(!target)return;const query=(document.getElementById('orderSearch')?.value||'').trim().toLocaleLowerCase('vi'),status=document.getElementById('orderStatusFilter')?.value||'';const filtered=ordersCache.filter(o=>(!status||o.status===status)&&[o.order_code,o.customer_name,o.phone].some(v=>String(v||'').toLocaleLowerCase('vi').includes(query)));target.innerHTML=filtered.length?'<div class="tablewrap"><table><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th><th>Ngày tạo</th><th></th></tr></thead><tbody>'+filtered.map(o=>`<tr><td><b>${esc(o.order_code)}</b><br><button class="secondary" style="padding:5px 8px;font-size:12px;margin-top:5px" onclick="copyText(decodeURIComponent('${encodeURIComponent(o.order_code)}'))">Sao chép mã</button></td><td>${esc(o.customer_name)}<br>${esc(o.phone)}<br><small>${esc(o.address)}</small></td><td>${money(o.total)}</td><td><select onchange="updateStatus('${o.id}',this.value)">${['new','confirmed','shipping','completed','cancelled'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${({new:'Mới',confirmed:'Đã xác nhận',shipping:'Đang giao',completed:'Hoàn thành',cancelled:'Đã hủy'})[s]}</option>`).join('')}</select></td><td>${new Date(o.created_at).toLocaleString('vi-VN')}</td><td><button class="secondary" onclick="showOrder('${o.id}')">Chi tiết</button></td></tr>`).join('')+'</tbody></table></div>':'<div class="empty">Không tìm thấy đơn hàng phù hợp.</div>'}
+async function updateStatus(id,status){let {error}=await db.from('orders').update({status}).eq('id',id);if(error)toast(error.message);else{toast('Đã cập nhật trạng thái');await loadOrders()}}
+async function showOrder(id){let o=ordersCache.find(x=>x.id===id);if(!o)return;document.getElementById('adminContent').innerHTML=`<button class="secondary" onclick="loadOrders()">← Quay lại</button><h2>Đơn ${esc(o.order_code)} <button class="secondary" style="font:600 13px var(--font-body);vertical-align:middle" onclick="copyText(decodeURIComponent('${encodeURIComponent(o.order_code)}'))">Sao chép mã</button></h2><p><b>${esc(o.customer_name)}</b> · ${esc(o.phone)}<br>${esc(o.address)}<br>Ghi chú: ${esc((o.note||'').replace(/(?:^|\n)\[MondoPet-PL:[\da-f-]{36}\]$/i,'')||'Không có')}</p><div class="tablewrap"><table><tr><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr>${(o.order_items||[]).map(i=>`<tr><td>${esc(i.product_name)}</td><td>${i.quantity}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td></tr>`).join('')}</table></div><h3>Tổng: ${money(o.total)}</h3><div class="order-variants" id="orderVariantDetails"></div>`;
+if(!/\[MondoPet-PL:[\da-f-]{36}\]$/i.test(o.note||''))return;
+const details=document.getElementById('orderVariantDetails');details.textContent='Đang tải phân loại…';
+try{const {lines}=await catalogRequest('order-variants?id='+encodeURIComponent(id),{admin:true});details.innerHTML=lines.length?'<h3>Phân loại đã đặt</h3><ul>'+lines.map(line=>'<li>'+esc(line.productName)+' — '+esc(line.label)+' · SKU: '+esc(line.sku)+' × '+esc(line.quantity)+'</li>').join('')+'</ul>':''}catch(error){details.textContent=error.message}}
+async function loadMarketing(){
+  const {data,error}=await db.from('store_promotions').select('*').order('created_at',{ascending:false});
+  if(error){document.getElementById('adminContent').innerHTML='<h2>Marketing & ưu đãi</h2><p>Chưa kết nối bảng ưu đãi. Hãy chạy file SQL thiết lập đi kèm mã nguồn trong Supabase trước.</p>';return}
+  const rows=data||[];
+  document.getElementById('adminContent').innerHTML=`<h2>Marketing & ưu đãi</h2><p class="muted">Tạo chương trình voucher, quà tặng hoặc combo deal để hiển thị trên trang chủ.</p><form class="panel" onsubmit="savePromotion(event)"><div class="promo-admin-form"><div class="field"><label>Tên chương trình</label><input id="promoTitle" maxlength="120" required placeholder="Ví dụ: Mua combo tiết kiệm 15%"></div><div class="field"><label>Loại chương trình</label><select id="promoType"><option value="voucher">Voucher</option><option value="gift">Quà tặng</option><option value="combo">Combo / Deal</option></select></div><div class="field"><label>Mã voucher (nếu có)</label><input id="promoCode" maxlength="40" placeholder="MONDO10"></div><div class="field"><label>Giá trị ưu đãi</label><input id="promoValue" type="number" min="0" step="1" placeholder="0"></div><div class="field"><label>Kiểu giảm</label><select id="promoMode"><option value="amount">Số tiền (VNĐ)</option><option value="percent">Phần trăm (%)</option></select></div><div class="field"><label>Kết thúc ngày (không bắt buộc)</label><input id="promoEnd" type="date"></div><div class="field" style="grid-column:1/-1"><label>Mô tả điều kiện / quà tặng / sản phẩm combo</label><textarea id="promoDesc" maxlength="600" placeholder="Ví dụ: Tặng 1 gói vụn mix khi mua combo..."></textarea></div></div><button type="submit">Tạo chương trình</button></form><h3>Danh sách chương trình</h3><div class="tablewrap"><table><thead><tr><th>Chương trình</th><th>Loại</th><th>Mã</th><th>Hiển thị</th><th></th></tr></thead><tbody>${rows.map(p=>`<tr><td><b>${esc(p.title)}</b><br><small>${esc(p.description||'')}</small></td><td>${esc(promoTypeLabels[p.type]||p.type)}</td><td>${esc(p.code||'—')}</td><td>${p.is_active?'Đang bật':'Đang tắt'}</td><td><button class="secondary" onclick="togglePromotion('${p.id}',${!p.is_active})">${p.is_active?'Tắt':'Bật'}</button> <button class="danger" onclick="deletePromotion('${p.id}')">Xóa</button></td></tr>`).join('')||'<tr><td colspan="5">Chưa có chương trình.</td></tr>'}</tbody></table></div>`;
+}
+async function savePromotion(event){event.preventDefault();const title=document.getElementById('promoTitle').value.trim(),type=document.getElementById('promoType').value,code=document.getElementById('promoCode').value.trim().toUpperCase(),discount_value=Number(document.getElementById('promoValue').value||0),discount_mode=document.getElementById('promoMode').value,description=document.getElementById('promoDesc').value.trim(),end=document.getElementById('promoEnd').value;const {error}=await db.from('store_promotions').insert({title,type,code:code||null,discount_value,discount_mode,description,ends_at:end?new Date(end+'T23:59:59').toISOString():null,is_active:true});if(error){toast('Không lưu được: '+error.message);return}toast('Đã tạo chương trình');loadMarketing();loadPromotions()}
+async function togglePromotion(id,is_active){const {error}=await db.from('store_promotions').update({is_active}).eq('id',id);if(error){toast(error.message);return}loadMarketing();loadPromotions()}
+async function deletePromotion(id){if(!confirm('Xóa chương trình này?'))return;const {error}=await db.from('store_promotions').delete().eq('id',id);if(error){toast(error.message);return}loadMarketing();loadPromotions()}
+async function loadAdminProducts(){
+  const {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});
+  if(error){toast(error.message);return}
+  const products=data||[];
+  let variants=[];
+  try{variants=await fetchVariants(products.map(p=>String(p.id)))}catch(error){toast('Không tải được tồn kho phân loại: '+error.message);return}
+  const byProduct=new Map();
+  for(const variant of variants){const list=byProduct.get(String(variant.productId))||[];list.push(variant);byProduct.set(String(variant.productId),list)}
+  const stockInfo=product=>{
+    const own=byProduct.get(String(product.id))||[];
+    if(!own.length)return {label:String(product.stock),low:Number(product.stock)<=5,zero:Number(product.stock)===0,details:[]};
+    const details=own.map(v=>({label:v.label,stock:v.stock===null||v.stock===undefined?Number(product.stock):Number(v.stock)}));
+    return {label:details.map(v=>v.label+': '+v.stock).join(' · '),low:details.some(v=>v.stock<=5),zero:details.some(v=>v.stock===0),details};
+  };
+  const low=products.filter(p=>stockInfo(p).low);
+  document.getElementById('adminContent').innerHTML='<h2>Sản phẩm</h2>'+(low.length?'<div class="panel"><b class="stock-low">⚠ Có '+low.length+' sản phẩm có ít nhất một phân loại sắp hết hoặc hết hàng (tồn kho ≤ 5).</b><p class="muted">Cảnh báo được tính theo tồn kho thực tế của từng phân loại.</p></div>':'<p class="muted">Chưa có sản phẩm hoặc phân loại nào chạm ngưỡng cảnh báo tồn kho (≤ 5).</p>')+'<div class="tablewrap"><table><tr><th>Tên</th><th>Giá</th><th>Tồn kho / phân loại</th><th>Trạng thái</th><th></th></tr>'+products.map(p=>{const info=stockInfo(p);return `<tr><td>${esc(p.name)}</td><td>${money(p.sale_price||p.price)}</td><td class="${info.zero?'stock-out':info.low?'stock-low':''}">${esc(info.label)}${info.zero?' · Có loại đã hết':info.low?' · Sắp hết':''}</td><td>${p.is_active?'Đang bán':'Ẩn'}</td><td><button class="secondary" onclick="editProduct('${p.id}')">Sửa</button> <button class="danger" onclick="deleteProduct('${p.id}')">Xóa</button></td></tr>`}).join('')+'</table></div>';
+}
+function resetVariants(){document.getElementById('variantRows').replaceChildren();document.getElementById('variantNotice').textContent=''}
+function addVariantRow(variant={}){
+  const rows=document.getElementById('variantRows');
+  if(rows.children.length>=30){document.getElementById('variantNotice').textContent='Tối đa 30 phân loại mỗi sản phẩm.';return}
+  const row=document.createElement('div');row.className='variant-row';row.dataset.id=variant.id||'';
+  row.innerHTML='<label class="field">Tên phân loại<input maxlength="80" placeholder="Gà 500 g"></label><label class="field">SKU<input maxlength="64" placeholder="GA-500G"></label><label class="field">Giá bán<input type="number" min="0" placeholder="Để trống = giá chung"></label><label class="field">Giá sale<input type="number" min="0" placeholder="Không sale"></label><label class="field">Tồn kho<input type="number" min="0" placeholder="Để trống = kho chung"></label><button class="secondary" type="button" aria-label="Xóa phân loại">Xóa</button>';
+  const [label,sku,price,sale,stock]=row.querySelectorAll('input');label.value=variant.label||'';sku.value=variant.sku||'';price.value=variant.price??'';sale.value=variant.salePrice??'';stock.value=variant.stock??'';
+  row.querySelector('button').onclick=()=>row.remove();rows.append(row);if(!variant.id)label.focus();
+}
+function clearProductImageSelection(){selectedProductImages.forEach(item=>{if(item.previewUrl)URL.revokeObjectURL(item.previewUrl)});selectedProductImages=[];document.getElementById('fImageFile').value='';document.getElementById('productImagePreview').replaceChildren()}
+function showProductImagePreview(existingUrls=[]){const box=document.getElementById('productImagePreview');box.replaceChildren();const urls=Array.isArray(existingUrls)?existingUrls:(existingUrls?[existingUrls]:[]);if(!selectedProductImages.length)urls.forEach((url,index)=>{const wrap=document.createElement('div');const img=document.createElement('img');img.src=url;img.alt='Ảnh sản phẩm '+(index+1);img.style='width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid #e5d8cb';const label=document.createElement('small');label.textContent=index===0?'Ảnh đại diện':'Ảnh '+(index+1);label.style='display:block;text-align:center';wrap.append(img,label);box.append(wrap)});selectedProductImages.forEach((item,index)=>{const wrap=document.createElement('div');const img=document.createElement('img');img.src=item.previewUrl;img.alt='Ảnh xem trước '+(index+1);img.style='width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid #e5d8cb';const label=document.createElement('small');label.textContent=index===0?'Ảnh đại diện':'Ảnh '+(index+1);label.style='display:block;text-align:center';wrap.append(img,label);box.append(wrap)})}
+function handleProductImageSelection(event){const files=[...event.target.files];if(files.length>8){toast('Mỗi sản phẩm chọn tối đa 8 ảnh.');event.target.value='';return}for(const file of files){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){toast('Mỗi ảnh phải là JPG, PNG hoặc WebP và không quá 5 MB.');event.target.value='';return}}clearProductImageSelection();selectedProductImages=files.map(file=>({file,previewUrl:URL.createObjectURL(file)}));showProductImagePreview()}
+async function uploadProductImages(){if(!selectedProductImages.length){try{return JSON.parse(document.getElementById('fImages').value||'[]')}catch{return document.getElementById('fImage').value?[document.getElementById('fImage').value]:[]}}const {data:{session}}=await db.auth.getSession();if(!session)throw new Error('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.');const urls=[];for(const item of selectedProductImages){const ext=item.file.type==='image/png'?'png':item.file.type==='image/webp'?'webp':'jpg';const path=`${new Date().getFullYear()}/${crypto.randomUUID()}.${ext}`;const {error}=await db.storage.from(PRODUCT_IMAGE_BUCKET).upload(path,item.file,{contentType:item.file.type,upsert:false,cacheControl:'31536000'});if(error)throw new Error('Không tải được ảnh: '+error.message);const {data}=db.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(path);urls.push(data.publicUrl)}return urls}
+function newProduct(){clearProductImageSelection();resetVariants();document.getElementById('editId').value='';['fName','fDesc','fImage','fImages','fSku','fPrice','fSale','fStock'].forEach(id=>document.getElementById(id).value='');showProductImagePreview();document.getElementById('productModalTitle').textContent='Thêm sản phẩm';document.getElementById('productModal').style.display='flex'}
+async function editProduct(id){let {data,error}=await db.from('products').select('*').eq('id',id).single();if(error){toast(error.message);return}let variants;try{variants=await fetchVariants([String(id)])}catch(error){toast(error.message);return}clearProductImageSelection();resetVariants();variants.forEach(addVariantRow);document.getElementById('editId').value=id;document.getElementById('fName').value=data.name;document.getElementById('fDesc').value=data.description||'';document.getElementById('fImage').value=data.image_url||'';const imageUrls=Array.isArray(data.image_urls)&&data.image_urls.length?data.image_urls:(data.image_url?[data.image_url]:[]);document.getElementById('fImages').value=JSON.stringify(imageUrls);showProductImagePreview(imageUrls);document.getElementById('fSku').value=data.sku||'';document.getElementById('fPrice').value=data.price;document.getElementById('fSale').value=data.sale_price||'';document.getElementById('fStock').value=data.stock;document.getElementById('productModalTitle').textContent='Sửa sản phẩm';document.getElementById('productModal').style.display='flex'}
+function closeProduct(){document.getElementById('productModal').style.display='none';clearProductImageSelection()}
+async function saveProduct(){let id=document.getElementById('editId').value;let row={name:document.getElementById('fName').value.trim(),description:document.getElementById('fDesc').value,image_url:document.getElementById('fImage').value.trim()||null,sku:document.getElementById('fSku').value.trim()||null,price:Number(document.getElementById('fPrice').value||0),sale_price:document.getElementById('fSale').value===''?null:Number(document.getElementById('fSale').value),stock:Number(document.getElementById('fStock').value||0)};if(!row.name){toast('Nhập tên sản phẩm');return}const button=document.getElementById('saveProductButton'),notice=document.getElementById('variantNotice');if(button.disabled)return;notice.textContent='';
+const variants=[...document.querySelectorAll('#variantRows .variant-row')].map(entry=>{const [label,sku,price,sale,stock]=entry.querySelectorAll('input');return {id:entry.dataset.id,label:label.value.trim(),sku:sku.value.trim(),price:price.value===''?null:Number(price.value),sale_price:sale.value===''?null:Number(sale.value),stock:stock.value===''?null:Number(stock.value)}});
+button.disabled=true;try{row.image_urls=await uploadProductImages();row.image_url=row.image_urls[0]||null;document.getElementById('fImages').value=JSON.stringify(row.image_urls);await catalogRequest('save',{admin:true,body:{id,product:row,variants}});closeProduct();toast('Đã lưu sản phẩm');await loadAdminProducts();await loadProducts()}catch(error){if(error.savedId)document.getElementById('editId').value=error.savedId;notice.textContent=error.message;toast(error.message)}finally{button.disabled=false}}
+async function deleteProduct(id){if(!confirm('Xóa sản phẩm này?'))return;try{await catalogRequest('delete',{admin:true,body:{id:String(id)}});toast('Đã xóa');loadAdminProducts();loadProducts()}catch(error){toast(error.message)}}
+function downloadCsv(rows,filename){const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportOrders(){const rows=[['Mã đơn','Khách hàng','SĐT','Địa chỉ','Tổng','Trạng thái','Ngày tạo'],...ordersCache.map(o=>[o.order_code,o.customer_name,o.phone,o.address,o.total,o.status,o.created_at])];downloadCsv(rows,'mondopet-don-hang.csv')}
+async function exportKiotVietOrders(){
+  if(!ordersCache.length){toast('Chưa có đơn hàng để xuất.');return}
+  const button=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('KiotViet'));
+  if(button)button.disabled=true;
+  try{
+    const {data:productsData,error}=await db.from('products').select('id,sku');if(error)throw error;
+    const skuByProduct=new Map((productsData||[]).map(p=>[String(p.id),p.sku||'']));
+    const rows=[['Mã hóa đơn','Tên khách hàng','Điện thoại','Địa chỉ','Mã hàng','Tên hàng','Số lượng','Đơn giá','Ghi chú']];
+    for(const order of ordersCache){
+      let variantLines=[];
+      if(/\[MondoPet-PL:[\da-f-]{36}\]$/i.test(order.note||'')){
+        try{const result=await catalogRequest('order-variants?id='+encodeURIComponent(order.id),{admin:true});variantLines=result.lines||[]}catch{}
+      }
+      for(const item of order.order_items||[]){
+        const variant=variantLines.find(line=>line.productName===item.product_name && Number(line.quantity)===Number(item.quantity));
+        rows.push([order.order_code,order.customer_name,order.phone,order.address,variant?.sku||skuByProduct.get(String(item.product_id))||'',item.product_name,item.quantity,item.unit_price,(order.note||'').replace(/(?:^|\n)\[MondoPet-PL:[\da-f-]{36}\]$/i,'').trim()]);
+      }
+    }
+    downloadCsv(rows,'mondopet-hoa-don-import-kiotviet.csv');
+    toast('Đã xuất file đơn hàng dạng từng sản phẩm. Kiểm tra mã hàng trước khi nhập KiotViet.');
+  }catch(error){toast('Không xuất được file: '+(error.message||'Lỗi dữ liệu'))}
+  finally{if(button)button.disabled=false}
+}
+init();
+</script></body></html>
