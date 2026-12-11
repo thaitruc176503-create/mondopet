@@ -1,0 +1,94 @@
+2026-12-11T10:34:11+00:00 DEBUG #3340.WC - [New Request] POST / @ 10:34:11.066
+2026-12-11T10:34:11+00:00 DEBUG #3340.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:10:17+00:00 DEBUG #7649.WC - [New Request] POST / @ 12:10:16.781
+2026-12-11T12:10:17+00:00 DEBUG #7649.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:12:08+00:00 DEBUG #1527.WC - [New Request] POST / @ 12:12:07.890
+2026-12-11T12:12:08+00:00 DEBUG #1527.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:12:16+00:00 DEBUG #7558.WC - [New Request] POST / @ 12:12:15.228
+2026-12-11T12:12:16+00:00 DEBUG #7558.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:12:21+00:00 DEBUG #8830.WC - [New Request] POST / @ 12:12:20.914
+2026-12-11T12:12:21+00:00 DEBUG #8830.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:12:26+00:00 DEBUG #2536.WC - [New Request] POST / @ 12:12:25.708
+2026-12-11T12:12:26+00:00 DEBUG #2536.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:12:59+00:00 DEBUG #3150.WC - [New Request] POST / @ 12:12:58.588
+2026-12-11T12:12:59+00:00 DEBUG #3150.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:17:22+00:00 DEBUG #7851.WC - [New Request] POST / @ 12:17:22.096
+2026-12-11T12:17:22+00:00 DEBUG #7851.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:17:40+00:00 DEBUG #6434.WC - [New Request] POST / @ 12:17:40.346
+2026-12-11T12:17:40+00:00 DEBUG #6434.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:17:48+00:00 DEBUG #1244.WC - [New Request] POST / @ 12:17:47.898
+2026-12-11T12:17:48+00:00 DEBUG #1244.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:18:10+00:00 DEBUG #7303.WC - [New Request] POST / @ 12:18:10.091
+2026-12-11T12:18:10+00:00 DEBUG #7303.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:19:36+00:00 DEBUG #5540.WC - [New Request] POST / @ 12:19:35.817
+2026-12-11T12:19:36+00:00 DEBUG #5540.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:20:04+00:00 DEBUG #1631.WC - [New Request] POST / @ 12:20:04.254
+2026-12-11T12:20:04+00:00 DEBUG #1631.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:20:08+00:00 DEBUG #8933.WC - [New Request] POST / @ 12:20:07.610
+2026-12-11T12:20:08+00:00 DEBUG #8933.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:20:15+00:00 DEBUG #5178.WC - [New Request] POST / @ 12:20:15.588
+2026-12-11T12:20:15+00:00 DEBUG #5178.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:20:18+00:00 DEBUG #3513.WC - [New Request] POST / @ 12:20:18.434
+2026-12-11T12:20:18+00:00 DEBUG #3513.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:22:39+00:00 DEBUG #4003.WC - [New Request] POST / @ 12:22:39.048
+2026-12-11T12:22:39+00:00 DEBUG #4003.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:23:11+00:00 DEBUG #1115.WC - [New Request] POST / @ 12:23:11.004
+2026-12-11T12:23:11+00:00 DEBUG #1115.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:26:14+00:00 DEBUG #5750.WC - [New Request] POST / @ 12:26:14.290
+2026-12-11T12:26:14+00:00 DEBUG #5750.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:36:12+00:00 DEBUG #7808.WC - [New Request] POST / @ 12:36:11.745
+2026-12-11T12:36:12+00:00 DEBUG #7808.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:38:27+00:00 DEBUG #4930.WC - [New Request] POST / @ 12:38:26.836
+2026-12-11T12:38:27+00:00 DEBUG #4930.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:38:34+00:00 DEBUG #4743.WC - [New Request] POST / @ 12:38:33.792
+2026-12-11T12:38:34+00:00 DEBUG #4743.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:41:53+00:00 DEBUG #5253.WC - [New Request] POST / @ 12:41:52.682
+2026-12-11T12:41:53+00:00 DEBUG #5253.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:41:57+00:00 DEBUG #7106.WC - [New Request] POST / @ 12:41:57.221
+2026-12-11T12:41:57+00:00 DEBUG #7106.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:41:59+00:00 DEBUG #4631.WC - [New Request] POST / @ 12:41:59.423
+2026-12-11T12:41:59+00:00 DEBUG #4631.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:42:06+00:00 DEBUG #4018.WC - [New Request] POST / @ 12:42:06.118
+2026-12-11T12:42:06+00:00 DEBUG #4018.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:42:30+00:00 DEBUG #5577.WC - [New Request] POST / @ 12:42:29.725
+2026-12-11T12:42:30+00:00 DEBUG #5577.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:42:36+00:00 DEBUG #1267.WC - [New Request] POST / @ 12:42:35.983
+2026-12-11T12:42:36+00:00 DEBUG #1267.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:43:57+00:00 DEBUG #3437.WC - [New Request] POST / @ 12:43:57.394
+2026-12-11T12:43:57+00:00 DEBUG #3437.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:44:19+00:00 DEBUG #2790.WC - [New Request] POST / @ 12:44:18.961
+2026-12-11T12:44:19+00:00 DEBUG #2790.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:44:56+00:00 DEBUG #3373.WC - [New Request] POST / @ 12:44:55.562
+2026-12-11T12:44:56+00:00 DEBUG #3373.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:45:19+00:00 DEBUG #8118.WC - [New Request] POST / @ 12:45:19.024
+2026-12-11T12:45:19+00:00 DEBUG #8118.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:45:33+00:00 DEBUG #5315.WC - [New Request] POST / @ 12:45:32.714
+2026-12-11T12:45:33+00:00 DEBUG #5315.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:46:50+00:00 DEBUG #5455.WC - [New Request] POST / @ 12:46:49.910
+2026-12-11T12:46:50+00:00 DEBUG #5455.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T12:48:40+00:00 DEBUG #2888.WC - [New Request] POST / @ 12:48:40.279
+2026-12-11T12:48:40+00:00 DEBUG #2888.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T13:01:07+00:00 DEBUG #3052.WC - [New Request] POST / @ 13:01:06.619
+2026-12-11T13:01:07+00:00 DEBUG #3052.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T13:01:12+00:00 DEBUG #1450.WC - [New Request] POST / @ 13:01:12.072
+2026-12-11T13:01:12+00:00 DEBUG #1450.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T13:02:13+00:00 DEBUG #3859.WC - [New Request] POST / @ 13:02:13.036
+2026-12-11T13:02:13+00:00 DEBUG #3859.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T13:02:19+00:00 DEBUG #1090.WC - [New Request] POST / @ 13:02:19.328
+2026-12-11T13:02:19+00:00 DEBUG #1090.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T13:05:26+00:00 DEBUG #1287.WC - [New Request] POST / @ 13:05:26.064
+2026-12-11T13:05:26+00:00 DEBUG #1287.WC - SDK v6 client token unavailable: Cannot request a PayPal client token without a client ID and secret.
+2026-12-11T13:47:46+00:00 DEBUG #9266.REST - [New Request] POST /wp-json/wp/v2/plugins/woocommerce-paypal-payments/woocommerce-paypal-payments @ 13:47:44.924
+2026-12-11T13:47:46+00:00 DEBUG #9266.REST - Webhook lock acquired for 'unregister'.
+2026-12-11T13:47:46+00:00 DEBUG #9266.REST - Webhook operation 'unregister' started.
+2026-12-11T13:47:46+00:00 DEBUG #9266.REST - GET https://api.woocommerce.com/integrations/ppc/v1/notifications/webhooks
+Response: Array
+(
+    [code] => 404
+    [message] => Not Found
+)
+
+Response Body: {"statusCode":404,"error":"Not Found","message":"Not Found"}
+2026-12-11T13:47:46+00:00 ERROR #9266.REST - Failed to delete webhooks: [Error] Not Found
+2026-12-11T13:47:46+00:00 INFO #9266.REST - Webhooks deleted.
+2026-12-11T13:47:46+00:00 DEBUG #9266.REST - Webhook lock released for 'unregister'.

@@ -1,0 +1,4 @@
+2026-12-11T00:52:35+00:00 INFO Email "customer_new_account" for user #287371870 sent CONTEXT: {"email_type":"customer_new_account","status":"sent","recipient":"0378962607","user":287371870}
+2026-12-11T00:56:15+00:00 WARNING Email "customer_verify_email" for user #287371870 failed to send: Lỗi SMTP: Các người nhận sau đây đã thất bại: [redacted_email]: <[redacted_email]>: Recipient address rejected: Domain undeliverable. Expires: 2027-01-10 00:52:35
+ CONTEXT: {"email_type":"customer_verify_email","status":"failed","recipient":"0378962607","user":287371870}
+2026-12-11T13:48:05+00:00 INFO Email "admin_payment_gateway_enabled" sent CONTEXT: {"email_type":"admin_payment_gateway_enabled","status":"sent","recipient":"thaitruc176503","WC_Gateway_COD":null}

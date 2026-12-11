@@ -1,0 +1,2 @@
+2026-12-10T21:45:31+00:00 INFO Email "customer_verify_email" for user #287371869 sent CONTEXT: {"email_type":"customer_verify_email","status":"sent","recipient":"thaitruc176503","user":287371869}
+2026-12-10T23:25:37+00:00 INFO Email "customer_verify_email" for user #287371869 sent CONTEXT: {"email_type":"customer_verify_email","status":"sent","recipient":"thaitruc176503","user":287371869}
