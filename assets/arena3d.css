@@ -250,3 +250,36 @@ body.mp2-anime .mp2-gacha-reveal{top:12%;background:#fff2df;border-color:#ddbc7e
 .mp2-team-skill[data-variant=blink] i{left:var(--origin);width:9%;height:19%;border:0;background:linear-gradient(transparent,var(--glow),transparent);animation-name:mp2-blinkdash}
 @keyframes mp2-blinkdash{0%{opacity:0;transform:translateX(0) scaleX(.2)}35%{opacity:1;transform:translateX(calc(var(--dir)*230%)) scaleX(1.5)}100%{opacity:0;transform:translateX(0) scaleX(.1)}}
 @media(prefers-reduced-motion:reduce){.mp2-team-skill i{animation:none!important;opacity:0!important}}
+
+/* Integrated portrait arena HUD: reserve bottom floor for the real interactive controls. */
+body.mp2-anime #mp2-gacha-stage{width:100%;max-width:none;min-width:0;min-height:460px;height:auto;aspect-ratio:1/1.62;border-radius:15px;position:relative;background:#373956;overflow:hidden}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage{aspect-ratio:1/1.62;min-height:460px;max-height:790px;background:linear-gradient(0deg,#2d2a49,#82708d 27%,#cbdced 70%);isolation:isolate}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage::before{content:"";position:absolute;inset:0 0 20%;background:url("https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-anime-festival-arena-1024x1024.png") center/100% 100% no-repeat;z-index:0;pointer-events:none}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage::after{content:"";position:absolute;inset:auto 0 0;height:27%;background:linear-gradient(0deg,#201d3de8,#302c4dc9 62%,#483b5f00);z-index:3;pointer-events:none}
+html.mp2-webgl body.mp2-anime .mp2-3d-host{inset:0 0 20%;z-index:2}
+.mp2-anime-fans{z-index:1}
+.mp2-anime-stand{top:25%;bottom:25%;height:auto;width:26%}
+.mp2-anime-stand.dog{left:0}.mp2-anime-stand.cat{right:0}
+.mp2-anime-stand .mp2-anime-sen.fullbody{background-size:contain;background-position:center bottom;background-repeat:no-repeat;aspect-ratio:0.60;width:73%;top:auto;scale:1!important;filter:drop-shadow(1px 4px 2px #362b4d77)}
+.mp2-anime-stand .mp2-anime-sen.fullbody:nth-child(1){left:0;bottom:47%;width:49%;z-index:1}
+.mp2-anime-stand .mp2-anime-sen.fullbody:nth-child(2){left:39%;bottom:34%;width:59%;z-index:2}
+.mp2-anime-stand .mp2-anime-sen.fullbody:nth-child(3){left:1%;bottom:0%;width:83%;z-index:3}
+.mp2-anime-stand.cat .mp2-anime-sen.fullbody:nth-child(1){left:auto;right:0}
+.mp2-anime-stand.cat .mp2-anime-sen.fullbody:nth-child(2){left:auto;right:39%}
+.mp2-anime-stand.cat .mp2-anime-sen.fullbody:nth-child(3){left:auto;right:1%}
+.mp2-arena-controls{position:absolute;bottom:7px;left:5px;right:5px;z-index:10;display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 3px 5px;pointer-events:auto}
+body.mp2-anime .mp2-gacha-panel .mp2-arena-controls .mp2-multipliers{margin:0;padding:0;border:none;display:flex;justify-content:center;gap:7px;width:100%}
+body.mp2-anime .mp2-arena-controls .mp2-multipliers legend{font-size:10px;line-height:1.3;text-shadow:0 1px #242039}
+body.mp2-anime .mp2-gacha-panel .mp2-arena-controls .mp2-multipliers span{min-width:64px;min-height:35px;border-radius:15px;font-size:15px}
+body.mp2-anime .mp2-gacha-panel .mp2-arena-controls .mp2-primary{width:min(94%,330px);min-height:54px;margin:3px auto 4px;border:3px solid #f1cf84;border-radius:18px;background:linear-gradient(180deg,#ffcee1 0%,#ef7bad 24%,#cc3f86 65%,#99235d 100%);box-shadow:0 4px #77441f,0 0 0 1px #e4ae4c,inset 0 2px #fff1dc,inset 0 -3px #a52b65,0 0 16px #ffc96b44;color:#fff8df;font-weight:1000;font-size:clamp(16px,5.3vw,22px);text-shadow:0 2px #7c2653}
+body.mp2-anime .mp2-gacha-panel .mp2-arena-controls .mp2-primary:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px #77441f,inset 0 1px #fff1dc}
+.mp2-arena-shortcuts{display:flex;width:100%;justify-content:center;gap:6px}
+.mp2-arena-shortcuts button{min-height:34px;flex:1;max-width:113px;border:1.5px solid #d6b477;border-radius:10px;background:linear-gradient(#6175a4,#303b64);box-shadow:0 2px #1c2240,inset 0 1px #ffffff55;color:#fff0ca;font-size:10px;font-weight:850;white-space:nowrap;cursor:pointer}
+.mp2-arena-shortcuts button:active{transform:translateY(2px);box-shadow:none}
+body.mp2-anime .mp2-gacha-panel .mp2-live-week{margin-top:5px}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage .mp2-comic-bubble,.mp2-idle-banter{bottom:48%}
+.mp2-team-skill{bottom:20%}
+.mp2-manga-fx{top:30%}
+html:not(.mp2-webgl) body.mp2-anime #mp2-gacha-stage{height:470px;aspect-ratio:auto}
+html:not(.mp2-webgl) body.mp2-anime .mp2-gacha-machine{max-height:62%;object-fit:contain}
+@media(max-width:350px){.mp2-arena-shortcuts button{font-size:9px}.mp2-arena-controls{gap:4px}body.mp2-anime .mp2-gacha-panel .mp2-arena-controls .mp2-primary{min-height:48px}body.mp2-anime .mp2-gacha-panel .mp2-arena-controls .mp2-multipliers span{min-width:56px}}
