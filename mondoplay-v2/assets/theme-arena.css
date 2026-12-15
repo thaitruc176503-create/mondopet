@@ -47,3 +47,45 @@ body.mp2-recovery #mp2-sound[aria-pressed=true]{background:linear-gradient(#318b
 .mp2-recovery .mp2-result-log span{background:#6e4c27;color:#fff1c5;border-color:#d6b075}.mp2-recovery .mp2-result-log small{color:#e0d2bd}
 /* Retain the color and readable type on the 14 actual sectors. */
 @media(prefers-reduced-motion:reduce){.mp2-recovery #mp2-flame{filter:none}}
+
+/* Approved AI leaderboard: the image is clipped to its decorative title only.
+   Every row, avatar, team, fire and value is rendered from the live ledger. */
+.mp2-recovery .mp2-ranking{padding:8px;background:radial-gradient(ellipse at 50% 0,#393d87,#20264d 60%,#161e3b);border:1px solid #8d91d6;border-radius:18px;box-shadow:inset 0 0 0 1px #b3a9ff26,0 5px 12px #080f29a0}
+.mp2-recovery .mp2-ranking .mp2-rank-art{display:block;position:relative;margin:-8px -8px 6px;aspect-ratio:1199/245;background:#202c5c url("https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-ranking-art-reference-768x840.png") center 9%/100% auto no-repeat;border-radius:17px 17px 0 0;overflow:hidden}
+.mp2-rank-art>span{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mp2-rank-sub{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;margin:3px 0 6px;border-radius:11px;background:linear-gradient(#524782,#332d5b);border:1px solid #a48bde;color:#fff4cc;font-size:13px}
+.mp2-rank-sub small{font-size:11px;color:#d4d5ff}
+.mp2-recovery .mp2-rank-head{grid-template-columns:38px minmax(0,1fr) auto;gap:5px;padding:4px 7px 6px;color:#d4dcfa;font-size:10px}
+.mp2-recovery .mp2-rank-head span:last-child{text-align:right;padding-right:4px}
+.mp2-recovery .mp2-rank-row{position:relative;display:grid;grid-template-columns:28px 39px minmax(0,1fr) minmax(52px,auto);gap:6px;align-items:center;min-height:62px;padding:7px 6px;margin:6px 0;border-radius:13px;border:1px solid #6e7cb9;background:linear-gradient(110deg,#333a71,#242b55);box-shadow:inset 0 1px 0 #d1cfff26;font-size:12px}
+.mp2-recovery .mp2-rank-row.medal-1{background:linear-gradient(115deg,#9b610c,#644109 42%,#46314c);border-color:#ffd665;box-shadow:inset 0 0 8px #e6ad4350,0 0 7px #ffcc494d}
+.mp2-recovery .mp2-rank-row.medal-2{background:linear-gradient(115deg,#5c78c1,#374b8b 42%,#2c3767);border-color:#a5c2ff;box-shadow:inset 0 0 8px #b2ceff30}
+.mp2-recovery .mp2-rank-row.medal-3{background:linear-gradient(115deg,#995834,#724031 42%,#50334f);border-color:#f2ab79;box-shadow:inset 0 0 8px #e8a37a30}
+.mp2-recovery .mp2-rank-row .mp2-rank-num{display:grid;place-items:center;width:28px;height:29px;font-size:16px;line-height:1;color:#e5e6ff;font-weight:900;text-shadow:0 1px 2px #090e28}
+.mp2-recovery .mp2-rank-row.medal-1 .mp2-rank-num,.mp2-recovery .mp2-rank-row.medal-2 .mp2-rank-num,.mp2-recovery .mp2-rank-row.medal-3 .mp2-rank-num{background:linear-gradient(#fff3ad,#f7be42 55%,#be7014);color:#60320a;clip-path:polygon(50% 0,96% 20%,88% 75%,50% 100%,12% 75%,4% 20%);text-shadow:0 1px #fff7ca}
+.mp2-recovery .mp2-rank-row.medal-2 .mp2-rank-num{background:linear-gradient(#fff,#a8c6ff,#657db8);color:#28375d}
+.mp2-recovery .mp2-rank-row.medal-3 .mp2-rank-num{background:linear-gradient(#ffdfbf,#df9868,#a45432);color:#64301e}
+.mp2-rank-avatar{position:relative;width:38px;height:38px;isolation:isolate}
+.mp2-rank-avatar .mp2-rank-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;border:1px solid #d0def8;background:#243957}
+.mp2-rank-avatar .mp2-rank-frame{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);max-width:none;object-fit:contain;pointer-events:none}
+.mp2-rank-identity{min-width:0}
+.mp2-rank-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800;color:#fff;line-height:1.3}
+.mp2-rank-tags{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:4px}
+.mp2-rank-team,.mp2-rank-flame{display:inline-flex;align-items:center;gap:2px;border:1px solid #8394c4;border-radius:20px;padding:2px 4px;line-height:1.1;font-size:9px;font-weight:750;white-space:nowrap;color:#e8e9fc}
+.mp2-rank-team.team-dog{background:#125c35;border-color:#83ee94;color:#e6ffdc}
+.mp2-rank-team.team-cat{background:#174a94;border-color:#8ed7ff;color:#e5f7ff}
+.mp2-rank-team-icon{width:13px;height:13px;object-fit:contain;border-radius:50%}
+.mp2-rank-flame{background:#583325;border-color:#eeb260;color:#fff3c9}
+.mp2-rank-flame .mpfl,.mp2-rank-fire{width:16px;height:16px;min-width:16px;flex:0 0 16px;object-fit:contain}
+.mp2-rank-score{text-align:right;white-space:nowrap}
+.mp2-recovery .mp2-rank-score b{display:block;font-size:clamp(11px,3.3vw,15px);color:#fff3c7;font-weight:900}
+.mp2-rank-score small{display:block;color:#d3d5ee;font-size:9px}
+.mp2-recovery .mp2-ranking #mp2-self{padding:5px;margin:9px 0;border:1px solid #d296ff;border-radius:14px;background:linear-gradient(130deg,#643d8b,#342658);box-shadow:0 0 9px #c066fa4f}
+.mp2-recovery .mp2-ranking #mp2-self[hidden],.mp2-recovery #mp2-more[hidden]{display:none!important}
+.mp2-rank-self-label{display:block;padding:2px 6px;color:#ffe4ff;font-size:11px;font-weight:800}
+.mp2-recovery .mp2-rank-row.self{outline:1px solid #ce99fb;outline-offset:-1px}
+.mp2-recovery #mp2-self .mp2-rank-row{margin:3px 0 0;background:linear-gradient(110deg,#523c83,#3f2e68);border-color:#a88bde;box-shadow:none}
+.mp2-recovery .mp2-ranking #mp2-more{min-height:35px;background:linear-gradient(#7553a6,#4b337e);border:1px solid #ce9df2;border-radius:12px;color:#fff;font-size:12px}
+.mp2-rank-prizes{margin-top:9px;border-top:1px solid #6d73a9;padding:9px 5px;color:#fff3d3;font-size:12px}
+.mp2-rank-prizes summary{cursor:pointer;font-weight:800}.mp2-rank-prizes p{white-space:pre-wrap;line-height:1.5}.mp2-rank-prizes a{color:#c9dfff}
+@media(max-width:340px){.mp2-recovery .mp2-rank-row{grid-template-columns:24px 32px minmax(0,1fr) auto;gap:4px;padding-inline:4px}.mp2-rank-avatar{width:31px;height:31px}.mp2-rank-name{font-size:11px}.mp2-rank-score b{font-size:11px}}
