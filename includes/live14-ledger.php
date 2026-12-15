@@ -150,7 +150,7 @@ function mp2_live14_play($uid,$week,$count,$request){
      $draw=MondoPlay_V2_Wheel::draw($cfg['outcomes']);$p=$slots[$draw['id']];$amount=(int)$p['amount'];$actual=$amount;$blocked=false;
      $kind=$p['type'];$prize='badge';$value=0;$cost=0;$boost=['amount'=>$amount,'comeback'=>false,'fever'=>false];
      if(in_array($kind,['points','attack','steal'],true)){
-      $currentScores=mptr_results(mptr_week())['scores'];if($wpdb->last_error||!isset($currentScores[$team],$currentScores[$other]))throw new RuntimeException('Chưa đọc được điểm đội.');
+      $currentScores=mp2_week_scores();if($wpdb->last_error||!isset($currentScores[$team],$currentScores[$other]))throw new RuntimeException('Chưa đọc được điểm đội.');
       $boost=mp2_event_amount($kind,$amount,$team,$currentScores,$eventClock['fever']);$amount=$actual=$boost['amount'];
      }
      if($kind==='points'){$prize='team_points_'.$team;$value=$amount;}
@@ -186,7 +186,8 @@ function mp2_live14_play($uid,$week,$count,$request){
    if(!$row||$wpdb->last_error)throw new RuntimeException('Giao dịch đã ghi nhận; chưa đọc được phần thưởng.');
    $r['reward']=$row;if($r['type']==='gift')$r['label']=mptr_snack_name((int)$row['value']);
   }unset($r);
-  return ['results'=>$out,'state'=>mptr_state(),'scores'=>mptr_results(mptr_week())['scores'],'shields'=>['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')]];
+  $scores=mp2_week_scores();$state=mptr_state();$state['scores']=$scores;
+  return ['results'=>$out,'state'=>$state,'scores'=>$scores,'shields'=>['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')]];
  });
 }
 add_action('wp_ajax_mp2_live14_spin',function(){
