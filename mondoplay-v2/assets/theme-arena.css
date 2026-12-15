@@ -94,3 +94,25 @@ body.mp2-recovery #mp2-sound[aria-pressed=true]{background:linear-gradient(#318b
 .mp2-live-week-label{display:block;color:#c7d7ed;font-size:11px;margin:10px 0 3px}
 .mp2-live-week{background:#263650;color:#fff;border:1px solid #7f95bb;border-radius:9px;padding:6px 10px;max-width:95%;font:inherit}
 .mp2-recovery .mp2-live-wheel .mp2-primary{margin-top:10px}
+
+/* Graphics pass 1: original AI game artwork, same 14 native reward slots. */
+.mp2-recovery .mp2-wheel-panel{background:radial-gradient(ellipse at 50% 42%,#4a3c81 0%,#28365c 48%,#17213b 80%);border-color:#8e83b7;box-shadow:inset 0 0 0 1px #c6b7ff22,inset 0 -10px 32px #090f2c80,0 5px 12px #080e2966}
+.mp2-recovery .mp2-wheel-stage{--mp2-icon-sheet:url("https://mondopet.shopping/wp-content/uploads/2026/12/mp2-3d-reward-icons-v1-768x751.png")}
+.mp2-recovery .mp2-wheel-slot .mp2-slot-icon{display:block;width:clamp(18px,8.3cqw,29px);aspect-ratio:1268/1240;height:auto;flex:none;background-image:var(--mp2-icon-sheet);background-repeat:no-repeat;background-size:300% 300%;background-position:0 0;font-size:0!important;color:transparent;filter:drop-shadow(0 1px 1px #28170c66)}
+.mp2-recovery .mp2-wheel-slot[data-type=extra_spin] .mp2-slot-icon{background-position:50% 0}
+.mp2-recovery .mp2-wheel-slot[data-type=attack] .mp2-slot-icon{background-position:100% 0}
+.mp2-recovery .mp2-wheel-slot[data-type=steal] .mp2-slot-icon{background-position:0 50%}
+.mp2-recovery .mp2-wheel-slot[data-type=shield] .mp2-slot-icon{background-position:50% 50%;width:clamp(25px,11cqw,38px)}
+.mp2-recovery .mp2-wheel-slot[data-type=voucher] .mp2-slot-icon{background-position:100% 50%}
+.mp2-recovery .mp2-wheel-slot[data-type=gift] .mp2-slot-icon{background-position:0 100%;width:clamp(25px,11cqw,38px)}
+.mp2-recovery .mp2-wheel-slot .mp2-slot-copy{gap:1px;top:6%;width:20%}
+.mp2-recovery .mp2-wheel-slot .mp2-slot-kind{letter-spacing:-.025em}
+.mp2-recovery .mp2-wheel-hub{width:28%;border:0;box-shadow:none;background:var(--mp2-icon-sheet) 50% 100%/300% 300% no-repeat;color:transparent!important;font-size:0;filter:drop-shadow(0 3px 4px #4b25178c)}
+.mp2-recovery .mp2-pointer{top:-5%;width:13%;height:auto;aspect-ratio:1268/1240;border:0;z-index:4;background:var(--mp2-icon-sheet) 100% 100%/300% 300% no-repeat;filter:drop-shadow(0 2px 2px #351f1a80)}
+.mp2-recovery .mp2-recovery-poster{border-color:#a6a6df;box-shadow:0 5px 18px #080e2c8c,inset 0 0 0 1px #fff2}
+.mp2-recovery .mp2-art{width:100%;max-width:none;aspect-ratio:16/9}
+.mp2-recovery .mp2-score{background:linear-gradient(90deg,#183a43,#1a2448 48%,#253a66);border-top:1px solid #8eadd860}
+.mp2-recovery .mp2-scorebar{height:5px}
+.mp2-recovery .mp2-primary{background:linear-gradient(#fff0b3,#f7bd50 38%,#e28d27 75%,#c86d17);border:1px solid #ffdf89;border-radius:12px;box-shadow:0 3px 0 #98541c,inset 0 2px 0 #fff9d5,0 0 12px #ffbb3544;color:#522c10}
+.mp2-recovery .mp2-primary:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #98541c,inset 0 2px 0 #fff9d5}
+@media(max-height:700px){.mp2-recovery .mp2-art{width:min(100%,320px)}}
