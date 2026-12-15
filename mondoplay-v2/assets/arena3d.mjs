@@ -1,0 +1,156 @@
+/* MondoPlay 3D arena — procedural meshes, no reward authority.
+   Pinned renderer; UI remains available on unsupported devices. */
+const host=document.querySelector('#mp2-gacha-stage');
+if(host)boot().catch(()=>{document.documentElement.classList.remove('mp2-webgl');host.querySelector('.mp2-3d-host')?.remove()});
+async function boot(){
+ const T=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+ const scene=new T.Scene();scene.background=new T.Color(0x95dafa);scene.fog=new T.Fog(0x95dafa,15,32);
+ const camera=new T.OrthographicCamera(-4,4,4,-4,.1,60);
+ const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'low-power',alpha:false});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;
+ const canvas=renderer.domElement;canvas.setAttribute('aria-label','Sân chơi Gacha 3D Laiky và Mơ');canvas.setAttribute('role','img');
+ const mount=document.createElement('div');mount.className='mp2-3d-host';mount.append(canvas);host.prepend(mount);
+ const hemi=new T.HemisphereLight(0xe8f7ff,0xdcb6a2,2.0);scene.add(hemi);
+ const key=new T.DirectionalLight(0xfff0d6,2.65);key.position.set(-5,8,6);scene.add(key);
+ const fill=new T.DirectionalLight(0xc6e6ff,1.7);fill.position.set(5,4,-5);scene.add(fill);
+ const mat=(color,roughness=.65,metalness=0,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
+ const C={cream:mat(0xfff0d4),gold:mat(0xf7b83d,.31,.28),mint:mat(0x70c8ac,.45),blue:mat(0x50a6dc,.42),white:mat(0xfffcf4,.95),furShadow:mat(0xe8e5dc,.92),cat:mat(0xcfa067,.9),catLight:mat(0xf6d8a6,.9),stripe:mat(0x875534,.9),black:mat(0x302735,.35),eye:mat(0x473328,.3),pink:mat(0xe5928d,.67),green:mat(0x51a765,.85),navy:mat(0x315b87),brown:mat(0xb37d4c,.88),red:mat(0xe87655),cloud:mat(0xfffcf4),glass:mat(0xb9ecff,.12,0,{transparent:true,opacity:.16,depthWrite:false}),shine:new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false}),shade:new T.MeshBasicMaterial({color:0x37614c,transparent:true,opacity:.15,depthWrite:false})};
+ const sp=new T.SphereGeometry(1,28,20),small=new T.SphereGeometry(1,16,12),cyl=new T.CylinderGeometry(1,1,1,40),tor=new T.TorusGeometry(1,.10,12,48),box=new T.BoxGeometry(1,1,1);
+ const group=(parent,x=0,y=0,z=0)=>{const o=new T.Group();o.position.set(x,y,z);parent.add(o);return o};
+ function mesh(parent,geom,m,x=0,y=0,z=0,sx=1,sy=1,sz=1){const o=new T.Mesh(geom,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o}
+ const ell=(p,m,x,y,z,sx,sy,sz)=>mesh(p,sp,m,x,y,z,sx,sy,sz);
+ const ball=(p,m,x,y,z,s)=>mesh(p,small,m,x,y,z,s,s,s);
+ const tube=(p,m,x,y,z,r,h)=>mesh(p,cyl,m,x,y,z,r,h,r);
+ const ring=(p,m,x,y,z,r)=>mesh(p,tor,m,x,y,z,r,r,r);
+ function rounded(p,m,x,y,z,w,h,d,r=.2){
+  const s=new T.Shape(),a=w/2,b=h/2,q=Math.min(r,a,b);
+  s.moveTo(-a+q,-b);s.lineTo(a-q,-b);s.quadraticCurveTo(a,-b,a,-b+q);s.lineTo(a,b-q);s.quadraticCurveTo(a,b,a-q,b);s.lineTo(-a+q,b);s.quadraticCurveTo(-a,b,-a,b-q);s.lineTo(-a,-b+q);s.quadraticCurveTo(-a,-b,-a+q,-b);
+  const geo=new T.ExtrudeGeometry(s,{depth:Math.max(.02,d-.12),bevelEnabled:true,bevelThickness:.06,bevelSize:.055,bevelSegments:3,steps:1,curveSegments:8});geo.translate(0,0,-(d-.12)/2);return mesh(p,geo,m,x,y,z);
+ }
+ function line(p,m,points,r=.035){const curve=new T.CatmullRomCurve3(points.map(a=>new T.Vector3(...a)));return mesh(p,new T.TubeGeometry(curve,16,r,8,false),m)}
+ function paw(p,m,x,y,z,s){
+  const g=group(p,x,y,z);g.scale.setScalar(s);ell(g,m,0,-.12,0,.29,.23,.10);
+  for(let i=0;i<4;i++){const a=(i-1.5)*.23;ell(g,m,a,.15+(.05*(1-Math.abs(i-1.5)/1.5)),.015,.10,.14,.08)}return g;
+ }
+ function shadow(p,x,y,z,sx,sz){const s=ell(p,C.shade,x,y,z,sx,.015,sz);return s}
+ // Floating garden with arena rail, clouds and miniature cheering crowd.
+ const ground=group(scene,0,-.45,0);tube(ground,mat(0xd0a175),0,-.42,0,5.2,.65);tube(ground,mat(0x88ce86),0,-.06,0,5.12,.23);
+ tube(ground,mat(0xb9e6ac),0,.07,0,4.85,.10);
+ const stage=group(scene,0,-.13,-.3);tube(stage,C.brown,0,.06,0,2.9,.29);tube(stage,C.cream,0,.22,0,2.94,.13);tube(stage,C.mint,0,.30,0,2.78,.08);
+ const cloudPositions=[[-4.8,4.2,-5],[4.3,5,-6],[.0,6.2,-8],[-6.0,1.9,-1],[6.0,2,-1]];
+ for(const [x,y,z] of cloudPositions){const g=group(scene,x,y,z);ell(g,C.cloud,0,0,0,1.2,.4,.42);ell(g,C.cloud,-.48,.23,0,.51,.47,.46);ell(g,C.cloud,.27,.3,0,.61,.55,.50);ell(g,C.cloud,.8,.06,0,.45,.34,.37)}
+ const rail=group(scene,0,0,-2.6);for(let i=-4;i<=4;i++){rounded(rail,C.brown,i*.89,.65,0,.23,1.42,.22,.11);ball(rail,C.gold,i*.89,1.4,0,.16)}
+ rounded(rail,C.cream,0,1.06,0,7.5,.17,.22,.07);rounded(rail,C.brown,0,.4,0,7.5,.14,.20,.06);
+ const crowd=[];const outfits=[C.mint,C.blue,C.red,C.gold,C.navy];
+ for(let i=0;i<10;i++){
+  const x=(i-4.5)*.82,g=group(scene,x,.2,-3.0-.24*Math.abs(x));const shirt=outfits[i%5],skin=mat([0xf0c49d,0xd4a47c,0x9d6848][i%3]),hair=mat([0x49352e,0x714a36,0xd49a53][i%3]);
+  ell(g,shirt,0,.72,0,.28,.39,.22);ell(g,skin,0,1.22,.02,.27,.29,.25);ell(g,hair,0,1.37,-.06,.28,.18,.25);
+  for(const d of [-1,1]){ball(g,C.black,d*.09,1.24,.25,.026);const arm=group(g,d*.25,.93,0);ell(arm,shirt,d*.09,.1,0,.085,.19,.08);ball(arm,skin,d*.12,.28,0,.075);arm.rotation.z=-d*.4;crowd.push({arm,side:d,phase:i*.61})}
+ }
+ // The Gacha has solid geometry, a transparent globe, independently moving capsules, handle and opening.
+ const machine=group(scene,0,.28,-.78);
+ tube(machine,C.blue,0,.18,0,1.32,.35);tube(machine,C.cream,0,.37,0,1.22,.15);
+ rounded(machine,C.mint,0,1.0,0,2.36,1.36,1.65,.40);
+ rounded(machine,C.blue,0,.51,.73,1.35,.63,.34,.23);
+ rounded(machine,C.gold,0,.50,.95,1.08,.57,.18,.18);
+ rounded(machine,C.black,0,.50,1.07,.90,.43,.07,.14);
+ tube(machine,C.cream,0,1.61,0,1.14,.22);
+ const capsuleMats=[mat(0xfbc95d,.37),mat(0x6ec8f6,.37),mat(0x78cfb0,.37),mat(0xf29eb9,.37),mat(0xbca2eb,.37),mat(0xf49371,.37)];
+ const capTop=mat(0xe6f8ff,.14,0,{transparent:true,opacity:.47,depthWrite:false});
+ const topGeo=new T.SphereGeometry(1,22,14,0,Math.PI*2,0,Math.PI/2),bottomGeo=new T.SphereGeometry(1,22,14,0,Math.PI*2,Math.PI/2,Math.PI/2);
+ function capsule(p,r,color){const g=group(p);mesh(g,topGeo,capTop,0,0,0,r,r,r);const bottom=mesh(g,bottomGeo,color,0,0,0,r,r,r);const seam=ring(g,C.cream,0,0,0,r*.94);seam.rotation.x=Math.PI/2;return {g,bottom,seam}}
+ const balls=[];
+ for(let i=0;i<13;i++){
+  const angle=i*2.39996,rad=i<7?.71:.45,y=i<7?2.06:2.62;const cap=capsule(machine,.24,capsuleMats[i%capsuleMats.length]);const home=new T.Vector3(Math.cos(angle)*rad,y,Math.sin(angle)*rad);cap.g.position.copy(home);cap.g.rotation.set(i*.21,i*.43,i*.29);balls.push({...cap,home,phase:angle});
+ }
+ const globe=ell(machine,C.glass,0,2.52,0,1.21,1.12,1.08);globe.renderOrder=4;
+ const rim=tube(machine,C.gold,0,1.63,0,1.15,.10);tube(machine,C.cream,0,3.46,0,.69,.18);
+ ell(machine,C.mint,0,3.58,0,.81,.19,.71);
+ ell(machine,C.cream,-.56,3.76,-.04,.26,.37,.22).rotation.z=.38;
+ ell(machine,C.cream,.56,3.76,-.04,.26,.37,.22).rotation.z=-.38;
+ paw(machine,C.gold,0,3.66,.70,.75);
+ const glint=ell(machine,C.shine,-.71,2.82,.81,.07,.31,.025);glint.rotation.z=-.45;glint.renderOrder=5;
+ const handle=group(machine,0,1.19,.91);const dial=mesh(handle,cyl,C.gold,0,0,0,.34,.14,.34);dial.rotation.x=Math.PI/2;
+ rounded(handle,C.cream,0,0,.11,.55,.15,.12,.06).rotation.z=.45;paw(handle,C.gold,0,0,.21,.34);
+ for(const x of [-.92,.92])paw(machine,C.gold,x,.98,.86,.40);
+ const out=capsule(scene,.36,capsuleMats[0]);out.g.visible=false;
+ const openedTop=mesh(out.g,topGeo,capTop,0,0,0,.36,.36,.36); // replace fixed shell with independent moving lid
+ out.g.children[0].visible=false;
+ // Articulated character groups: dog fluffy cheeks, upright ears and plume tail; cat golden shaded fur, round face.
+ function pet(team,x,z){
+  const dog=team==='dog',root=group(scene,x,.12,z),body=group(root),fur=dog?C.white:C.cat,light=dog?C.white:C.catLight;
+  const baseX=x;shadow(scene,x,.03,z,.70,.49);
+  ell(body,fur,0,.68,0,.60,.71,.48);ell(body,light,0,.62,.35,.43,.52,.20);
+  const tail=group(body,dog?-.43:.43,.55,-.25);
+  if(dog){for(let i=0;i<5;i++)ell(tail,C.white,-.18*i,.10*i,.03,.24-i*.015,.28,.21);tail.rotation.z=-.48}
+  else{line(tail,C.cat,[[0,0,0],[.45,.10,0],[.63,.55,-.03],[.50,.91,0]],.125);ball(tail,C.stripe,.50,.91,0,.126)}
+  const feet=[];for(const d of [-1,1]){const foot=group(body,d*.33,.18,.30);ell(foot,fur,0,0,0,.28,.19,.32);ell(foot,light,0,-.02,.21,.24,.12,.13);feet.push(foot)}
+  const arms=[];for(const d of [-1,1]){const arm=group(body,d*.48,.84,.10);ell(arm,fur,d*.13,-.20,0,.21,.34,.22);ell(arm,light,d*.17,-.39,.07,.22,.21,.22);paw(arm,C.pink,d*.17,-.36,.235,.35);arms.push(arm)}
+  const head=group(body,0,1.30,.06);ell(head,fur,0,.29,0,.69,.61,.56);
+  if(dog){for(const d of [-1,1]){ell(head,C.white,d*.48,.24,.11,.29,.32,.35);ell(head,C.white,d*.59,.03,.02,.22,.35,.27);for(let i=0;i<3;i++){ell(head,C.white,d*(.34+.07*i),-.09-i*.05,.18,.20,.21,.23)}}ell(head,C.white,0,-.13,.1,.51,.31,.40)}
+  for(const d of [-1,1]){
+   const ear=group(head,d*.44,.67,-.04);ell(ear,fur,0,.20,0,dog?.22:.24,dog?.40:.32,.16);ell(ear,dog?C.furShadow:C.pink,0,.24,.12,.12,.22,.05);ear.rotation.z=-d*.34;
+  }
+  if(!dog){for(const d of [-1,0,1]){const st=ell(head,C.stripe,d*.20,.70,.30,.055,.12,.08);st.rotation.z=-d*.28}for(const d of [-1,1]){ell(head,C.catLight,d*.35,.05,.43,.28,.24,.16);for(let i=0;i<3;i++)line(head,C.stripe,[[d*.35,.10-i*.06,.57],[d*.55,.12-i*.08,.53],[d*.70,.13-i*.1,.42]],.012)}}
+  const eyes=[];for(const d of [-1,1]){
+   const eye=group(head,d*.25,.35,.48);ell(eye,C.black,0,0,0,.105,.14,.06);ell(eye,dog?C.eye:C.gold,0,-.025,.051,.066,.083,.02);ell(eye,C.black,0,-.02,.065,.043,.07,.018);ball(eye,C.white,-.028,.048,.068,.027);eyes.push(eye);
+   ell(head,C.pink,d*.43,.14,.47,.105,.048,.018);
+  }
+  ell(head,light,-.12,.10,.48,.23,.17,.16);ell(head,light,.12,.10,.48,.23,.17,.16);ell(head,C.black,0,.17,.635,.11,.074,.065);
+  const mouth=group(head,0,-.045,.53);ell(mouth,C.black,0,0,0,.17,.105,.064);ell(mouth,C.pink,0,-.048,.058,.105,.062,.027);
+  const neck=ring(body,dog?C.mint:C.blue,0,1.04,0,.43);neck.rotation.x=Math.PI/2;ell(body,C.gold,0,.93,.46,.15,.16,.06);
+  root.scale.setScalar(.94);return {root,head,body,arms,eyes,tail,mouth,feet,baseX,z,dog};
+ }
+ const dog=pet('dog',-2.12,1.04),cat=pet('cat',2.12,1.04),pets={dog,cat};
+ // Physical shield, star/coin particles and playful impact cloud.
+ const shield=group(scene);shield.visible=false;const shieldMat=mat(0x67d7ff,.15,.12,{transparent:true,opacity:.34,depthWrite:false});ell(shield,shieldMat,0,0,0,.88,1.13,.57);const edge=ring(shield,C.gold,0,0,.44,.81);edge.scale.y=1.28;paw(shield,C.gold,0,0,.61,.9);
+ const impact=group(scene);impact.visible=false;for(let i=0;i<9;i++){const a=i*2.4;ell(impact,C.cloud,Math.sin(a)*.35,Math.cos(a)*.35,Math.sin(a*2)*.20,.31,.30,.29)}
+ const sparkles=[];for(let i=0;i<18;i++){const s=mesh(scene,new T.OctahedronGeometry(.12),i%3===0?C.gold:i%3===1?C.cream:C.blue);s.visible=false;sparkles.push(s)}
+ const coins=[];for(let i=0;i<5;i++){const coin=group(scene);const disk=mesh(coin,cyl,C.gold,0,0,0,.18,.055,.18);disk.rotation.x=Math.PI/2;paw(coin,C.cream,0,0,.04,.28);coin.visible=false;coins.push(coin)}
+ // The renderer is a presentation observer only. No API requests, writes or random prize generation.
+ let action={kind:'idle',start:performance.now(),duration:1,team:'dog',blocked:false},phase={kind:'idle',start:0,duration:1,type:'points'},alive=true,raf=0,last=0;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const palette={points:0,extra_spin:1,shield:2,voucher:3,steal:4,attack:5,gift:0};
+ function event(e){const d=e.detail||{};if(d.phase){phase={kind:d.phase,start:performance.now(),duration:Math.max(1,Number(d.ms)||500),type:d.type||'points'};out.bottom.material=capsuleMats[palette[phase.type]??0];return}action={kind:d.kind||'idle',start:performance.now(),duration:Math.max(1,Number(d.ms)||1100),team:d.team==='cat'?'cat':'dog',blocked:!!d.blocked}}
+ document.addEventListener('mp2:3d',event);
+ function resize(){
+  const w=mount.clientWidth||host.clientWidth||320,h=mount.clientHeight||450;
+  renderer.setSize(w,h,false);const ratio=w/h,view=Math.max(6.0,7.1/ratio);
+  camera.left=-view*ratio/2;camera.right=view*ratio/2;camera.top=view/2;camera.bottom=-view/2;camera.updateProjectionMatrix();
+ }
+ function pose(p,t,progress,kind,actor,target,blocked){
+  const wave=reduced?0:Math.sin(t*3.2+(p.dog?0:1.7));const beat=Math.sin(Math.PI*progress);
+  p.root.position.set(p.baseX,.12+wave*.025,p.z);p.root.rotation.set(0,p.dog?.10:-.10,0);p.body.scale.set(1,1+wave*.014,1);p.head.rotation.set(wave*.025,wave*.07,wave*.025);p.tail.rotation.y=wave*.18;p.arms[0].rotation.z=-.09;p.arms[1].rotation.z=.09;p.mouth.scale.setScalar(1+wave*.07);
+  const blink=(t+(p.dog?0:1.8))%4.4;for(const eye of p.eyes)eye.scale.y=blink<.11?.12:1;
+  if(kind==='attack'||kind==='steal'||kind==='combo'){
+   if(actor===p){p.root.position.x+=-Math.sign(p.baseX)*beat*(kind==='combo'?1.36:.98);p.root.position.y+=beat*(kind==='attack'?.32:.12);p.root.rotation.y=-Math.sign(p.baseX)*beat*.8;p.arms[p.dog?1:0].rotation.x=-beat*1.8;p.head.rotation.z=beat*-.15*Math.sign(p.baseX)}
+   if(target===p){p.root.position.x+=Math.sign(p.baseX)*beat*(blocked?.04:.35);p.root.rotation.z=beat*.13*Math.sign(p.baseX);p.head.rotation.y=Math.sin(progress*25)*beat*.25;p.mouth.scale.y=1.5}
+  }
+  if(kind==='shield'||kind==='gift'||kind==='energy'||kind==='points'){if(actor===p){p.root.position.y+=beat*.27;p.arms[0].rotation.z=-beat*1.25;p.arms[1].rotation.z=beat*1.25;p.mouth.scale.setScalar(1.2)}}
+ }
+ function render(now){
+  const t=now/1000,ap=Math.min(1,Math.max(0,(now-action.start)/action.duration)),pp=Math.min(1,Math.max(0,(now-phase.start)/phase.duration)),kind=ap>=1?'idle':action.kind;
+  const actor=pets[action.team],target=pets[action.team==='dog'?'cat':'dog'];
+  pose(dog,t,ap,kind,actor,target,action.blocked);pose(cat,t,ap,kind,actor,target,action.blocked);
+  const mix=phase.kind==='mix'&&pp<1,drop=phase.kind==='drop'&&pp<1,opening=phase.kind==='open'&&pp<1;
+  machine.rotation.z=mix?Math.sin(t*32)*.018:Math.sin(t*1.4)*.003;handle.rotation.z=mix?-pp*Math.PI*2:0;
+  for(const b of balls){b.g.position.copy(b.home);if(mix){b.g.position.x=b.home.x*Math.cos(pp*8)-b.home.z*Math.sin(pp*8);b.g.position.z=b.home.x*Math.sin(pp*8)+b.home.z*Math.cos(pp*8);b.g.position.y+=Math.abs(Math.sin(t*13+b.phase))*.34;b.g.rotation.z=t*3+b.phase}else b.g.position.y+=Math.sin(t*1.6+b.phase)*.016}
+  out.g.visible=drop||opening;out.g.position.set(0,drop?.79-.48*pp+Math.sin(pp*Math.PI)*.20:.31,drop?.23+1.86*pp:2.09);out.g.rotation.z=drop?pp*5:0;
+  openedTop.position.set(opening?-pp*.7:0,opening?pp*.72:0,0);openedTop.rotation.z=opening?-pp*1.2:0;out.bottom.position.x=opening?pp*.45:0;out.bottom.rotation.z=opening?pp*.6:0;
+  shield.visible=(kind==='shield'||action.blocked&&['attack','steal','combo'].includes(kind))&&ap<1;if(shield.visible){const q=action.blocked?target:actor;shield.position.set(q.root.position.x,1.15,q.z+.42);shield.scale.setScalar(.85+.12*Math.sin(t*8))}
+  impact.visible=['attack','combo'].includes(kind)&&!action.blocked&&ap>.28&&ap<.85;if(impact.visible){impact.position.set(kind==='combo'?0:target.root.position.x-.2*Math.sign(target.baseX),.91,1.65);impact.rotation.y=t*3;impact.scale.setScalar(.6+Math.sin(ap*Math.PI)*.72)}
+  const celebrate=kind==='gift'||kind==='energy'||kind==='points'||kind==='combo'||kind==='shield';
+  for(let i=0;i<sparkles.length;i++){const s=sparkles[i],a=i*2.4;s.visible=(celebrate||opening)&&ap<1||opening;if(s.visible){const q=opening?0:actor.root.position.x;s.position.set(q+Math.cos(a)*(opening?.65:1.1)*Math.sin((opening?pp:ap)*Math.PI),.6+(opening?pp:ap)*2.6+Math.sin(a)*.45,1.8+Math.sin(a)*.4);s.rotation.set(t*3,t*4+a,t*2);s.scale.setScalar(.7+Math.sin(t*7+a)*.3)}}
+  for(let i=0;i<coins.length;i++){const c=coins[i],p=Math.max(0,Math.min(1,ap*1.4-i*.08));c.visible=kind==='steal'&&!action.blocked&&ap<.95;c.position.set(T.MathUtils.lerp(target.baseX,actor.baseX,p),1.1+Math.sin(p*Math.PI)*1.4+i*.07,2.0+i*.045);c.rotation.y=t*6+i}
+  for(const c of crowd)c.arm.rotation.z=-c.side*(.4+Math.sin(t*(kind==='idle'?3:7)+c.phase)*.32);
+  const shake=!reduced&&kind==='attack'&&ap>.3&&ap<.65?Math.sin(t*42)*.045:0;camera.position.set(shake,4.1,13);camera.lookAt(0,1.73,-.25);renderer.render(scene,camera);
+ }
+ function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(document.hidden||now-last<(reduced?85:32))return;last=now;render(now)}
+ const ro=new ResizeObserver(resize);ro.observe(mount);
+ function fallback(){if(!alive)return;alive=false;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('mp2:3d',event);document.documentElement.classList.remove('mp2-webgl');mount.remove();try{renderer.dispose()}catch(e){}}
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true});
+ window.addEventListener('pagehide',e=>{if(!e.persisted)fallback()},{once:true});
+ // Reveal only after successful first render; failed imports and WebGL keep the prior playable UI.
+ document.documentElement.classList.add('mp2-webgl');resize();try{render(performance.now())}catch(e){fallback();return}
+ host.dataset.renderer='webgl';raf=requestAnimationFrame(loop);
+}
