@@ -47,7 +47,17 @@ function mp2_live14_health($include_batch=true){
 // Public availability only; no product identifiers, budget amounts or database details.
 function mp2_live14_open_status(){
  global $wpdb;
- if(!mp2_live14_enabled()||mp2_live14_health(false))return ['ready'=>false,'reason'=>'configuration'];
+ if(!mp2_live14_enabled())return ['ready'=>false,'reason'=>'disabled'];
+ $errors=mp2_live14_health(false);
+ if($errors){
+  // Categorise existing preflight results, never expose internal paths or SQL.
+  foreach($errors as $error)if(str_contains($error,'Thiếu ')||str_contains($error,'Phiên bản sổ điểm')||str_contains($error,'Bảng chưa hỗ trợ')||str_contains($error,'Cấu hình tỷ lệ'))return ['ready'=>false,'reason'=>'verification'];
+  $settings=mptr_settings();
+  if(empty($settings['enabled']))return ['ready'=>false,'reason'=>'program'];
+  if(empty($settings['snack_product_id'])||!mptr_snack_product($settings['snack_product_id']))return ['ready'=>false,'reason'=>'gift'];
+  if((int)$settings['budget']<20000||empty($settings['snack_cap']))return ['ready'=>false,'reason'=>'limits'];
+  return ['ready'=>false,'reason'=>'configuration'];
+ }
  $s=mptr_settings();$limits=mp2_live14_config()['legacy_limits'];$week=mptr_week();
  $left=mptr_budget_left($week,array_merge($s,['budget'=>min((int)$s['budget'],(int)$limits['budget'])]));
  if($wpdb->last_error||$left<20000)return ['ready'=>false,'reason'=>'budget'];
