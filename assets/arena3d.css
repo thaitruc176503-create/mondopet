@@ -228,3 +228,25 @@ body.mp2-anime .mp2-ranking .mp2-rank-art{background:#424c76!important;color:#ff
 body.mp2-anime .mp2-gacha-reveal{top:12%;background:#fff2df;border-color:#ddbc7e}
 @media(max-width:350px){html.mp2-webgl body.mp2-anime #mp2-gacha-stage{min-height:420px}body.mp2-anime header strong{font-size:20px}body.mp2-anime .mp2-gacha-panel .mp2-multipliers span{min-width:63px}}
 @media(prefers-reduced-motion:reduce){.mp2-team-skill i,.mp2-team-skill b{animation:none!important}.mp2-team-skill b{opacity:1}}
+
+/* Independent skill trajectories and defensive silhouettes */
+.mp2-team-skill[data-team=dog]{--origin:25%}
+.mp2-team-skill[data-team=cat]{--origin:75%}
+.mp2-team-skill[data-variant=wave] i{left:var(--origin);top:64%;width:23%;height:17%;border:4px solid var(--glow);border-inline:0;animation-name:mp2-wavecast}
+@keyframes mp2-wavecast{0%{opacity:0;transform:translateX(-50%) scale(.3)}25%{opacity:1}100%{opacity:0;transform:translateX(calc(-50% + var(--dir)*180%)) scale(1.7)}}
+.mp2-team-skill[data-variant=slam] i{left:35%;width:30%;top:75%;height:7%;border:3px solid var(--glow);animation:mp2-slam-ring .65s .38s ease-out both}
+.mp2-team-skill[data-variant=slam] i:nth-child(2){animation-delay:.47s}.mp2-team-skill[data-variant=slam] i:nth-child(3){animation-delay:.56s}
+@keyframes mp2-slam-ring{0%{opacity:0;scale:.25}20%{opacity:1}100%{opacity:0;scale:2.6}}
+.mp2-team-skill[data-variant=orbit] i{left:calc(var(--origin) - 21%);top:59%;width:42%;height:23%;border:4px solid var(--glow);border-left-color:transparent;animation-name:mp2-orbit}
+@keyframes mp2-orbit{0%{opacity:0;transform:rotate(-80deg) scale(.65)}25%{opacity:1}80%{opacity:.85}100%{opacity:0;transform:rotate(220deg) scale(1.35)}}
+.mp2-team-skill[data-variant=guard] i{border-radius:36% 36% 48% 48%;border:4px double var(--glow)}
+.mp2-team-skill[data-variant=dome] i{border-radius:50%;width:43%;height:28%;background:radial-gradient(ellipse at 30% 20%,#fff9,transparent 45%,var(--team))}
+.mp2-team-skill[data-variant=parry] i{background:none;border-style:dashed;animation-name:mp2-parry}
+@keyframes mp2-parry{0%{opacity:0;scale:.6}30%{opacity:1;scale:1}60%{opacity:.9;scale:.86 1.1}100%{opacity:0;scale:1.25}}
+.mp2-team-skill[data-variant=sneak] i{top:75%;left:calc(var(--origin) - 9%);width:18%;height:7%;border:0;background:radial-gradient(ellipse,#fff9,transparent);animation-name:mp2-sneak}
+@keyframes mp2-sneak{0%{opacity:0;transform:translateX(0)}30%{opacity:.85}100%{opacity:0;transform:translateX(calc(var(--dir)*170%)) scale(.7)}}
+.mp2-team-skill[data-variant=hook] i{left:24%;width:52%;top:66%;height:12%;border:0;border-top:4px dashed var(--glow);animation-name:mp2-hook}
+@keyframes mp2-hook{0%{opacity:0;transform:scaleX(.15)}35%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(.1) translateX(calc(var(--dir)*-150%))}}
+.mp2-team-skill[data-variant=blink] i{left:var(--origin);width:9%;height:19%;border:0;background:linear-gradient(transparent,var(--glow),transparent);animation-name:mp2-blinkdash}
+@keyframes mp2-blinkdash{0%{opacity:0;transform:translateX(0) scaleX(.2)}35%{opacity:1;transform:translateX(calc(var(--dir)*230%)) scaleX(1.5)}100%{opacity:0;transform:translateX(0) scaleX(.1)}}
+@media(prefers-reduced-motion:reduce){.mp2-team-skill i{animation:none!important;opacity:0!important}}
