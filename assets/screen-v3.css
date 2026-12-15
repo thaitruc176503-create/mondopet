@@ -80,3 +80,25 @@ body.mp2-recovery{background:linear-gradient(160deg,#d7efdf,#edf8ee 44%,#eaf3f7)
 .mp2-art .mp2-crowd .sen-10{aspect-ratio:278/500;background-size:552.51799% 204.80000%;background-position:59.22099% 99.23664%}
 .mp2-art .mp2-crowd .sen-11{aspect-ratio:233/498;background-size:659.22747% 205.62249%;background-position:78.58787% 99.23954%}
 .mp2-art .mp2-crowd .sen-12{aspect-ratio:262/506;background-size:586.25954% 202.37154%;background-position:98.74411% 99.22780%}
+
+/* Compact edge groups: leave the central 60% of the arena clear for the bosses.
+   Mirror the cat-side sprites throughout every animation, including reduced motion. */
+.mp2-art .mp2-crowd{width:19%;height:43%;bottom:2%;--sen-face:1}
+.mp2-art .mp2-crowd.left{left:1.3%}
+.mp2-art .mp2-crowd.right{right:1.3%;--sen-face:-1}
+.mp2-art .mp2-crowd .mp2-sen{transform:scaleX(var(--sen-face));transform-origin:50% 97%}
+.mp2-art .mp2-crowd .crowd-pos-1{left:0;bottom:44%;height:43%}
+.mp2-art .mp2-crowd .crowd-pos-2{left:29%;bottom:46%;height:43%}
+.mp2-art .mp2-crowd .crowd-pos-3{left:57%;bottom:44%;height:43%}
+.mp2-art .mp2-crowd .crowd-pos-4{left:0;bottom:3%;height:49%}
+.mp2-art .mp2-crowd .crowd-pos-5{left:28%;bottom:2%;height:49%}
+.mp2-art .mp2-crowd .crowd-pos-6{left:56%;bottom:3%;height:49%}
+.mp2-art .mp2-crowd.right .mp2-sen{left:auto}
+.mp2-art .mp2-crowd.right .crowd-pos-1,.mp2-art .mp2-crowd.right .crowd-pos-4{right:0}
+.mp2-art .mp2-crowd.right .crowd-pos-2{right:29%}
+.mp2-art .mp2-crowd.right .crowd-pos-3{right:57%}
+.mp2-art .mp2-crowd.right .crowd-pos-5{right:28%}
+.mp2-art .mp2-crowd.right .crowd-pos-6{right:56%}
+@keyframes mp2-sen-full{from{transform:translateY(0) rotate(-2deg) scaleX(var(--sen-face))}to{transform:translateY(-2px) rotate(2deg) scaleX(var(--sen-face))}}
+@keyframes mp2-sen-win{from{transform:translateY(0) rotate(-2deg) scaleX(var(--sen-face))}to{transform:translateY(-4px) rotate(3deg) scaleX(var(--sen-face))}}
+@media(prefers-reduced-motion:reduce){.mp2-art .mp2-crowd .mp2-sen{animation:none!important;transform:scaleX(var(--sen-face))}}
