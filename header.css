@@ -13,3 +13,5 @@ body .mpfix-fly {position:fixed!important;left:0;top:0;width:46px;height:60px;ob
 body .mpfix-stars {position:fixed;left:0;top:0;color:#f5b72f;font:700 21px/1 system-ui;z-index:41;pointer-events:none;white-space:nowrap}
 @media(max-width:360px){body .launch header.mpfix-head .logo{width:116px;height:64px}}
 @media(prefers-reduced-motion:reduce){body .mpfix-fly,body .mpfix-stars{display:none!important}}
+
+body.mp .launch .duo #mo.poster img[alt="Mơ"],body.mp .u231 #mo.poster img[alt="Mơ"]{object-fit:contain!important;object-position:center bottom!important}
