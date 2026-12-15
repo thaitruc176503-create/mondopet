@@ -47,3 +47,25 @@ body.mp2-recovery{background:linear-gradient(160deg,#d7efdf,#edf8ee 44%,#eaf3f7)
 .mp2-wheel-slot[data-type=shield] .mp2-slot-icon,.mp2-wheel-slot[data-type=gift] .mp2-slot-icon{font-size:clamp(21px,9cqw,30px)}
 
 @media(max-height:700px){.mp2-wheel-panel .mp2-wheel-stage{width:min(83vw,max(240px,36svh),310px)}}
+
+
+/* Twelve cheering Sen in two staggered rows, using four AI sprite designs. */
+.mp2-crowd{position:absolute;bottom:0;width:29%;height:37%;display:block;z-index:2;pointer-events:none;overflow:visible}
+.mp2-crowd.left{left:0}.mp2-crowd.right{right:0}
+.mp2-art .mp2-crowd .mp2-sen{display:block;position:absolute;width:34%;height:auto;margin:0;border:0;border-radius:0;background-color:transparent;background-repeat:no-repeat;background-image:url("https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-sen-cheer-sprite-768x256.png");box-shadow:none;color:transparent;font-size:0;line-height:0;filter:drop-shadow(0 1px 1px #102c2859);transform-origin:50% 95%;animation:mp2-sen-cheer .48s var(--delay) ease-in-out infinite alternate;will-change:transform}
+.mp2-art .mp2-crowd .mp2-sen::before,.mp2-art .mp2-crowd .mp2-sen::after{content:none}
+.mp2-art .mp2-crowd .crowd-pos-1{left:0;bottom:25%;width:31%;z-index:1}
+.mp2-art .mp2-crowd .crowd-pos-2{left:31%;bottom:33%;width:31%;z-index:1}
+.mp2-art .mp2-crowd .crowd-pos-3{left:61%;bottom:23%;width:31%;z-index:1}
+.mp2-art .mp2-crowd .crowd-pos-4{left:3%;bottom:-2%;width:37%;z-index:2}
+.mp2-art .mp2-crowd .crowd-pos-5{left:33%;bottom:0;width:37%;z-index:2}
+.mp2-art .mp2-crowd .crowd-pos-6{left:64%;bottom:-3%;width:34%;z-index:2}
+@keyframes mp2-sen-cheer{from{transform:translateY(1px) rotate(-3deg) scaleX(var(--mirror))}to{transform:translateY(-3px) rotate(3deg) scaleX(var(--mirror))}}
+.mp2-art[data-event=combo] .mp2-crowd .mp2-sen{animation-duration:.23s}
+.mp2-art[data-event=gift] .mp2-crowd .mp2-sen{animation:mp2-sen-celebrate .33s var(--delay) ease-in-out infinite alternate}
+@keyframes mp2-sen-celebrate{from{transform:translateY(0) rotate(-3deg) scaleX(var(--mirror))}to{transform:translateY(-5px) rotate(4deg) scaleX(var(--mirror))}}
+@media(prefers-reduced-motion:reduce){.mp2-art .mp2-crowd .mp2-sen{animation:none!important;transform:scaleX(var(--mirror))}}
+.mp2-art .mp2-crowd .sen-1{aspect-ratio:528/724;background-size:411.36364% 100%;background-position:0.00000% bottom}
+.mp2-art .mp2-crowd .sen-2{aspect-ratio:545/724;background-size:398.53211% 100%;background-position:32.45237% bottom}
+.mp2-art .mp2-crowd .sen-3{aspect-ratio:516/724;background-size:420.93023% 100%;background-position:64.79469% bottom}
+.mp2-art .mp2-crowd .sen-4{aspect-ratio:583/724;background-size:372.55575% 100%;background-position:100.00000% bottom}
