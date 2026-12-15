@@ -114,7 +114,7 @@ const log=node('div','mp2-result-log');log.hidden=true;log.setAttribute('aria-li
 function actualLabel(x){return (practicing?'Thử: ':'')+(x.label||labels[x.id])+(x.blocked?' · Bị chặn':(['attack','steal','shield'].includes(x.type)&&Number(x.amount)===0?' · Không còn hiệu lực':(['attack','steal'].includes(x.type)?' · Thực tế '+fmt(x.amount)+' điểm':'')))}
 function showResult(x){if(!labels[x.id])return;const t=node('span','',actualLabel(x));log.append(t)}
 function clearCapsule(){sceneEvent({phase:'idle',ms:1});stage.classList.remove('is-mixing','is-dispensing','is-opening','is-rare');capsule.hidden=true;reveal.hidden=true}
-async function spinTo(id,ms,turns){
+async function spinTo(id,ms,turns,result=null){
  if(!slots.includes(id))return;
  clearCapsule();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -123,7 +123,7 @@ async function spinTo(id,ms,turns){
  stage.classList.toggle('is-rare',rare);stage.classList.add('is-mixing');stage.style.setProperty('--mix-time',mix+'ms');sceneEvent({phase:'mix',ms:mix,type});play('mix');await wait(mix);
  stage.classList.remove('is-mixing');stage.classList.add('is-dispensing');stage.style.setProperty('--drop-time',drop+'ms');capsule.hidden=false;capsule.dataset.type=type;sceneEvent({phase:'drop',ms:drop,type});play('drop');await wait(drop);
  stage.classList.remove('is-dispensing');stage.classList.add('is-opening');stage.style.setProperty('--open-time',opening+'ms');
- reveal.querySelector('i').dataset.type=type;reveal.querySelector('strong').textContent=labels[id];reveal.querySelector('small').textContent=practicing?'CHƠI THỬ · Không cấp thưởng':'Phần thưởng đã xác nhận';reveal.dataset.type=type;reveal.hidden=true;sceneEvent({phase:'open',ms:opening,type});play('open');await wait(opening);capsule.hidden=true;stage.classList.remove('is-opening');reveal.hidden=false;
+ reveal.querySelector('i').dataset.type=type;reveal.querySelector('strong').textContent=result?actualLabel(result):labels[id];reveal.querySelector('small').textContent=practicing?'CHƠI THỬ · Không cấp thưởng':'Phần thưởng đã xác nhận';reveal.dataset.type=type;reveal.hidden=true;sceneEvent({phase:'open',ms:opening,type});play('open');await wait(opening);capsule.hidden=true;stage.classList.remove('is-opening');reveal.hidden=false;await wait(reduced?80:260);
 }
 // One complete batch owns the spin controls until all capsules and reactions finish.
 let batchLocked=false,batchDone=0,batchTotal=0,batchPhase='',batchEpoch=0;
@@ -137,10 +137,10 @@ async function sequence(results,team,preview=false){
  try{let i=0;while(i<count){
  const x=results[i];let n=1;
  while(i+n<count&&['attack','steal'].includes(x.type)&&['attack','steal'].includes(results[i+n].type)&&!x.blocked&&!results[i+n].blocked)n++;
- if(n>1){for(let j=0;j<n;j++){setBatch(i+j,count,'Đang mở viên '+(i+j+1)+'/'+count);await spinTo(results[i+j].id,count===5?850:1000,j===0?2:1);showResult(results[i+j]);reveal.querySelector('strong').textContent=actualLabel(results[i+j]);}
+ if(n>1){for(let j=0;j<n;j++){setBatch(i+j,count,'Đang mở viên '+(i+j+1)+'/'+count);await spinTo(results[i+j].id,count===5?850:1000,j===0?2:1,results[i+j]);showResult(results[i+j]);reveal.querySelector('strong').textContent=actualLabel(results[i+j]);}
  setBatch(i,count,'Đang diễn combo '+(i+1)+'–'+(i+n)+'/'+count);const combo=results.slice(i,i+n);const totalFor=type=>combo.filter(r=>r.type===type).reduce((sum,r)=>sum+Math.max(0,Number(r.amount)||0),0);reaction('combo',team,false,'',{attackAmount:totalFor('attack'),stealAmount:totalFor('steal')});await wait(reactionTime('combo'));i+=n;setBatch(i,count,'Đã hoàn tất');continue}
  setBatch(i,count,'Đang mở viên '+(i+1)+'/'+count);
- await spinTo(x.id,count===1?2000:count===3?1100:850,count===1?5:2);showResult(x);reveal.querySelector('strong').textContent=actualLabel(x);
+ await spinTo(x.id,count===1?2000:count===3?1100:850,count===1?5:2,x);showResult(x);reveal.querySelector('strong').textContent=actualLabel(x);
  const type=x.type==='extra_spin'?'energy':x.type==='voucher'||x.type==='gift'?'gift':x.type;
  setBatch(i,count,'Đang diễn hiệu ứng '+(i+1)+'/'+count);reaction(type,team,!!x.blocked,x.id,{amount:x.amount});await wait(reactionTime(type));i++;setBatch(i,count,'Đã hoàn tất');
  }}finally{reset();motion=false;stage.classList.remove('is-mixing','is-dispensing','is-opening');capsule.hidden=true}
