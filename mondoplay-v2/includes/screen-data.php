@@ -3,7 +3,7 @@ defined('ABSPATH') || exit;
 // Only explicit MondoPlay AJAX reads, using the existing customer state.
 function mp2_screen_snapshot(){
  $s=mpts_state();$r=mptr_state();$uid=get_current_user_id();$weeks=$r['weeks']??[];
- return ['team'=>$s['team']??'','logged'=>!empty($s['logged']),'streak'=>(int)($s['streak']??0),'flame_preview'=>!empty($s['flame_preview']),'checked'=>!empty($s['checked']),'today'=>$s['today']??'','days'=>$s['days']??[],'week'=>$s['week']??'','scores'=>$s['scores']??[],'nonce'=>$s['nonce']??'','rewardNonce'=>$r['nonce']??'','enabled'=>!empty($r['enabled']),'daily'=>$r['daily']??[],'weekly'=>$r['missions']??[],'history'=>$r['history']??[],'weeks'=>$weeks,'balance'=>array_sum(array_map(static fn($w)=>max(0,(int)($w['remaining']??0)),$weeks)),'can_choose'=>!empty($s['can_choose'])];
+ return ['team'=>$s['team']??'','logged'=>!empty($s['logged']),'streak'=>(int)($s['streak']??0),'flame_preview'=>!empty($s['flame_preview']),'checked'=>!empty($s['checked']),'today'=>$s['today']??'','days'=>$s['days']??[],'week'=>$s['week']??'','scores'=>$s['scores']??[],'nonce'=>$s['nonce']??'','rewardNonce'=>$r['nonce']??'','enabled'=>!empty($r['enabled']),'daily'=>$uid?mp2_mission_daily($uid):[],'weekly'=>$uid?mp2_mission_weekly($uid):[],'history'=>$r['history']??[],'weeks'=>$weeks,'balance'=>array_sum(array_map(static fn($w)=>max(0,(int)($w['remaining']??0)),$weeks)),'can_choose'=>!empty($s['can_choose'])];
 }
 function mp2_screen_feed(){
  global $wpdb;
