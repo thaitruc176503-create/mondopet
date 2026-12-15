@@ -1,11 +1,10 @@
 <?php
-// Exact baseline from Boss Đại Chiến 0.9.9 qa.php defaults.
+// Baseline from Boss Đại Chiến 0.9.9, adjusted per owner requests; residual assigned to 5K for review.
 // Weights in millionths; not evidence of live Seller Center overrides.
 // Do not activate until voucher/gift fulfillment and eligibility are implemented.
 return [
  'version'=>'legacy-14-review',
  'approved_for_live'=>false,
- 'unallocated_weight'=>430, // 0.043 percentage points pending allocation
  'welcome_signup'=>50,
  'outcomes'=>[
  ['id'=>'p10','type'=>'points','amount'=>10,'weight'=>190000],
@@ -19,8 +18,8 @@ return [
  ['id'=>'a50','type'=>'attack','amount'=>50,'weight'=>50000],
  ['id'=>'s20','type'=>'steal','amount'=>20,'weight'=>50000],
  ['id'=>'shield','type'=>'shield','amount'=>1,'weight'=>100000],
- ['id'=>'v5','type'=>'voucher','amount'=>5000,'weight'=>2000],
- ['id'=>'v20','type'=>'voucher','amount'=>20000,'weight'=>50],
+ ['id'=>'v5','type'=>'voucher','amount'=>5000,'weight'=>2380],
+ ['id'=>'v20','type'=>'voucher','amount'=>20000,'weight'=>100],
  ['id'=>'gift','type'=>'gift','amount'=>0,'weight'=>70],
  ],
  'legacy_limits'=>['weekly_gift_cap'=>7,'shield_cap'=>3,'budget'=>1000000],
