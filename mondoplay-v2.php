@@ -2,12 +2,13 @@
 /**
  * Plugin Name: MondoPlay Core 2.0
  * Description: MondoPlay 2.5D balanced arena with normalized boss frames, team choreography and existing reward ledger.
- * Version: 2.0.27-vfx
+ * Version: 2.0.28-battle-care
  */
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/wheel.php';
 // Owner-authorized cutover; server health and transactional checks still fail closed.
 define('MONDOPLAY_LIVE14_REQUESTED',true);
+require_once __DIR__ . '/includes/battle-events.php';
 require_once __DIR__ . '/includes/live14-ledger.php';
 require_once __DIR__ . '/includes/missions-v2.php';
 require_once __DIR__ . '/includes/shared-missions.php';
