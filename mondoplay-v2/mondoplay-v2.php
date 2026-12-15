@@ -6,7 +6,7 @@
  */
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/round.php';
-require_once __DIR__ . '/includes/dice.php';
+require_once __DIR__ . '/includes/wheel.php';
 require_once __DIR__ . '/includes/welcome.php';
 require_once __DIR__ . '/includes/preview.php';
 require_once __DIR__ . '/includes/simulation.php';
@@ -120,7 +120,6 @@ final class MondoPlay_V2 {
                 if ($wpdb->update($t, array('points'=>$balance['points'],'shields'=>$balance['shields']), array('team'=>$name), array('%d','%d'), array('%s')) === false) throw new RuntimeException('Team update error');
             }
             if ($wpdb->update($p,array('points'=>$next['player']['points'],'spins'=>$next['player']['spins']),array('user_id'=>$uid),array('%d','%d'),array('%d')) === false) throw new RuntimeException('Player update error');
-            $next['result']['faces'] = MondoPlay_V2_Dice::faces($next['result']['id']);
             $response = array('result'=>$next['result'],'points'=>$next['player']['points'],'spins'=>$next['player']['spins'],'team'=>$player['team'],'teams'=>$next['teams']);
             $json = wp_json_encode($response);
             if ($json === false || $wpdb->insert($l,array('user_id'=>$uid,'request_id'=>$rid,'config_version'=>$rules['version'],'outcome'=>$json,'created_at'=>current_time('mysql',true)),array('%d','%s','%s','%s','%s')) !== 1) throw new RuntimeException('Ledger write error');
