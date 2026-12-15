@@ -1,9 +1,10 @@
 <?php
-// Baseline from Boss Đại Chiến 0.9.9, adjusted per owner requests; residual assigned to 5K for review.
+// Baseline from Boss Đại Chiến 0.9.9, adjusted per owner requests; residual assigned to 5K and confirmed by owner.
 // Weights in millionths; not evidence of live Seller Center overrides.
 // Do not activate until voucher/gift fulfillment and eligibility are implemented.
 return [
- 'version'=>'legacy-14-review',
+ 'version'=>'owner-14-v1',
+ 'owner_approved_odds'=>true,
  'approved_for_live'=>false,
  'welcome_signup'=>50,
  'outcomes'=>[
