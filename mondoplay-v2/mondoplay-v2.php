@@ -6,6 +6,8 @@
  */
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/round.php';
+require_once __DIR__ . '/includes/welcome.php';
+require_once __DIR__ . '/includes/preview.php';
 
 final class MondoPlay_V2 {
     public static function table($suffix) {
