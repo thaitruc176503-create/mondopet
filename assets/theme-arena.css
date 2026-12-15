@@ -90,13 +90,7 @@ body.mp2-recovery #mp2-sound[aria-pressed=true]{background:linear-gradient(#318b
 .mp2-rank-prizes summary{cursor:pointer;font-weight:800}.mp2-rank-prizes p{white-space:pre-wrap;line-height:1.5}.mp2-rank-prizes a{color:#c9dfff}
 @media(max-width:340px){.mp2-recovery .mp2-rank-row{grid-template-columns:24px 32px minmax(0,1fr) auto;gap:4px;padding-inline:4px}.mp2-rank-avatar{width:31px;height:31px}.mp2-rank-name{font-size:11px}.mp2-rank-score b{font-size:11px}}
 
-/* Six native live prize sectors; no changes to server odds. */
-.mp2-recovery .mp2-live-wheel .mp2-wheel-disc{background:conic-gradient(from -30deg,#c4eacb 0deg 60deg,#ffedaf 60deg 120deg,#f8d47f 120deg 180deg,#ffcb82 180deg 240deg,#e8b9f1 240deg 300deg,#b9e5ff 300deg 360deg)}
-.mp2-recovery .mp2-live-wheel .mp2-wheel-disc::after{background:repeating-conic-gradient(from -30deg,#684d3c99 0deg .65deg,transparent .65deg 60deg)}
-.mp2-recovery .mp2-live-wheel .mp2-slot-copy{top:8%;width:40%;gap:4px}
-.mp2-recovery .mp2-live-wheel .mp2-slot-number{font-size:clamp(16px,6.8cqw,25px);letter-spacing:-.03em}
-.mp2-recovery .mp2-live-wheel .mp2-slot-kind{font-size:clamp(10px,4cqw,14px)}
-.mp2-recovery .mp2-live-wheel .mp2-slot-icon{font-size:clamp(18px,7cqw,25px)}
+/* Live 14-slot wheel uses approved wheel.css sectors. */
 .mp2-live-week-label{display:block;color:#c7d7ed;font-size:11px;margin:10px 0 3px}
 .mp2-live-week{background:#263650;color:#fff;border:1px solid #7f95bb;border-radius:9px;padding:6px 10px;max-width:95%;font:inherit}
 .mp2-recovery .mp2-live-wheel .mp2-primary{margin-top:10px}
