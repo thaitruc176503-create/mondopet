@@ -339,3 +339,53 @@ body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-controls .mp2-multipliers
 #mp2-batch-progress{width:min(100%,345px);height:6px;accent-color:#e8bd72;flex:none}#mp2-batch-progress[hidden]{display:none!important}
 #mp2-gacha-stage.mp2-batch-running .mp2-arena-controls button:disabled,#mp2-gacha-stage.mp2-batch-running .mp2-multipliers input:disabled+span{opacity:.7;cursor:wait;filter:saturate(.65)}
 body.mp2-anime .mp2-gacha-panel{min-width:0;max-width:100%;box-sizing:border-box}body.mp2-anime .mp2-gacha-prize-grid{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}body.mp2-anime .mp2-gacha-prize-grid>div{min-width:0;overflow-wrap:anywhere;box-sizing:border-box}body.mp2-anime .mp2-gacha-panel .mp2-notice,body.mp2-anime .mp2-gacha-panel .mp2-result-log small{color:#f3e4cd!important}body.mp2-anime .mp2-result-log{max-width:100%;min-width:0;flex-wrap:wrap}body.mp2-anime .mp2-result-log span{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+/* Compact identity and check-in HUD. Preserve actual flame-tier artwork. */
+body.mp2-anime main{width:100%;max-width:490px;box-sizing:border-box;overflow-x:clip}
+body.mp2-anime header.mp2-compact-head{height:43px;min-height:43px;margin:0 0 7px;gap:6px}
+body.mp2-anime header.mp2-compact-head strong{font:900 21px/1 system-ui,sans-serif;color:#35476a;letter-spacing:-.045em;text-shadow:none;-webkit-text-stroke:0}
+body.mp2-anime header.mp2-compact-head>a,body.mp2-anime header.mp2-compact-head button{width:34px;height:34px;min-height:34px;border-radius:10px;box-shadow:0 2px #263651}
+body.mp2-anime .mp2-compact-head .mp2-head-tools{gap:5px}
+body.mp2-anime .mp2-identity-strip{display:flex;align-items:stretch;gap:7px;margin:7px 0 6px;min-width:0}
+body.mp2-anime .mp2-my-team{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;padding:6px 9px;background:#e9edf8;color:#405478;border:1px solid #a2b5d0;border-radius:12px;box-shadow:none;min-height:46px}
+body.mp2-anime .mp2-my-team[data-team=dog]{background:linear-gradient(115deg,#d5f1e5,#e6f8f7);border-color:#76bba4;color:#245c58}
+body.mp2-anime .mp2-my-team[data-team=cat]{background:linear-gradient(115deg,#fbe0ee,#f2e7fc);border-color:#d9a0c5;color:#87436d}
+body.mp2-anime .mp2-my-team img{width:30px;height:30px;object-fit:contain;flex:none}
+body.mp2-anime .mp2-my-team img[hidden]{display:none}
+body.mp2-anime .mp2-my-team>span:nth-of-type(1){min-width:0;flex:1;display:grid;gap:2px}
+body.mp2-anime .mp2-my-team small{font:600 10px/1.15 system-ui,sans-serif;opacity:.9}
+body.mp2-anime .mp2-my-team b{font:850 13px/1.2 system-ui,sans-serif;overflow-wrap:anywhere}
+body.mp2-anime .mp2-identity-strip .mp2-balance{display:flex;align-items:center;justify-content:center;gap:4px;min-width:76px;padding:7px 9px;background:#34496c;color:#fff6dd;border:1px solid #9fb4ce;border-radius:12px;box-shadow:none}
+body.mp2-anime .mp2-identity-strip .mp2-balance>span{color:#ffd87b}
+body.mp2-anime .mp2-identity-strip .mp2-balance small{font-size:10px;color:#e4e9f5}
+body.mp2-anime .mp2-quick.mp2-quick-new{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:7px;margin:0 0 8px}
+body.mp2-anime .mp2-quick.mp2-quick-new button{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-width:0;min-height:56px;padding:5px 8px;border-radius:12px;box-sizing:border-box}
+body.mp2-anime .mp2-quick.mp2-quick-new .mp2-check-cta{background:linear-gradient(115deg,#2b2444,#3d3051);color:#fff3db;border:1px solid #d6a45e;box-shadow:0 2px #6d4b44}
+body.mp2-anime .mp2-quick.mp2-quick-new .mp2-check-cta #mp2-flame{width:44px!important;height:44px!important;flex:none;place-items:center;border-radius:50%;background:radial-gradient(circle,#ffd16d55,transparent 72%)!important;filter:drop-shadow(0 0 4px #ffaf4d)!important}
+body.mp2-anime #mp2-flame :is(.mpfl,img){width:42px!important;height:42px!important;object-fit:contain;max-width:none!important}
+body.mp2-anime .mp2-check-copy{flex:1;min-width:0;display:grid;text-align:left;gap:3px}
+body.mp2-anime .mp2-check-copy strong{font-size:14px;color:#fff1d5;line-height:1.15}
+body.mp2-anime .mp2-check-copy small{font-size:10px;color:#f9d6a2;line-height:1.2}
+body.mp2-anime .mp2-check-state{color:#ffdb8c;font-size:17px}
+body.mp2-anime .mp2-check-cta.is-checked .mp2-check-state{color:#a7edbf}
+body.mp2-anime .mp2-quick.mp2-quick-new .mp2-world-cta{background:#f1edf9;color:#48547c;border:1px solid #adbbd5;box-shadow:0 2px #abb4cf;justify-content:center;font-size:11px;line-height:1.2;text-align:left}
+body.mp2-anime .mp2-world-cta svg{flex:none;color:#6b75a4}
+body.mp2-anime .mp2-gacha-title,html.mp2-webgl body.mp2-anime .mp2-gacha-title{font:850 16px/1.2 system-ui,sans-serif;letter-spacing:.015em;margin:3px 0 6px;text-shadow:none}
+body.mp2-anime .mp2-gacha-title::before,body.mp2-anime .mp2-gacha-title::after{content:none}
+body.mp2-anime .mp2-score{padding:5px 8px;min-height:38px}
+body.mp2-anime[data-my-team=dog] .mp2-score>span:first-child,body.mp2-anime[data-my-team=cat] .mp2-score>span:last-child{border-radius:7px;outline:1px solid #fff8;outline-offset:3px}
+body.mp2-anime #mp2-panel[data-panel=check] #mp2-panel-body{display:grid;gap:11px}
+body.mp2-anime #mp2-panel .mp2-check-flame{display:flex;align-items:center;gap:12px;padding:15px 10px;background:radial-gradient(circle at 23% 50%,#b16b3e55,transparent 38%),linear-gradient(135deg,#22283e,#40304d);border:1px solid #cba36e;border-radius:16px;color:#fff3d8;text-align:left}
+body.mp2-anime .mp2-flame-medallion{width:80px;height:80px;flex:none;display:grid;place-items:center;border:1px solid #e1b577;border-radius:50%;background:radial-gradient(circle,#ffb94d55,#272138 75%);box-shadow:0 0 16px #e7a55a44}
+body.mp2-anime .mp2-flame-medallion :is(.mpfl,img){width:70px!important;height:70px!important;max-width:none!important;object-fit:contain;filter:drop-shadow(0 0 5px #ffc96a)}
+body.mp2-anime .mp2-check-heading{display:grid;gap:5px;min-width:0}
+body.mp2-anime .mp2-check-heading small{font-size:10px;letter-spacing:.10em;color:#ffcf8c}
+body.mp2-anime .mp2-check-heading strong{font-size:21px;line-height:1.1;color:#fff2d3}
+body.mp2-anime .mp2-check-heading span{font-size:11px;color:#e5d8eb}
+body.mp2-anime #mp2-panel[data-panel=check] .mp2-daygrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+body.mp2-anime #mp2-panel[data-panel=check] .mp2-daygrid span{padding:10px 2px;border:1px solid #c6cbe0;border-radius:9px;background:#e9edf8;color:#526287;font-size:11px;text-align:center}
+body.mp2-anime #mp2-panel[data-panel=check] .mp2-daygrid .done{background:#fce6aa;color:#79501e;border-color:#d7ad61;font-weight:850}
+body.mp2-anime #mp2-panel[data-panel=check] button.mp2-check-claim{min-height:46px;background:linear-gradient(#ffe7a3,#e7b75c);border:1px solid #d3a056;color:#69471f;border-radius:11px;font-weight:900}
+body.mp2-anime #mp2-panel[data-panel=check] .mp2-team-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+body.mp2-anime #mp2-panel[data-panel=check] .mp2-team-choices button{min-height:40px}
+@media(max-width:350px){body.mp2-anime .mp2-quick.mp2-quick-new button{gap:4px;padding:4px 5px}body.mp2-anime .mp2-quick.mp2-quick-new .mp2-check-cta #mp2-flame{width:36px!important;height:36px!important}body.mp2-anime #mp2-flame :is(.mpfl,img){width:34px!important;height:34px!important}body.mp2-anime .mp2-check-copy small{font-size:9px}}
