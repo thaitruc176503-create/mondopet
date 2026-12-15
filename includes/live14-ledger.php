@@ -44,9 +44,21 @@ function mp2_live14_health($include_batch=true){
  if(empty($s['enabled'])||(int)$s['budget']<20000||empty($s['snack_cap']))$errors[]='Chưa cấu hình ngân sách hoặc giới hạn quà.';
  return $errors;
 }
+// Public availability only; no product identifiers, budget amounts or database details.
+function mp2_live14_open_status(){
+ global $wpdb;
+ if(!mp2_live14_enabled()||mp2_live14_health(false))return ['ready'=>false,'reason'=>'configuration'];
+ $s=mptr_settings();$limits=mp2_live14_config()['legacy_limits'];$week=mptr_week();
+ $left=mptr_budget_left($week,array_merge($s,['budget'=>min((int)$s['budget'],(int)$limits['budget'])]));
+ if($wpdb->last_error||$left<20000)return ['ready'=>false,'reason'=>'budget'];
+ $giftcap=min((int)$s['snack_cap'],(int)$limits['weekly_gift_cap']);$t=mptr_table();
+ $used=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE week=%s AND prize='snack'",$week));
+ if($wpdb->last_error||$used>=$giftcap||!mptr_snack_available((int)$s['snack_product_id'])||$wpdb->last_error)return ['ready'=>false,'reason'=>'stock'];
+ return ['ready'=>true,'reason'=>''];
+}
 function mp2_live14_public_status(){
  nocache_headers();
- try{$ready=mp2_live14_enabled()&&!mp2_live14_health(false);wp_send_json_success(['enabled'=>mp2_live14_enabled(),'ready'=>$ready,'slots'=>14]);}
+ try{$status=mp2_live14_open_status();wp_send_json_success(['enabled'=>mp2_live14_enabled(),'ready'=>$status['ready'],'slots'=>14]);}
  catch(Throwable $e){wp_send_json_success(['enabled'=>mp2_live14_enabled(),'ready'=>false,'slots'=>14]);}
 }
 add_action('wp_ajax_mp2_live14_status','mp2_live14_public_status');
