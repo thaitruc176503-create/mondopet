@@ -93,16 +93,36 @@ async function boot(){
  const openedTop=mesh(out.g,topGeo,capTop,0,0,0,.36,.36,.36); // replace fixed shell with independent moving lid
  out.g.children[0].visible=false;
  // Articulated character groups: dog fluffy cheeks, upright ears and plume tail; cat golden shaded fur, round face.
+ const scarfBlue=mat(0x3768a9,.82),bowPink=mat(0xbf5376,.78),furCream=mat(0xfff8eb,.93),furWarm=mat(0xeae1d3,.95);
+ const tuftGeo=new T.SphereGeometry(1,7,5);const tuftPos=tuftGeo.attributes.position;
+ for(let i=0;i<tuftPos.count;i++){const y=tuftPos.getY(i);const taper=.85-.3*y;tuftPos.setXYZ(i,tuftPos.getX(i)*taper,y,tuftPos.getZ(i)*taper)}tuftGeo.computeVertexNormals();
+ function coat(parent,center,radii,count,material,seed,exclude){
+  const matrices=[],dummy=new T.Object3D(),up=new T.Vector3(0,1,0);
+  for(let i=0;i<count;i++){
+   const ny=1-2*(i+.5)/count,rad=Math.sqrt(1-ny*ny),a=i*2.399963+seed,n=new T.Vector3(Math.cos(a)*rad,ny,Math.sin(a)*rad);
+   if(exclude&&exclude(n))continue;
+   const normal=new T.Vector3(n.x/radii[0],n.y/radii[1],n.z/radii[2]).normalize();
+   const size=.78+.25*Math.sin(i*17.31+seed);dummy.position.set(center[0]+n.x*radii[0]*.99,center[1]+n.y*radii[1]*.99,center[2]+n.z*radii[2]*.99);
+   dummy.quaternion.setFromUnitVectors(up,normal.clone().add(new T.Vector3(0,-.43,-.08)).normalize());
+   dummy.scale.set(.055*size,.116*size,.040*size);dummy.updateMatrix();matrices.push(dummy.matrix.clone());
+  }
+  const fur=new T.InstancedMesh(tuftGeo,material,matrices.length);matrices.forEach((m,i)=>fur.setMatrixAt(i,m));fur.instanceMatrix.needsUpdate=true;fur.castShadow=false;fur.receiveShadow=true;parent.add(fur);
+ }
+ function shadedEll(parent,base,x,y,z,sx,sy,sz){
+  const geo=sp.clone(),pos=geo.attributes.position,colors=[],a=new T.Color(0xc58c50),b=new T.Color(0x79512f),l=new T.Color(0xf9e6c8);
+  for(let i=0;i<pos.count;i++){const yy=pos.getY(i),zz=pos.getZ(i),xx=pos.getX(i);const shade=Math.max(0,(yy+.15)*.55)*Math.max(.35,1-zz*.55);const col=a.clone().lerp(b,Math.min(.70,shade));col.lerp(l,Math.max(0,Math.min(1,(-yy+.17)*.85+zz*.22)));const stripe=Math.max(0,Math.cos(xx*17+yy*3+zz*2)-.82)*.8;col.lerp(b,stripe*Math.max(0,yy+.3));colors.push(col.r,col.g,col.b)}
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));return mesh(parent,geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.88}),x,y,z,sx,sy,sz)
+ }
  function pet(team,x,z){
   const dog=team==='dog',root=group(scene,x,.12,z),body=group(root),fur=dog?C.white:C.cat,light=dog?C.white:C.catLight;
   const baseX=x;shadow(scene,x,.03,z,.70,.49);
-  ell(body,fur,0,.68,0,.60,.71,.48);ell(body,light,0,.62,.35,.43,.52,.20);if(dog){for(let i=0;i<11;i++){const a=i*2*Math.PI/11;ell(body,C.white,Math.cos(a)*.40,1.02+Math.sin(a)*.11,Math.sin(a)*.34,.22,.29,.20).rotation.z=Math.cos(a)*.3}}
+  if(dog){ell(body,fur,0,.62,0,.63,.60,.57);coat(body,[0,.62,0],[.63,.60,.57],470,furCream,2,n=>n.z>.64&&n.y>.1)}else shadedEll(body,fur,0,.58,0,.70,.58,.65);ell(body,light,0,.54,.40,.43,.38,.24);
   const tail=group(body,dog?-.43:.43,.55,-.25);
-  if(dog){for(let i=0;i<5;i++)ell(tail,C.white,-.18*i,.10*i,.03,.24-i*.015,.28,.21);tail.rotation.z=-.48}
-  else{line(tail,C.cat,[[0,0,0],[.45,.10,0],[.63,.55,-.03],[.50,.91,0]],.125);ball(tail,C.stripe,.50,.91,0,.126)}
+  if(dog){for(let i=0;i<6;i++){const x=-.15*i,y=.17*i;ell(tail,C.white,x,y,.03,.24-i*.014,.28,.23);coat(tail,[x,y,.03],[.23-i*.014,.27,.22],50,furCream,i,n=>n.x>.7)}tail.rotation.z=-.23}
+  else{line(tail,C.cat,[[0,0,0],[.45,.10,0],[.69,.48,-.03],[.60,.97,0]],.165);for(let i=0;i<5;i++){const u=i/5;ell(tail,i%2?C.cat:C.stripe,.55+.11*Math.sin(u*3),.22+u*.73,0,.167,.11,.168)}ball(tail,C.stripe,.60,.97,0,.166)}
   const feet=[];for(const d of [-1,1]){const foot=group(body,d*.33,.18,.30);ell(foot,fur,0,0,0,.28,.19,.32);ell(foot,light,0,-.02,.21,.24,.12,.13);feet.push(foot)}
   const arms=[];for(const d of [-1,1]){const arm=group(body,d*.48,.84,.10);ell(arm,fur,d*.13,-.20,0,.21,.34,.22);ell(arm,light,d*.17,-.39,.07,.22,.21,.22);paw(arm,C.pink,d*.17,-.36,.235,.35);arms.push(arm)}
-  const head=group(body,0,1.30,.06);ell(head,fur,0,.29,0,.69,.61,.56);
+  const head=group(body,0,1.12,.20);if(dog){ell(head,fur,0,.29,0,.69,.56,.60);coat(head,[0,.29,0],[.69,.56,.60],540,furCream,7,n=>n.z>.50&&n.y<.72&&Math.abs(n.x)<.77)}else shadedEll(head,fur,0,.24,0,.77,.54,.61);
   if(dog){for(const d of [-1,1]){ell(head,C.white,d*.48,.24,.11,.29,.32,.35);ell(head,C.white,d*.59,.03,.02,.22,.35,.27);for(let i=0;i<3;i++){ell(head,C.white,d*(.34+.07*i),-.09-i*.05,.18,.20,.21,.23)}}ell(head,C.white,0,-.13,.1,.51,.31,.40)}
   for(const d of [-1,1]){
    const ear=group(head,d*.43,.64,-.04);
@@ -111,14 +131,16 @@ async function boot(){
    const inside=mesh(ear,eg,dog?C.furShadow:C.pink,0,.035,.045,.65,.66,.32);ear.rotation.z=-d*(dog?.23:.38);
   }
   if(!dog){for(const d of [-1,0,1]){const st=ell(head,C.stripe,d*.20,.70,.30,.055,.12,.08);st.rotation.z=-d*.28}for(const d of [-1,1]){ell(head,C.catLight,d*.35,.05,.43,.28,.24,.16);for(let i=0;i<3;i++)line(head,C.stripe,[[d*.35,.10-i*.06,.57],[d*.55,.12-i*.08,.53],[d*.70,.13-i*.1,.42]],.012)}}
-  const eyes=[];for(const d of [-1,1]){
-   const eye=group(head,d*.26,.34,.49);ell(eye,C.black,0,0,0,.135,.168,.075);ell(eye,C.white,0,.005,.05,.106,.139,.035);ell(eye,dog?C.eye:mat(0xad8c36,.24),0,-.02,.080,.088,.114,.023);ell(eye,C.black,0,-.025,.096,.056,.086,.017);ball(eye,C.white,-.035,.055,.109,.033);ball(eye,C.white,.033,-.068,.107,.013);eyes.push(eye);
-   ell(head,C.pink,d*.43,.14,.47,.105,.048,.018);
+  const eyes=[],brows=[];for(const d of [-1,1]){
+   const eye=group(head,d*.28,.32,.53);ell(eye,C.black,0,0,0,.132,dog?.108:.104,.070);ell(eye,C.white,0,.005,.046,.108,.083,.030);ell(eye,dog?C.eye:mat(0xb48b2b,.29),0,-.012,.076,.082,.083,.023);ell(eye,C.black,0,-.014,.094,.049,.068,.017);ball(eye,C.white,-.028,.036,.11,.025);eyes.push(eye);
+   ell(head,C.pink,d*.46,.12,.49,.084,.035,.014);const brow=group(head,d*.28,.47,.55);line(brow,dog?C.furShadow:C.stripe,[[-.095,0,0],[0,.033,.012],[.095,0,0]],dog?.027:.033);brows.push(brow);
   }
-  ell(head,light,-.12,.10,.48,.23,.17,.16);ell(head,light,.12,.10,.48,.23,.17,.16);ell(head,C.black,0,.17,.635,.11,.074,.065);
-  const mouth=group(head,0,-.045,.53);ell(mouth,C.black,0,0,0,.17,.105,.064);ell(mouth,C.pink,0,-.048,.058,.105,.062,.027);
-  const neck=ring(body,dog?C.mint:C.blue,0,1.04,0,.43);neck.rotation.x=Math.PI/2;const scarf=rounded(body,dog?C.mint:C.blue,0,.85,.48,.52,.26,.10,.10);scarf.rotation.z=dog?-.12:.12;ell(body,C.gold,0,.76,.56,.13,.14,.05);paw(body,C.cream,0,.76,.615,.21);
-  root.scale.setScalar(1.10);return {root,head,body,arms,eyes,tail,mouth,feet,baseX,z,dog};
+  ell(head,light,-.14,.05,.54,.25,.17,.19);ell(head,light,.14,.05,.54,.25,.17,.19);ell(head,dog?C.black:mat(0x9a5550,.53),0,.125,.724,.105,.065,.065);if(!dog){for(const d of [-1,1])for(let i=0;i<3;i++)line(head,furCream,[[d*.21,.04-i*.055,.70],[d*.49,.02-i*.07,.67],[d*.77,.06-i*.09,.52]],.008)}
+  const mouth=group(head,0,-.075,.63);ell(mouth,C.black,0,0,0,dog?.19:.115,dog?.115:.045,.066);ell(mouth,C.pink,0,-.05,.055,.11,.075,.035);mouth.children[1].visible=dog;
+  const neck=ring(body,dog?scarfBlue:bowPink,0,.94,0,.43);neck.rotation.x=Math.PI/2;
+  if(dog){const shape=new T.Shape();shape.moveTo(-.40,.20);shape.quadraticCurveTo(0,.07,.40,.20);shape.lineTo(.04,-.32);shape.quadraticCurveTo(0,-.36,-.04,-.32);shape.closePath();mesh(body,new T.ExtrudeGeometry(shape,{depth:.035,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:2}),scarfBlue,0,.78,.50);paw(body,C.cream,0,.70,.56,.33);ell(body,scarfBlue,-.47,.94,.04,.24,.08,.16).rotation.z=.32}
+  else{for(const d of [-1,1]){const bow=ell(body,bowPink,d*.22,.85,.57,.25,.14,.12);bow.rotation.z=d*.28}ell(body,bowPink,0,.85,.69,.10,.11,.09);ell(body,C.gold,0,.64,.61,.115,.13,.075);line(body,C.black,[[-.055,.60,.674],[.055,.60,.674]],.01)}
+  root.scale.setScalar(1.10);return {root,head,body,arms,eyes,brows,tail,mouth,feet,baseX,z,dog};
  }
  const dog=pet('dog',-2.0,1.43),cat=pet('cat',2.0,1.43),pets={dog,cat};
  function nameplate(name,color,x){const canvas=document.createElement('canvas');canvas.width=384;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(5,5,374,118,40);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#fff2d4';ctx.stroke();ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 65px sans-serif';ctx.fillText(name,192,67);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,transparent:true}));sprite.position.set(x,.29,2.1);sprite.scale.set(1.2,.4,1);sprite.renderOrder=10;scene.add(sprite)}
@@ -142,12 +164,18 @@ async function boot(){
  function pose(p,t,progress,kind,actor,target,blocked){
   const wave=reduced?0:Math.sin(t*3.2+(p.dog?0:1.7));const beat=Math.sin(Math.PI*progress);
   p.root.position.set(p.baseX,.12+wave*.025,p.z);p.root.rotation.set(0,p.dog?.10:-.10,0);p.body.scale.set(1,1+wave*.014,1);p.head.rotation.set(wave*.025,wave*.07,wave*.025);p.tail.rotation.y=wave*.18;p.arms[0].rotation.set(0,0,-.09);p.arms[1].rotation.set(0,0,.09);p.mouth.scale.setScalar(1+wave*.07);
-  const blink=(t+(p.dog?0:1.8))%4.4;for(const eye of p.eyes)eye.scale.y=blink<.11?.12:1;
+  const blink=(t+(p.dog?0:1.8))%4.4;for(const eye of p.eyes)eye.scale.y=blink<.11?.12:p.dog?.92:.70;p.brows.forEach((b,i)=>b.rotation.z=p.dog?0:(i===0?-.20:.20));p.mouth.children[1].visible=p.dog;
   if(kind==='attack'||kind==='steal'||kind==='combo'){
+   const anticipation=Math.sin(Math.PI*Math.min(1,progress/.23));
+   if(actor===p){p.root.position.x+=Math.sign(p.baseX)*anticipation*.19;p.body.scale.y-=anticipation*.075;p.brows.forEach((b,i)=>b.rotation.z=i===0?-.36:.36);for(const eye of p.eyes)eye.scale.y=.65}
+   if(target===p&&!blocked&&progress>.35){const wobble=Math.sin((progress-.35)*Math.PI*12)*(1-progress);p.head.rotation.z+=wobble*.25;p.root.rotation.z+=wobble*.22;p.mouth.scale.set(1.3,2.7,1);for(const eye of p.eyes)eye.scale.y=1.4;p.brows.forEach((b,i)=>b.rotation.z=i===0?.40:-.40)}
+   if(blocked&&actor===p&&progress>.30){p.root.position.x+=Math.sign(p.baseX)*Math.sin((progress-.30)/.70*Math.PI)*1.05;p.root.rotation.z=Math.sign(p.baseX)*Math.sin(progress*10)*.32;for(const eye of p.eyes)eye.scale.y=1.45}
+   if(blocked&&target===p){p.arms[p.dog?1:0].rotation.x=-.9*beat;for(const eye of p.eyes)eye.scale.y=.15;p.mouth.scale.set(1.35,1.5,1);p.mouth.children[1].visible=true}
+
    if(actor===p){p.root.position.x+=-Math.sign(p.baseX)*beat*(kind==='combo'?1.36:.98);p.root.position.y+=beat*(kind==='attack'?.32:.12);p.root.rotation.y=-Math.sign(p.baseX)*beat*.8;p.arms[p.dog?1:0].rotation.x=-beat*1.8;p.head.rotation.z=beat*-.15*Math.sign(p.baseX)}
    if(target===p){p.root.position.x+=Math.sign(p.baseX)*beat*(blocked?.04:.35);p.root.rotation.z=beat*.13*Math.sign(p.baseX);p.head.rotation.y=Math.sin(progress*25)*beat*.25;p.mouth.scale.y=1.5}
   }
-  if(kind==='shield'||kind==='gift'||kind==='energy'||kind==='points'){if(actor===p){p.root.position.y+=beat*.27;p.arms[0].rotation.z=-beat*1.25;p.arms[1].rotation.z=beat*1.25;p.mouth.scale.setScalar(1.2)}}
+  if(kind==='shield'||kind==='gift'||kind==='energy'||kind==='points'){if(actor===p){p.root.position.y+=beat*.27;p.arms[0].rotation.z=-beat*1.25;p.arms[1].rotation.z=beat*1.25;p.mouth.scale.setScalar(1.2);for(const eye of p.eyes)eye.scale.y=.19;p.mouth.children[1].visible=true}else if(kind==='shield'){p.brows.forEach((b,i)=>b.rotation.z=i===0?-.52:.52);p.head.rotation.z=beat*.15*Math.sign(p.baseX);p.arms[0].rotation.x=-.4*beat;p.arms[1].rotation.x=-.4*beat}}
  }
  function render(now){
   const t=now/1000,ap=Math.min(1,Math.max(0,(now-action.start)/action.duration)),pp=Math.min(1,Math.max(0,(now-phase.start)/phase.duration)),kind=ap>=1?'idle':action.kind;
@@ -164,7 +192,7 @@ async function boot(){
   for(let i=0;i<sparkles.length;i++){const s=sparkles[i],a=i*2.4;s.visible=(celebrate||opening)&&ap<1||opening;if(s.visible){const q=opening?0:actor.root.position.x;s.position.set(q+Math.cos(a)*(opening?.65:1.1)*Math.sin((opening?pp:ap)*Math.PI),.6+(opening?pp:ap)*2.6+Math.sin(a)*.45,1.8+Math.sin(a)*.4);s.rotation.set(t*3,t*4+a,t*2);s.scale.setScalar(.7+Math.sin(t*7+a)*.3)}}
   for(let i=0;i<coins.length;i++){const c=coins[i],p=Math.max(0,Math.min(1,ap*1.4-i*.08));c.visible=kind==='steal'&&!action.blocked&&ap<.95;c.position.set(T.MathUtils.lerp(target.baseX,actor.baseX,p),1.1+Math.sin(p*Math.PI)*1.4+i*.07,2.0+i*.045);c.rotation.y=t*6+i}
   for(const c of crowd)c.arm.rotation.z=-c.side*(.4+Math.sin(t*(kind==='idle'?3:7)+c.phase)*.32);for(let i=0;i<flags.length;i++)flags[i].rotation.y=reduced?0:Math.sin(t*2+i)*.15;
-  const shake=!reduced&&kind==='attack'&&ap>.3&&ap<.65?Math.sin(t*42)*.045:0;camera.position.set(shake,4.25,13);camera.lookAt(0,1.94,.15);renderer.render(scene,camera);
+  const shake=!reduced&&['attack','combo'].includes(kind)&&ap>.3&&ap<.65?Math.sin(t*42)*.060:0;camera.position.set(shake,4.25,13);camera.lookAt(0,1.94,.15);renderer.render(scene,camera);
  }
  function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(document.hidden||now-last<(reduced?85:32))return;last=now;try{render(now)}catch(e){fallback()}}
  const ro=new ResizeObserver(resize);ro.observe(mount);
