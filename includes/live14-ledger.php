@@ -121,12 +121,16 @@ function mp2_live14_play($uid,$week,$count,$request){
    if($wpdb->query('START TRANSACTION')===false)throw new RuntimeException('Chưa mở được giao dịch.');
    try{
     $out=[];$slots=array_column($cfg['outcomes'],null,'id');
-    $spinDay=mptr_week();
+    $spinDay=mptr_week();$eventClock=mp2_event_clock();
    for($i=0;$i<$count;$i++){
     if(mptr_week()!==$spinDay)throw new RuntimeException('Tuần vừa thay đổi. Lượt được giữ nguyên.');
      $slot=(int)$e['used']+1+$i;
      $draw=MondoPlay_V2_Wheel::draw($cfg['outcomes']);$p=$slots[$draw['id']];$amount=(int)$p['amount'];$actual=$amount;$blocked=false;
-     $kind=$p['type'];$prize='badge';$value=0;$cost=0;
+     $kind=$p['type'];$prize='badge';$value=0;$cost=0;$boost=['amount'=>$amount,'comeback'=>false,'fever'=>false];
+     if(in_array($kind,['points','attack','steal'],true)){
+      $currentScores=mptr_results(mptr_week())['scores'];if($wpdb->last_error||!isset($currentScores[$team],$currentScores[$other]))throw new RuntimeException('Chưa đọc được điểm đội.');
+      $boost=mp2_event_amount($kind,$amount,$team,$currentScores,$eventClock['fever']);$amount=$actual=$boost['amount'];
+     }
      if($kind==='points'){$prize='team_points_'.$team;$value=$amount;}
      elseif($kind==='extra_spin'){
       $prize='mission_credit';$value=$amount;
@@ -139,14 +143,14 @@ function mp2_live14_play($uid,$week,$count,$request){
      }elseif($kind==='attack'||$kind==='steal'){
       if(mp2_live14_shields($other)>0){mp2_live14_event($uid,$week,'mp2_shield',$slot,'shield_use_'.$other,1);$blocked=true;$actual=0;}
       else{
-       $scores=mptr_results(mptr_week())['scores'];$actual=min($amount,max(0,(int)$scores[$other]));
+       $actual=min($amount,max(0,(int)$currentScores[$other]));
        if($wpdb->last_error)throw new RuntimeException('Chưa đọc được điểm đội.');
        if($actual)mp2_live14_event($uid,$week,'mission',2000000+$slot,'team_debit_'.$other,$actual);
        if($kind==='steal'){$prize='team_points_'.$team;$value=$actual;}
       }
      }else throw new RuntimeException('Kết quả không hợp lệ.');
      $id=mptr_award($uid,$week,'spin',$slot,$prize,$value,$cost);
-     $out[]=['id'=>$p['id'],'type'=>$kind,'amount'=>$actual,'blocked'=>$blocked,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
+     $out[]=['id'=>$p['id'],'type'=>$kind,'amount'=>$actual,'base_amount'=>(int)$p['amount'],'comeback'=>$boost['comeback'],'fever'=>$boost['fever'],'blocked'=>$blocked,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
     }
     if(mptr_week()!==$spinDay)throw new RuntimeException('Tuần vừa thay đổi. Lượt được giữ nguyên.');
    $ok=$wpdb->insert($btable,['user_id'=>$uid,'request_id'=>$request,'week'=>$week,'response'=>wp_json_encode($out),'created_at'=>current_time('mysql',true)]);
