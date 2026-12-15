@@ -94,3 +94,26 @@ body dialog.mpfl-gallery .mpfl-tile:last-child{background:linear-gradient(135deg
 @keyframes mp2-sen-win{from{transform:translateY(0) rotate(-2deg) scaleX(var(--sen-face))}to{transform:translateY(-4px) rotate(3deg) scaleX(var(--sen-face))}}
 @media(prefers-reduced-motion:reduce){.mp2-home-art .mp2-crowd .mp2-sen{animation:none!important;transform:scaleX(var(--sen-face))}}
 
+
+/* Match existing customer reward dialogs to the arena, without changing the live wheel. */
+#mpts-root dialog.mptr-dialog:not(.mptr-admin-dialog)[open],body:has(#mpts-root) dialog.mptr-result[open]{background:#141e31!important;color:#f4f5ff!important;border:1px solid #687da4!important;border-radius:19px!important;padding:16px!important;color-scheme:dark!important;box-shadow:0 16px 45px #0008!important}
+#mpts-root dialog.mptr-dialog:not(.mptr-admin-dialog) :is(h2,h3),body:has(#mpts-root) dialog.mptr-result h2{color:#fff0c9!important}
+#mpts-root dialog.mptr-dialog .mptr-close{background:#2b3954!important;color:#fff!important;border:1px solid #8193b6!important;border-radius:12px!important}
+#mpts-root dialog.mptr-dialog .mptr-terms,#mpts-root dialog.mptr-dialog .mpw-bottom small,#mpts-root dialog.mptr-dialog .mptr-history-row small{color:#c3d0e7!important}
+#mpts-root dialog.mptr-dialog .mpw-task,#mpts-root dialog.mptr-dialog .mptr-history-row{background:#233149!important;color:#f6f7ff!important;border:1px solid #4f6387!important;border-radius:12px!important;box-shadow:none!important}
+#mpts-root dialog.mptr-dialog .mpw-head strong{color:#f2f5ff!important}
+#mpts-root dialog.mptr-dialog .mpw-prize{color:#ffd68a!important;font-weight:800!important}
+#mpts-root dialog.mptr-dialog .mpw-progress{background:#374862!important;accent-color:#67d59b!important}
+#mpts-root dialog.mptr-dialog .mpw-progress::-webkit-progress-bar{background:#374862!important}
+#mpts-root dialog.mptr-dialog .mpw-progress::-webkit-progress-value{background:linear-gradient(90deg,#288b70,#7cdaa6)!important}
+#mpts-root dialog.mptr-dialog :is(.mpw-claim,.mptr-copy,.mptr-open-daily,.mptr-open-missions,.mptr-claim){color:#f4f9ff!important;background:#324b66!important;border:1px solid #7796b5!important;border-radius:9px!important;min-height:35px!important}
+#mpts-root dialog.mptr-dialog :is(.mpw-claim,.mptr-copy,.mptr-claim):disabled{opacity:.68!important}
+#mpts-root dialog.mptr-dialog .mptr-week{background:#26354c!important;color:#fff!important;border:1px solid #7c8ca7!important}
+#mpts-root dialog.mptr-dialog .mptr-spin{color:#4a2a0b!important;background:linear-gradient(#ffe19a,#dc9a38)!important;border:1px solid #ffdc89!important;border-radius:12px!important}
+#mpts-root dialog.mptr-dialog .mptr-msg,#mpts-root dialog.mptr-dialog .mptr-win-label{color:#b3f4ca!important}
+body:has(#mpts-root) dialog.mptr-result .mptr-result-prize{color:#ffda8b!important}
+body:has(#mpts-root) dialog.mptr-result p{color:#d6e0f2!important}
+body:has(#mpts-root) dialog.mptr-result .mptr-result-icon{background:#2e3b54!important;box-shadow:0 0 0 5px #3b4b65!important}
+body:has(#mpts-root) dialog.mptr-result .mptr-result-ok{color:#472608!important;background:linear-gradient(#ffe19a,#dc9a38)!important}
+#mpts-root .u379-ct{position:relative!important}
+#mpts-root .u379-ct .mpfl-gallery-button{display:block!important;width:max-content!important;max-width:100%!important;margin:4px 0!important}

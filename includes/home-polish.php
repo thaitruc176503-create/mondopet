@@ -5,7 +5,7 @@ function mp2_home_polish($html,$phase){
  if(preg_match('~<main\b[^>]*class=["\x27][^"\x27]*\blaunch\b~i',$html))return $html;
  if(strpos($html,'mpa145-assets')===false&&strpos($html,'mpts-root')===false&&strpos($html,'mpe-live')===false)return $html;
  $base=plugins_url('../assets/',__FILE__);
- $insert='<link rel="stylesheet" href="'.esc_url($base.'home-polish.css?v=1').'"><script src="'.esc_url($base.'home-polish.js?v=1').'"></script>';
+ $insert='<link rel="stylesheet" href="'.esc_url($base.'home-polish.css?v=2').'"><script src="'.esc_url($base.'home-polish.js?v=1').'"></script>';
  return substr_replace($html,$insert,strripos($html,'</body>'),0);
 }
 add_action('template_redirect',function(){
