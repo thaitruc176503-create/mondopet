@@ -36,14 +36,21 @@ function mp2_live14_health($include_batch=true){
  $tables=[mptr_table(),mpts_tables()[0],mpts_tables()[1]];if($include_batch)$tables[]=mp2_live14_table();
  foreach($tables as $t){
   $engine=$wpdb->get_var($wpdb->prepare('SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s',$t));
-  if(strcasecmp((string)$engine,'InnoDB')!==0)$errors[]='Bảng chưa hỗ trợ giao dịch: '.$t;
+  if($wpdb->last_error||strcasecmp((string)$engine,'InnoDB')!==0)$errors[]='Bảng chưa hỗ trợ giao dịch: '.$t;
  }
  $cfg=mp2_live14_config();$s=mptr_settings();
  if(count($cfg['outcomes'])!==14||array_sum(array_column($cfg['outcomes'],'weight'))!==1000000)$errors[]='Cấu hình tỷ lệ không hợp lệ.';
  if(empty($s['snack_product_id'])||!mptr_snack_product($s['snack_product_id']))$errors[]='Chưa chọn sản phẩm quà đặc biệt thật trong Seller Center.';
- if((int)$s['budget']<20000||empty($s['snack_cap']))$errors[]='Chưa cấu hình ngân sách hoặc giới hạn quà.';
+ if(empty($s['enabled'])||(int)$s['budget']<20000||empty($s['snack_cap']))$errors[]='Chưa cấu hình ngân sách hoặc giới hạn quà.';
  return $errors;
 }
+function mp2_live14_public_status(){
+ nocache_headers();
+ try{$ready=mp2_live14_enabled()&&!mp2_live14_health(false);wp_send_json_success(['enabled'=>mp2_live14_enabled(),'ready'=>$ready,'slots'=>14]);}
+ catch(Throwable $e){wp_send_json_success(['enabled'=>mp2_live14_enabled(),'ready'=>false,'slots'=>14]);}
+}
+add_action('wp_ajax_mp2_live14_status','mp2_live14_public_status');
+add_action('wp_ajax_nopriv_mp2_live14_status','mp2_live14_public_status');
 function mp2_live14_enabled(){return defined('MONDOPLAY_LIVE14_REQUESTED')&&MONDOPLAY_LIVE14_REQUESTED===true;}
 // Extend only the exact legacy aggregate, retaining its time boundaries and return shape.
 // Existing personal leaderboard counts positive contributions, not damage received by the opposing team.
