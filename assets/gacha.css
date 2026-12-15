@@ -1,0 +1,55 @@
+/* Gacha stage: separate art and animated capsule, all result labels are live server data. */
+body.mp2-recovery{background:radial-gradient(ellipse at 8% 17%,#ffffff9e 0 6%,transparent 7%),radial-gradient(ellipse at 95% 33%,#ffffff96 0 9%,transparent 10%),linear-gradient(#46aee5,#a9e5f5 60%,#d5f0d3);background-attachment:fixed;color:#254a57}
+body.mp2-recovery header strong{color:white;letter-spacing:1px;text-shadow:0 2px 0 #226e9e,0 3px 0 #226e9e}
+body.mp2-recovery header a,body.mp2-recovery header button{border:1px solid #fff9;background:linear-gradient(#7dc5ea,#3d91cd);box-shadow:0 3px 0 #2977a9;color:white}
+.mp2-recovery .mp2-quick .mp2-balance{color:#164a72;text-shadow:0 1px #fff8}
+.mp2-recovery .mp2-gacha-panel{position:relative;overflow:hidden;padding:8px 8px 12px;border:2px solid #fff9;border-radius:23px;background:radial-gradient(ellipse at 50% 20%,#eafffb 0%,#bfe9f9 52%,#8ad0dd 81%,#a2d59b 100%);box-shadow:0 5px 0 #418caa70,0 8px 17px #387b9a50;color:#274f62}
+.mp2-gacha-title{margin:1px 0 2px;font-size:19px;font-weight:950;letter-spacing:-.03em;color:#26596c;text-shadow:0 2px #fff9}
+.mp2-gacha-stage{position:relative;margin:0 auto;width:min(70%,265px,26svh);min-width:145px;aspect-ratio:3/4;isolation:isolate}
+.mp2-gacha-machine{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #29678150);transform-origin:50% 90%;z-index:1}
+.mp2-gacha-platform{position:absolute;bottom:0;left:-10%;right:-10%;height:11%;background:linear-gradient(#e6f9d3,#6ebc86);border:2px solid #f5fff2;box-shadow:0 6px 0 #4d987f77;border-radius:50%}
+.mp2-gacha-stage.is-mixing .mp2-gacha-machine{animation:mp2-gacha-wiggle .21s ease-in-out infinite}
+@keyframes mp2-gacha-wiggle{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(1.3deg) translateY(-2px)}}
+.mp2-gacha-capsule{position:absolute;width:26%;aspect-ratio:1;left:37%;top:77%;z-index:3;filter:drop-shadow(0 5px 3px #38595f60);--cap:#3ca9e8;--cap-dark:#2375bb;transform-origin:center;pointer-events:none}
+.mp2-gacha-capsule[data-type=points]{--cap:#ffd55f;--cap-dark:#d19322}
+.mp2-gacha-capsule[data-type=extra_spin]{--cap:#56bdf9;--cap-dark:#227aca}
+.mp2-gacha-capsule[data-type=attack]{--cap:#ff9675;--cap-dark:#ca5438}
+.mp2-gacha-capsule[data-type=steal]{--cap:#b9a5ed;--cap-dark:#6c52c4}
+.mp2-gacha-capsule[data-type=shield]{--cap:#61d8a6;--cap-dark:#258e69}
+.mp2-gacha-capsule[data-type=voucher]{--cap:#f5a1c0;--cap-dark:#b35c90}
+.mp2-gacha-stage.is-rare .mp2-gacha-capsule{--cap:#ffe780;--cap-dark:#de962c;filter:drop-shadow(0 0 12px #ffcb30)}
+.mp2-gacha-capsule i{position:absolute;left:0;width:100%;height:50%;border:1px solid #fffffff0}
+.mp2-gacha-capsule i:first-child{top:0;border-radius:100% 100% 6% 6%/190% 190% 10% 10%;background:radial-gradient(circle at 31% 25%,#fff 0 8%,#ffffff99 12%,transparent 28%),linear-gradient(135deg,#fff9,#e9f9ff45 60%,#829ab97a);box-shadow:inset -3px -3px 6px #47789544}
+.mp2-gacha-capsule i:last-child{bottom:0;border-radius:6% 6% 100% 100%/10% 10% 190% 190%;background:linear-gradient(var(--cap),var(--cap-dark));box-shadow:inset 0 2px 0 #fff8,inset -3px -4px 6px #0002}
+.mp2-gacha-stage.is-dispensing .mp2-gacha-capsule{animation:mp2-gacha-drop var(--drop-time,.45s) cubic-bezier(.2,.75,.2,1) both}
+@keyframes mp2-gacha-drop{0%{transform:translateY(-65%) scale(.1) rotate(-45deg);opacity:0}65%{transform:translateY(4%) scale(1.14) rotate(22deg);opacity:1}100%{transform:translateY(0) scale(1) rotate(0);opacity:1}}
+.mp2-gacha-stage.is-opening .mp2-gacha-capsule i:first-child{animation:mp2-gacha-top var(--open-time,.45s) ease-out both}
+.mp2-gacha-stage.is-opening .mp2-gacha-capsule i:last-child{animation:mp2-gacha-bottom var(--open-time,.45s) ease-out both}
+@keyframes mp2-gacha-top{to{transform:translate(-80%,-90%) rotate(-65deg);opacity:0}}
+@keyframes mp2-gacha-bottom{to{transform:translate(80%,50%) rotate(55deg);opacity:0}}
+.mp2-gacha-reveal{position:absolute;left:50%;top:37%;z-index:5;transform:translateX(-50%);width:min(105%,215px);min-height:90px;padding:7px 8px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(#fffef3,#ffe5a8);border:2px solid #ffc14c;border-radius:19px;box-shadow:0 5px 0 #ba8b43,0 0 18px #fff9;color:#634216;text-align:center}
+.mp2-gacha-capsule[hidden],.mp2-gacha-reveal[hidden]{display:none!important}
+.mp2-gacha-reveal strong{font-size:14px;font-weight:950;line-height:1.2}
+.mp2-gacha-reveal small{font-size:10px;color:#76521e}
+.mp2-gacha-stage.is-opening .mp2-gacha-reveal{animation:mp2-gacha-pop var(--open-time,.45s) cubic-bezier(.18,.9,.2,1.15) both}
+@keyframes mp2-gacha-pop{0%{transform:translate(-50%,35%) scale(.15);opacity:0}75%{transform:translate(-50%,-3%) scale(1.06);opacity:1}100%{transform:translate(-50%,0) scale(1);opacity:1}}
+.mp2-gacha-stage.is-rare .mp2-gacha-reveal{box-shadow:0 5px 0 #b77d29,0 0 25px 8px #ffcd5c99;background:linear-gradient(#fffbe5,#ffda66)}
+.mp2-gacha-item{display:block;flex-shrink:0;width:42px;aspect-ratio:1268/1240;background:url("https://mondopet.shopping/wp-content/uploads/2026/12/mp2-3d-reward-icons-v1-768x751.png") 0 0/300% 300% no-repeat;border-radius:9px}
+.mp2-gacha-item[data-type=extra_spin]{background-position:50% 0}.mp2-gacha-item[data-type=attack]{background-position:100% 0}.mp2-gacha-item[data-type=steal]{background-position:0 50%}.mp2-gacha-item[data-type=shield]{background-position:50% 50%}.mp2-gacha-item[data-type=voucher]{background-position:100% 50%}.mp2-gacha-item[data-type=gift]{background-position:0 100%}
+.mp2-gacha-reveal .mp2-gacha-item{width:52px}
+.mp2-gacha-prizes{margin:5px auto 2px;max-width:350px;font-size:11px;color:#24536c}
+.mp2-gacha-prizes summary{cursor:pointer;font-weight:800;padding:4px}
+.mp2-gacha-prize-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:4px;text-align:left}
+.mp2-gacha-prize-grid>div{display:flex;align-items:center;gap:6px;min-width:0;border:1px solid #fff9;background:#ffffffe6;border-radius:10px;padding:5px;line-height:1.25;font-weight:700}
+.mp2-gacha-prize-grid .mp2-gacha-item{width:27px}
+.mp2-recovery .mp2-gacha-panel .mp2-live-week-label,.mp2-recovery .mp2-gacha-panel .mp2-multipliers legend{color:#315c6b}
+.mp2-recovery .mp2-gacha-panel .mp2-live-week{color:#244c62;background:#fff9;border:1px solid #80bfd0}
+.mp2-recovery .mp2-gacha-panel .mp2-multipliers{margin:5px 0 4px}
+.mp2-recovery .mp2-gacha-panel .mp2-multipliers span{background:linear-gradient(#fff,#e3f1f7);color:#2d6c8c;border-color:#86bdcd;box-shadow:0 2px 0 #78afbf;min-width:58px;min-height:34px}
+.mp2-recovery .mp2-gacha-panel .mp2-multipliers input:checked+span{background:linear-gradient(#a4ebaa,#3ba96e);color:#154c35;border-color:#e9ffe3;box-shadow:0 3px 0 #277c54}
+.mp2-recovery .mp2-gacha-panel .mp2-primary{background:linear-gradient(#ffad7a,#f06b4d 55%,#c64130);color:#fff;border:2px solid #ffd29d;box-shadow:0 4px 0 #a8402c,inset 0 2px 0 #ffe1bc;text-shadow:0 2px 0 #aa402b;min-height:45px;font-size:17px;border-radius:15px;margin:7px auto 6px}
+.mp2-recovery .mp2-gacha-panel .mp2-notice{color:#315569;line-height:1.35;overflow-wrap:anywhere}
+.mp2-recovery .mp2-gacha-panel .mp2-result-log span{background:#fff3ca;color:#67461e;border:1px solid #dfbd70}
+.mp2-recovery .mp2-gacha-panel .mp2-result-log small{color:#365d69}
+@media(max-height:730px){.mp2-gacha-stage{width:min(60%,200px);min-width:135px}}
+@media(prefers-reduced-motion:reduce){.mp2-gacha-stage *{animation-duration:.01ms!important;animation-iteration-count:1!important}}

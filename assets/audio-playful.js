@@ -2,8 +2,8 @@
 (()=>{'use strict';
 let ctx=null,master=null,music=null,fx=null,timer=null,enabled=false,step=0,next=0,lastDuck=0;
 const voices=new Set();
-const beat=60/142/2;
-const lead=[76,0,79,81,79,0,74,76,72,0,76,79,77,0,74,0,77,0,81,84,81,79,77,0,74,76,79,0,72,0,74,0];
+const beat=60/148/2;
+const lead=[76,0,79,81,79,0,74,76,72,0,76,79,77,0,74,0,77,0,81,84,81,79,77,0,74,76,79,0,72,0,74,0,79,76,0,79,84,81,0,77,74,0,77,81,79,0,76,0,72,76,79,0,81,79,77,0,74,77,76,74,72,0,79,0];
 const bass=[48,48,55,48,50,50,57,50,53,53,60,53,55,55,62,55];
 const hz=n=>440*Math.pow(2,(n-69)/12);
 function voice(f,to,d,t,shape,vol,bus){
@@ -19,10 +19,10 @@ function schedule(){
  if(!enabled||!ctx||ctx.state!=='running'||document.hidden)return;
  if(next<ctx.currentTime)next=ctx.currentTime+.02;
  while(next<ctx.currentTime+.18){
-  const i=step%32,n=lead[i];
+  const i=step%64,n=lead[i];
   if(n)note(n,next,.12,.10);
-  if(i%2===0){note(bass[Math.floor(i/2)],next,.13,.12,'sine');voice(110,53,.075,next,'sine',.10,music)}
-  if(i%4===2)voice(920,330,.025,next,'triangle',.022,music);
+  if(i%2===0){note(bass[Math.floor(i/2)%bass.length],next,.13,.12,'sine');voice(110,53,.075,next,'sine',.10,music)}
+  if(i%4===2){voice(920,330,.025,next,'triangle',.045,music);note([60,62,65,67][Math.floor(i/8)%4],next,.085,.07,'triangle')}
   if(i%8===7)note(84,next,.048,.038,'sine');
   step++;next+=beat;
  }
@@ -35,7 +35,7 @@ function start(){
  if(!enabled||document.hidden)return;
  try{
   const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
-  if(!ctx){ctx=new A();master=ctx.createGain();music=ctx.createGain();fx=ctx.createGain();master.gain.value=.65;music.gain.value=.19;fx.gain.value=.60;music.connect(master);fx.connect(master);master.connect(ctx.destination)}
+  if(!ctx){ctx=new A();master=ctx.createGain();music=ctx.createGain();fx=ctx.createGain();master.gain.value=1.05;music.gain.value=.43;fx.gain.value=1.0;music.connect(master);fx.connect(master);const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-7;limiter.knee.value=5;limiter.ratio.value=10;limiter.attack.value=.003;limiter.release.value=.10;master.connect(limiter);limiter.connect(ctx.destination)}
   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
   if(timer===null){next=ctx.currentTime+.035;timer=setInterval(schedule,65);schedule()}
  }catch(e){}
@@ -45,8 +45,14 @@ function hit(f,to,ms,delay=0,shape='triangle',v=.12){if(!ctx||!enabled||document
 function play(kind){
  if(!enabled||document.hidden)return;start();if(!ctx)return;
  try{
-  const t=ctx.currentTime;lastDuck=t+.65;music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(.075,t,.025);music.gain.setTargetAtTime(.19,lastDuck,.14);
-  if(kind==='combo'){for(let i=0;i<6;i++){hit(150+i*20,47,85,i*85,'triangle',.17);hit(i%2?780:440,i%2?270:900,65,i*85+20,'sine',.09)}hit(480,95,220,520,'triangle',.13)}
+  const t=ctx.currentTime;if(!['tap','menu','close'].includes(kind)){lastDuck=t+.65;music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(.22,t,.025);music.gain.setTargetAtTime(.43,lastDuck,.14);}
+  if(kind==='tap'){hit(830,470,65,0,'triangle',.18);hit(1250,850,35,32,'sine',.06)}
+  else if(kind==='menu'){hit(440,720,75,0,'triangle',.15);hit(760,1060,90,66,'sine',.13)}
+  else if(kind==='close'){hit(820,360,90,0,'sine',.13)}
+  else if(kind==='mix'){for(let i=0;i<7;i++)hit(190+i*43,110+i*28,45,i*49,'triangle',.16)}
+  else if(kind==='drop'){hit(620,210,140,0,'sine',.22);hit(170,85,90,120,'triangle',.16)}
+  else if(kind==='open'){hit(240,1020,95,0,'triangle',.19);hit(1250,580,140,80,'sine',.16);[76,81,84].forEach((n,i)=>hit(hz(n),hz(n),110,160+i*40,'triangle',.10))}
+  else if(kind==='combo'){for(let i=0;i<6;i++){hit(150+i*20,47,85,i*85,'triangle',.17);hit(i%2?780:440,i%2?270:900,65,i*85+20,'sine',.09)}hit(480,95,220,520,'triangle',.13)}
   else if(kind==='shield'){hit(510,1050,95,0,'triangle');hit(1100,250,180,95,'sine');[660,880,660].forEach((f,i)=>hit(f,f*.88,85,280+i*85,'triangle',.095))}
   else if(kind==='attack'){hit(160,43,150,0,'triangle',.19);hit(850,270,140,45,'sine');hit(440,620,70,220)}
   else if(kind==='steal'){hit(310,970,110,0,'sine');hit(970,410,95,120);hit(650,880,95,230)}

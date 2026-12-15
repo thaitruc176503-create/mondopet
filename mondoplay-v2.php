@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MondoPlay Core 2.0
  * Description: Isolated MondoPlay replacement screen; no live reward mutations.
- * Version: 2.0.7-live14
+ * Version: 2.0.8-gacha
  */
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/wheel.php';
