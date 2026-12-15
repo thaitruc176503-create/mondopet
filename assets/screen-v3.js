@@ -5,7 +5,7 @@ let state=cfg.state||{},feed=[],ranks=[],me=null,expanded=false,panel='',busy=fa
 const dlg=$('#mp2-panel'),body=$('#mp2-panel-body'),feedback=$('#mp2-feedback'),sound=$('#mp2-sound');
 function node(tag,cls,txt){return make(tag,cls,txt)}
 function button(txt,fn,disabled=false){const b=node('button','',txt);b.type='button';b.disabled=disabled;b.addEventListener('click',fn);return b}
-async function post(action,extra={}){const res=await fetch(cfg.ajax,{method:'POST',credentials:'same-origin',body:new URLSearchParams({action,...extra}),cache:'no-store'});const j=await res.json();if(!j.success)throw Error(j.data?.message||'Chưa xử lý được.');return j.data}
+async function post(action,extra={}){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);try{const res=await fetch(cfg.ajax,{method:'POST',credentials:'same-origin',body:new URLSearchParams({action,...extra}),cache:'no-store',signal:controller.signal});const j=await res.json();if(!j.success){const err=Error(j.data?.message||'Chưa xử lý được.');err.notCommitted=j.data?.not_committed===true;throw err}return j.data}finally{clearTimeout(timer)}}
 function badge(){return window.MPFL?.make?window.MPFL.make({streak:state.streak||0,team:state.team,flame_preview:false}):rankImage(cfg.rankAssets.flame,'mp2-flame-fallback')}
 function renderShields(s){
  if(!s)return;
@@ -207,12 +207,13 @@ async function sequence(results,team){
 }
 
 const spinButton=$('#mp2-live-spin'),weekSelect=$('#mp2-live-week'),spinStatus=$('#mp2-spin-status');
-const counts=[...document.querySelectorAll('input[name=count]')];let spinning=false,pending=null;
+const counts=[...document.querySelectorAll('input[name=count]')];let spinning=false,pending=null,spinNotice='',autoReconcile=false;
 const pendingKey='mp2-pending-14-'+String(cfg.player||0);
 try{const p=JSON.parse(localStorage.getItem(pendingKey)||'null');if(p&&/^[a-zA-Z0-9_-]{16,64}$/.test(p.request)&&/^\d{4}-\d{2}-\d{2}$/.test(p.week)&&[1,3,5].includes(p.count))pending=p}catch(e){}
+function clearPending(){try{localStorage.removeItem(pendingKey)}catch(e){}pending=null}
 function selectedCount(){return Number(counts.find(n=>n.checked)?.value)||1}
 function updateLiveSpin(){
- const locked=batchLocked||motion||spinning||busy||stage.dataset.renderer!=='canvas2d-balanced';
+ const locked=batchLocked||motion||spinning||busy||(!pending&&stage.dataset.renderer!=='canvas2d-balanced');
  stage.classList.toggle('mp2-batch-running',batchLocked);stage.setAttribute('aria-busy',String(batchLocked));
  counts.forEach(n=>n.disabled=locked||!!pending);if(weekSelect)weekSelect.disabled=locked||!!pending;
  const progress=$('#mp2-batch-progress');if(progress){progress.hidden=!batchLocked;progress.max=batchTotal||1;progress.value=batchDone;}
@@ -223,16 +224,20 @@ function updateLiveSpin(){
  weekSelect.replaceChildren();
  for(const w of weeks){const opt=node('option','',w.week+' · '+fmt(w.remaining)+' lượt');opt.value=w.week;weekSelect.append(opt)}
  if(pending){if(!weeks.some(w=>w.week===pending.week)){const opt=node('option','',pending.week+' · lượt quay cần kiểm tra');opt.value=pending.week;weekSelect.append(opt)}weekSelect.value=pending.week;for(const n of counts)n.checked=Number(n.value)===pending.count}
- else if(weeks.some(w=>w.week===prior))weekSelect.value=prior;else if(weeks.some(w=>w.week===state.week&&w.remaining>0))weekSelect.value=state.week;else if(weeks.some(w=>w.remaining>0))weekSelect.value=weeks.find(w=>w.remaining>0).week;
+ else if(weeks.some(w=>w.week===prior&&Number(w.remaining)>=selectedCount()))weekSelect.value=prior;else if(weeks.some(w=>w.week===state.week&&Number(w.remaining)>=selectedCount()))weekSelect.value=state.week;else if(weeks.some(w=>Number(w.remaining)>=selectedCount()))weekSelect.value=weeks.find(w=>Number(w.remaining)>=selectedCount()).week;else if(weeks.some(w=>w.week===prior))weekSelect.value=prior;else if(weeks.some(w=>w.remaining>0))weekSelect.value=weeks.find(w=>w.remaining>0).week;
  const e=weeks.find(w=>w.week===weekSelect.value);
  spinButton.disabled=locked||!state.logged||(!pending&&(!cfg.liveReady||!state.enabled||!state.daily?.verified||!['dog','cat'].includes(state.team)||!e||Number(e.remaining)<selectedCount()));
  weekSelect.disabled=locked||!!pending;counts.forEach(n=>n.disabled=locked||!!pending);
  spinButton.textContent=batchLocked?(batchDone+'/'+batchTotal+' HOÀN TẤT'):spinning?'ĐANG XÁC NHẬN…':pending?'KIỂM TRA LẠI LƯỢT QUAY':'MỞ GACHA';
- if(hint)hint.textContent=batchLocked?readout:stage.dataset.renderer!=='canvas2d-balanced'?'Đợi tải sân đấu để chơi.':spinning?'Đang xác nhận phần thưởng…':pending?'Kiểm tra lại lượt quay trước khi chơi tiếp.':busy?'Đang xử lý…':!state.logged?'Đăng nhập để nhận thưởng thật.':!cfg.liveReady||!state.enabled?'Tạm dừng nhận thưởng thật · lượt vẫn được giữ.':!state.daily?.verified?'Chưa xác minh được lượt · hãy thử lại.':!['dog','cat'].includes(state.team)?'Chọn team trước khi chơi.':!e||Number(e.remaining)<selectedCount()?'Chưa đủ lượt · làm nhiệm vụ để nhận thêm lượt.':'Dùng '+selectedCount()+' lượt · tuần này còn '+fmt(e.remaining)+'.';
+ if(hint)hint.textContent=batchLocked?readout:stage.dataset.renderer!=='canvas2d-balanced'?'Đợi tải sân đấu để chơi.':spinning?'Đang xác nhận phần thưởng…':pending?'Đang giữ an toàn lượt trước · có thể kiểm tra lại.':spinNotice?spinNotice:busy?'Đang xử lý…':!state.logged?'Đăng nhập để nhận thưởng thật.':!cfg.liveReady||!state.enabled?'Tạm dừng nhận thưởng thật · lượt vẫn được giữ.':!state.daily?.verified?'Chưa xác minh được lượt · hãy thử lại.':!['dog','cat'].includes(state.team)?'Chọn team trước khi chơi.':!e||Number(e.remaining)<selectedCount()?'Chưa đủ lượt · làm nhiệm vụ để nhận thêm lượt.':'Dùng '+selectedCount()+' lượt · tuần này còn '+fmt(e.remaining)+'.';
 }
-weekSelect?.addEventListener('change',updateLiveSpin);counts.forEach(n=>n.addEventListener('change',updateLiveSpin));
-spinButton?.addEventListener('click',async()=>{
- if(batchLocked||motion||spinning||busy||spinButton.disabled)return;
+function changeSpinSelection(){spinNotice='';updateLiveSpin()}
+weekSelect?.addEventListener('change',changeSpinSelection);counts.forEach(n=>n.addEventListener('change',changeSpinSelection));
+async function runSpin(reconcile=false){
+
+ if(!spinButton||batchLocked||motion||spinning||busy||(!reconcile&&spinButton.disabled))return;
+ if(reconcile&&!pending)return;
+ spinNotice='';const recovering=!!pending;
  if(!pending){
   if(!globalThis.crypto?.getRandomValues){spinStatus.textContent='Trình duyệt chưa hỗ trợ giao dịch an toàn.';return}
   const bytes=crypto.getRandomValues(new Uint8Array(16));
@@ -241,18 +246,34 @@ spinButton?.addEventListener('click',async()=>{
  }
  spinning=true;busy=true;if(!lockBatch(pending.count)){spinning=false;busy=false;return;}updateLiveSpin();spinStatus.textContent='Đang xác nhận giao dịch…';clearCapsule();stage.classList.add('is-mixing');sceneEvent({phase:'mix',ms:600});play('mix');
  try{
-  const res=await post('mp2_live14_spin',{nonce:cfg.liveNonce,week:pending.week,count:String(pending.count),request:pending.request});
+  const requestData={nonce:cfg.liveNonce,week:pending.week,count:String(pending.count),request:pending.request};
+  let res;
+  try{res=await post('mp2_live14_spin',{...requestData,reconcile:recovering?'1':'0'})}
+  catch(first){if(first.notCommitted)throw first;
+   if(recovering)throw first;
+   spinStatus.textContent='Đang tự kiểm tra lượt vừa quay…';setBatch(0,pending.count,'Kiểm tra giao dịch');
+   try{res=await post('mp2_live14_spin',{...requestData,reconcile:'1'})}
+   catch(second){if(second.notCommitted&&first.message&&first.name!=='AbortError')second.message=first.message;throw second}
+  }
   if(!Array.isArray(res.results)||res.results.length!==pending.count||res.results.some(r=>!slots.includes(r.id)||!r.reward))throw Error('Chưa xác nhận được kết quả.');
   const next=res.state;
   if(next){state={...state,weeks:next.weeks||state.weeks,history:next.history||state.history,balance:(next.weeks||state.weeks||[]).reduce((n,w)=>n+Math.max(0,Number(w.remaining)||0),0)}}
   scores(res.scores??next?.scores);if(res.shields){state.shields={...state.shields,...res.shields};renderShields(state.shields)}$('#mp2-balance').textContent=fmt(state.balance);giftInventory=null;
-  localStorage.removeItem(pendingKey);pending=null;
-  await sequence(res.results,state.team);
+  clearPending();
+  if(stage.dataset.renderer==='canvas2d-balanced')await sequence(res.results,state.team);else{log.hidden=false;log.replaceChildren();for(const r of res.results)showResult(r,state.team)}
   for(const r of res.results){if(r.reward.prize==='voucher'&&r.reward.status==='issued'&&r.reward.code){log.append(node('small','',r.reward.code),button('Sao chép mã',async()=>{try{await navigator.clipboard.writeText(r.reward.code);spinStatus.textContent='Đã sao chép mã.'}catch(e){spinStatus.textContent='Chọn mã để sao chép.'}}))}if(r.reward.status==='pending')log.append(node('small','','Quà đã ghi vào kho; kiểm tra trạng thái nhận.'))}
   spinStatus.textContent='Đã xác nhận '+res.results.length+' phần thưởng. Voucher và quà lưu trong Kho quà.';renderState();clearTimeout(logTimer);logTimer=setTimeout(()=>{log.hidden=true},6000);
- }catch(e){spinStatus.textContent=(e.message||'Kết nối gián đoạn.')+' Nếu chưa rõ kết quả, bấm Kiểm tra lại lượt quay. Không phát sinh yêu cầu mới.'}
+ }catch(e){
+  if(e.notCommitted){clearPending();spinNotice=(e.message||'Lượt chưa sử dụng.')+' Không trừ lượt.'}
+  else if(pending)spinNotice='Chưa xác nhận được lượt trước. Kiểm tra lại khi có kết nối.';
+  else spinNotice='Lượt đã xác nhận. Xem lại trong Kho quà.';
+  spinStatus.textContent=spinNotice;
+ }
  finally{try{reset();sceneEvent({phase:'idle',ms:1});stage.classList.remove('is-mixing','is-dispensing','is-opening');}finally{busy=false;spinning=false;unlockBatch();}await refresh();updateLiveSpin()}
-});
+}
+spinButton?.addEventListener('click',()=>runSpin(!!pending));
+function recoverPending(){if(pending&&!autoReconcile&&spinButton&&!busy){autoReconcile=true;runSpin(true)}}
+window.addEventListener('online',()=>{if(pending&&!busy)runSpin(true)});
 
 // Fullscreen keeps the same DOM, reward transaction and animation sequence.
 function initFullscreen(){
@@ -285,6 +306,7 @@ function initFullscreen(){
  if(standalone()&&new URLSearchParams(location.search).get('mp2_full')==='1'){savedY=window.scrollY||0;previousFocus=btn;mode(true)}
 }
 initFullscreen();
+if(pending&&spinButton)setTimeout(recoverPending,300);
 $('#mp2-render-retry')?.addEventListener('click',()=>{if(!batchLocked&&!busy)location.reload();else $('#mp2-spin-status').textContent='Đợi lượt hiện tại hoàn tất rồi tải lại.'});document.addEventListener('mp2:renderer',updateLiveSpin);setTimeout(()=>{if(stage.dataset.renderer!=='canvas2d-balanced'){const retry=$('#mp2-render-retry'),status=$('#mp2-render-status');if(retry)retry.hidden=false;if(status&&!status.hidden)status.querySelector('span').textContent='Sân đấu đang tải chậm. Bạn có thể tải lại game.'}},15000);
 $('#mp2-history')?.closest('details')?.addEventListener('toggle',e=>{if(e.currentTarget.open&&!giftInventory&&!giftLoading)loadGiftInventory(false)});
 $('#mp2-battle-pause')?.addEventListener('click',()=>{battlePaused=!battlePaused;const b=$('#mp2-battle-pause');b.setAttribute('aria-pressed',String(battlePaused));b.textContent=battlePaused?'▶':'Ⅱ';$('#mp2-battle-text').style.animationPlayState=battlePaused?'paused':'running';if(!battlePaused)battleNext()});battleTimer=setInterval(battleNext,6500);setInterval(renderEvents,1000);window.addEventListener('storage',e=>{if(e.key==='mp2-care-done')refresh()});window.addEventListener('focus',refresh);const arenaHud=$('.mp2-arena-hud'),arenaStage=$('#mp2-gacha-stage');function syncHudSize(){if(arenaHud&&arenaStage)arenaStage.style.setProperty('--mp2-hud-height',arenaHud.offsetHeight+'px')}syncHudSize();if(arenaHud&&typeof ResizeObserver==='function'){const hudObserver=new ResizeObserver(syncHudSize);hudObserver.observe(arenaHud)}else window.addEventListener('resize',syncHudSize);renderEvents();renderState();updateLiveSpin();if(!state.logged){renderTasks('daily',$('#mp2-daily'));renderTasks('weekly',$('#mp2-weekly'));renderHistory($('#mp2-history'))}refresh();setInterval(refresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
