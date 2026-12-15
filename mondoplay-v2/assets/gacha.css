@@ -5,7 +5,7 @@ body.mp2-recovery header a,body.mp2-recovery header button{border:1px solid #fff
 .mp2-recovery .mp2-quick .mp2-balance{color:#164a72;text-shadow:0 1px #fff8}
 .mp2-recovery .mp2-gacha-panel{position:relative;overflow:hidden;padding:8px 8px 12px;border:2px solid #fff9;border-radius:23px;background:radial-gradient(ellipse at 50% 20%,#eafffb 0%,#bfe9f9 52%,#8ad0dd 81%,#a2d59b 100%);box-shadow:0 5px 0 #418caa70,0 8px 17px #387b9a50;color:#274f62}
 .mp2-gacha-title{margin:1px 0 2px;font-size:19px;font-weight:950;letter-spacing:-.03em;color:#26596c;text-shadow:0 2px #fff9}
-.mp2-gacha-stage{position:relative;margin:0 auto;width:min(70%,265px,22.5svh);min-width:145px;aspect-ratio:3/4;isolation:isolate}
+.mp2-gacha-stage{position:relative;margin:0 auto;width:min(70%,265px,26svh);min-width:145px;aspect-ratio:3/4;isolation:isolate}
 .mp2-gacha-machine{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #29678150);transform-origin:50% 90%;z-index:1}
 .mp2-gacha-platform{position:absolute;bottom:0;left:-10%;right:-10%;height:11%;background:linear-gradient(#e6f9d3,#6ebc86);border:2px solid #f5fff2;box-shadow:0 6px 0 #4d987f77;border-radius:50%}
 .mp2-gacha-stage.is-mixing .mp2-gacha-machine{animation:mp2-gacha-wiggle .21s ease-in-out infinite}
