@@ -97,8 +97,9 @@ document.addEventListener('change',e=>{if(!muted&&e.target.matches('select,input
 dlg.addEventListener('close',()=>play('close'));
 
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function reset(){art.removeAttribute('data-event');for(const side of ['dog','cat']){const p=$('.mp2-pet.'+side),r=$('.mp2-reaction.'+side);p.className='mp2-pet '+side;r.className='mp2-reaction '+side;r.textContent=''}}
-function reaction(kind,team,blocked=false){reset();const own=team==='cat'?'cat':'dog',other=own==='dog'?'cat':'dog';const winner=blocked?other:own,loser=blocked?own:other;art.dataset.event=kind;const p=$('.mp2-pet.'+winner),q=$('.mp2-pet.'+loser);if(['attack','steal','shield','combo'].includes(kind)){p.classList.add(kind==='shield'||blocked?'shield':'happy');q.classList.add('angry');$('.mp2-reaction.'+winner).textContent='HAHA!';const r=$('.mp2-reaction.'+loser);r.textContent='💢';r.classList.add('angry')}play(blocked?'shield':kind)}
+function sceneEvent(detail){document.dispatchEvent(new CustomEvent('mp2:3d',{detail}))}
+function reset(){sceneEvent({kind:'idle'});art.removeAttribute('data-event');for(const side of ['dog','cat']){const p=$('.mp2-pet.'+side),r=$('.mp2-reaction.'+side);p.className='mp2-pet '+side;r.className='mp2-reaction '+side;r.textContent=''}}
+function reaction(kind,team,blocked=false){reset();const own=team==='cat'?'cat':'dog',other=own==='dog'?'cat':'dog';const winner=blocked?other:own,loser=blocked?own:other;art.dataset.event=kind;sceneEvent({kind,team:own,blocked,ms:kind==='combo'?1500:kind==='gift'?1300:1050});const p=$('.mp2-pet.'+winner),q=$('.mp2-pet.'+loser);if(['attack','steal','shield','combo'].includes(kind)){p.classList.add(kind==='shield'||blocked?'shield':'happy');q.classList.add('angry');$('.mp2-reaction.'+winner).textContent='HAHA!';const r=$('.mp2-reaction.'+loser);r.textContent='💢';r.classList.add('angry')}play(blocked?'shield':kind)}
 
 const prizeRows=[...document.querySelectorAll('#mp2-prize-list [data-id]')],slots=prizeRows.map(n=>n.dataset.id);
 const labels=Object.fromEntries(prizeRows.map(n=>[n.dataset.id,n.dataset.label]));
@@ -107,17 +108,17 @@ const stage=$('#mp2-gacha-stage'),capsule=$('.mp2-gacha-capsule'),reveal=$('.mp2
 const log=node('div','mp2-result-log');log.hidden=true;log.setAttribute('aria-live','polite');$('.mp2-gacha-panel').append(log);
 function actualLabel(x){return (x.label||labels[x.id])+(x.blocked?' · Bị chặn':(['attack','steal','shield'].includes(x.type)&&Number(x.amount)===0?' · Không còn hiệu lực':(['attack','steal'].includes(x.type)?' · Thực tế '+fmt(x.amount)+' điểm':'')))}
 function showResult(x){if(!labels[x.id])return;const t=node('span','',actualLabel(x));log.append(t)}
-function clearCapsule(){stage.classList.remove('is-mixing','is-dispensing','is-opening','is-rare');capsule.hidden=true;reveal.hidden=true}
+function clearCapsule(){sceneEvent({phase:'idle',ms:1});stage.classList.remove('is-mixing','is-dispensing','is-opening','is-rare');capsule.hidden=true;reveal.hidden=true}
 async function spinTo(id,ms,turns){
  if(!slots.includes(id))return;
  clearCapsule();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const type=types[id],rare=type==='gift'||id==='v20';
  const mix=reduced?30:Math.round(ms*.42),drop=reduced?30:Math.round(ms*.29),opening=reduced?30:Math.max(160,ms-mix-drop);
- stage.classList.toggle('is-rare',rare);stage.classList.add('is-mixing');stage.style.setProperty('--mix-time',mix+'ms');play('mix');await wait(mix);
- stage.classList.remove('is-mixing');stage.classList.add('is-dispensing');stage.style.setProperty('--drop-time',drop+'ms');capsule.hidden=false;capsule.dataset.type=type;play('drop');await wait(drop);
+ stage.classList.toggle('is-rare',rare);stage.classList.add('is-mixing');stage.style.setProperty('--mix-time',mix+'ms');sceneEvent({phase:'mix',ms:mix,type});play('mix');await wait(mix);
+ stage.classList.remove('is-mixing');stage.classList.add('is-dispensing');stage.style.setProperty('--drop-time',drop+'ms');capsule.hidden=false;capsule.dataset.type=type;sceneEvent({phase:'drop',ms:drop,type});play('drop');await wait(drop);
  stage.classList.remove('is-dispensing');stage.classList.add('is-opening');stage.style.setProperty('--open-time',opening+'ms');
- reveal.querySelector('i').dataset.type=type;reveal.querySelector('strong').textContent=labels[id];reveal.querySelector('small').textContent=rare?'Quà đặc biệt':'Phần thưởng đã xác nhận';reveal.hidden=false;play('open');await wait(opening);capsule.hidden=true;stage.classList.remove('is-opening');
+ reveal.querySelector('i').dataset.type=type;reveal.querySelector('strong').textContent=labels[id];reveal.querySelector('small').textContent=rare?'Quà đặc biệt':'Phần thưởng đã xác nhận';reveal.hidden=false;sceneEvent({phase:'open',ms:opening,type});play('open');await wait(opening);capsule.hidden=true;stage.classList.remove('is-opening');
 }
 async function sequence(results,team,preview=false){if(motion||!Array.isArray(results)||![1,3,5].includes(results.length)||results.some(x=>!slots.includes(x.id)))return;motion=true;clearCapsule();log.hidden=false;log.replaceChildren();if(preview)log.append(node('small','','Kiểm tra hiệu ứng · không nhận thưởng'));const count=results.length;try{let i=0;while(i<count){const x=results[i];let n=1;while(i+n<count&&['attack','steal'].includes(x.type)&&['attack','steal'].includes(results[i+n].type)&&!x.blocked&&!results[i+n].blocked)n++;
  if(n>1){for(let j=0;j<n;j++){await spinTo(results[i+j].id,count===5?430:650,j===0?2:1);showResult(results[i+j]);reveal.querySelector('strong').textContent=actualLabel(results[i+j])}reaction('combo',team);await wait(count===5?1250:1500);i+=n;continue}
@@ -150,7 +151,7 @@ spinButton?.addEventListener('click',async()=>{
   pending={request:Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''),week:weekSelect.value,count:selectedCount()};
   try{localStorage.setItem(pendingKey,JSON.stringify(pending))}catch(e){pending=null;spinStatus.textContent='Cần bật lưu trữ trình duyệt để bảo vệ lượt quay.';return}
  }
- spinning=true;busy=true;updateLiveSpin();spinStatus.textContent='Đang xác nhận giao dịch…';clearCapsule();stage.classList.add('is-mixing');play('mix');
+ spinning=true;busy=true;updateLiveSpin();spinStatus.textContent='Đang xác nhận giao dịch…';clearCapsule();stage.classList.add('is-mixing');sceneEvent({phase:'mix',ms:600});play('mix');
  try{
   const res=await post('mp2_live14_spin',{nonce:cfg.liveNonce,week:pending.week,count:String(pending.count),request:pending.request});
   if(!Array.isArray(res.results)||res.results.length!==pending.count||res.results.some(r=>!slots.includes(r.id)||!r.reward))throw Error('Chưa xác nhận được kết quả.');
@@ -162,7 +163,7 @@ spinButton?.addEventListener('click',async()=>{
   for(const r of res.results){if(r.reward.prize==='voucher'&&r.reward.status==='issued'&&r.reward.code){log.append(node('small','',r.reward.code),button('Sao chép mã',async()=>{try{await navigator.clipboard.writeText(r.reward.code);spinStatus.textContent='Đã sao chép mã.'}catch(e){spinStatus.textContent='Chọn mã để sao chép.'}}))}if(r.reward.status==='pending')log.append(node('small','','Quà đã ghi vào kho; kiểm tra trạng thái nhận.'))}
   spinStatus.textContent='Đã xác nhận '+res.results.length+' phần thưởng.';renderState();
  }catch(e){spinStatus.textContent=(e.message||'Kết nối gián đoạn.')+' Nếu chưa rõ kết quả, bấm đối chiếu lại cùng mã giao dịch. Không phát sinh yêu cầu mới.'}
- finally{busy=false;spinning=false;reset();stage.classList.remove('is-mixing','is-dispensing','is-opening');capsule.hidden=true;await refresh();updateLiveSpin()}
+ finally{busy=false;spinning=false;reset();sceneEvent({phase:'idle',ms:1});stage.classList.remove('is-mixing','is-dispensing','is-opening');capsule.hidden=true;await refresh();updateLiveSpin()}
 });
 $('#mp2-history')?.closest('details')?.addEventListener('toggle',e=>{if(e.currentTarget.open&&!giftInventory&&!giftLoading)loadGiftInventory(false)});
 renderState();if(!state.logged){renderTasks('daily',$('#mp2-daily'));renderTasks('weekly',$('#mp2-weekly'));renderHistory($('#mp2-history'))}refresh();setInterval(refresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

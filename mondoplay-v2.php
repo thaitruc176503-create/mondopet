@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: MondoPlay Core 2.0
- * Description: Isolated MondoPlay replacement screen; no live reward mutations.
- * Version: 2.0.8-gacha
+ * Description: MondoPlay Gacha with real WebGL presentation and existing reward ledger.
+ * Version: 2.0.9-webgl
  */
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/wheel.php';

@@ -1,0 +1,19 @@
+/* The full-width 3D scene progressively replaces the image-based stage. */
+.mp2-3d-host{display:none}
+html.mp2-webgl .mp2-recovery .mp2-recovery-poster .mp2-art{display:none}
+html.mp2-webgl .mp2-recovery .mp2-recovery-poster{border-radius:13px;background:transparent}
+html.mp2-webgl .mp2-recovery .mp2-score{font-size:13px;line-height:1.2;padding:9px 10px}
+html.mp2-webgl .mp2-recovery .mp2-gacha-panel{padding:5px 5px 12px;border-radius:21px;background:linear-gradient(#b2e8fa,#ccebd5);box-shadow:0 4px 0 #448ca877,0 6px 14px #387b9a38}
+html.mp2-webgl .mp2-gacha-stage{width:100%;min-width:0;max-width:none;height:clamp(280px,52svh,520px);aspect-ratio:auto;overflow:hidden;border-radius:17px;background:#95dafa;isolation:isolate}
+html.mp2-webgl .mp2-3d-host{display:block;position:absolute;inset:0;z-index:1;overflow:hidden}
+.mp2-3d-host canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+html.mp2-webgl .mp2-gacha-machine,html.mp2-webgl .mp2-gacha-platform,html.mp2-webgl .mp2-gacha-capsule{display:none!important}
+html.mp2-webgl .mp2-gacha-reveal{top:7%;width:min(67%,220px);min-height:68px;padding:5px;gap:2px;z-index:3;pointer-events:none}
+html.mp2-webgl .mp2-gacha-reveal .mp2-gacha-item{width:38px}
+html.mp2-webgl .mp2-gacha-title{font-size:16px;margin:3px auto}
+html.mp2-webgl .mp2-gacha-prizes{margin-top:3px}
+html.mp2-webgl .mp2-recovery .mp2-gacha-panel .mp2-live-week-label{display:inline-block;margin:4px 5px 0}
+html.mp2-webgl .mp2-recovery .mp2-gacha-panel .mp2-live-week{padding:3px 6px;min-height:30px}
+html.mp2-webgl .mp2-recovery .mp2-gacha-panel .mp2-multipliers legend{font-size:10px}
+html.mp2-webgl .mp2-recovery .mp2-gacha-panel .mp2-primary{width:94%;min-height:48px;margin:5px auto 7px}
+@media(max-height:680px){html.mp2-webgl .mp2-gacha-stage{height:clamp(245px,47svh,345px)}}
