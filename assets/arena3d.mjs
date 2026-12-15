@@ -31,14 +31,14 @@ async function boot(){
  const mount=document.createElement('div'),cv=document.createElement('canvas'),g=cv.getContext('2d',{alpha:false});if(!g)throw Error('Canvas unavailable');mount.className='mp2-3d-host';cv.setAttribute('role','img');cv.setAttribute('aria-label','Laiky và Mơ đối diện nhau trong sân Gacha');mount.append(cv);host.prepend(mount);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const overlay=document.createElement('canvas');overlay.className='mp2-vfx-overlay';overlay.setAttribute('aria-hidden','true');mount.append(overlay);const vg=overlay.getContext('2d');if(!vg)throw Error('VFX canvas unavailable');
- const background=document.createElement('canvas');background.width=W;background.height=H;const bc=background.getContext('2d'),bs=Math.max(W/bg.width,H/bg.height);bc.drawImage(bg,(W-bg.width*bs)/2,(H-bg.height*bs)/2,bg.width*bs,bg.height*bs);
+ const background=document.createElement('canvas');background.width=W*1.5;background.height=H*1.5;const bc=background.getContext('2d'),bs=Math.max(background.width/bg.width,background.height/bg.height);bc.drawImage(bg,(background.width-bg.width*bs)/2,(background.height-bg.height*bs)/2,bg.width*bs,bg.height*bs);
  const shadow=document.createElement('canvas');shadow.width=64;shadow.height=64;const sc=shadow.getContext('2d'),sg=sc.createRadialGradient(32,32,1,32,32,32);sg.addColorStop(0,'#47303b60');sg.addColorStop(.6,'#47303b32');sg.addColorStop(1,'#47303b00');sc.fillStyle=sg;sc.fillRect(0,0,64,64);
  let cheerUntil=0,cheerTeam='dog',action={kind:'idle',team:'dog',start:0,ms:1},phase={kind:'idle',start:0,ms:1,type:'points'},raf=0,alive=true,lastFrame=0,nextTease=performance.now()+17000,teaseTeam='cat';
  const colors={dog:'#59b9f1',cat:'#ed80b9'};
  // Six original jewel illustrations, eighteen persistent decorative balls. Color is not a prize probability.
  const balls=[[185,112,10],[210,105,11],[234,113,10],[171,131,11],[195,128,13],[220,128,13],[246,132,11],[159,150,11],[184,151,13],[210,151,14],[236,151,13],[258,150,10],[174,165,13],[198,168,14],[225,168,14],[248,165,12],[205,119,10],[235,142,10]];
  const capsuleCell=caps.width/6;
- const positions=balls.map(([x,y,r],i)=>({i,x,y,r,rot:0}));
+ const byIndex=balls.map(([x,y,r],i)=>({i,x,y,r,rot:0})),positions=byIndex.slice();
  const frames={dog:{from:0,to:0,at:0},cat:{from:0,to:0,at:0}};
  function oval(x,y,rx,ry,fill){g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fillStyle=fill;g.fill()}
  function shade(x,y,rx,ry){g.drawImage(shadow,x-rx,y-ry,rx*2,ry*2)}
@@ -61,7 +61,7 @@ async function boot(){
   for(let i=0;i<balls.length;i++){const [x,y,r]=balls[i];
    const theta=i*2.399963+p*TAU*1.65,rx=32+(i%4)*6,ry=21+(i%3)*6;
    const sway=reduced?0:Math.sin(t*1.5+i*1.9)*.65;
-   const pos=positions.find(q=>q.i===i);pos.x=x+(210+Math.cos(theta)*rx-x)*blend;pos.y=y+(138+Math.sin(theta)*ry-y)*blend+sway;pos.r=r*1.12*(1+.06*blend*Math.sin(theta));pos.rot=.13*Math.sin(i*3.7)+blend*theta;
+   const pos=byIndex[i];pos.x=x+(210+Math.cos(theta)*rx-x)*blend;pos.y=y+(138+Math.sin(theta)*ry-y)*blend+sway;pos.r=r*1.12*(1+.06*blend*Math.sin(theta));pos.rot=.13*Math.sin(i*3.7)+blend*theta;
   }positions.sort((a,b)=>a.y-b.y);
   g.save();glass();g.clip();
   for(const q of positions){cap(q.x,q.y,q.r,q.i,q.rot);}
@@ -105,7 +105,7 @@ async function boot(){
     shade(x,seat.y+1,w*.38,2.6);
     g.save();g.translate(x,seat.y-lift);g.rotate(tilt*dir);g.scale(dir,1);
     g.drawImage(sen,ax*sx,ay*sy,aw*sx,ah*sy,-w/2,-h,w,h);
-    if(i%3===1){g.save();g.translate(w*.25,-h*.67);g.rotate(reduced?0:Math.sin(beat)*(.16+energy*.44));g.lineCap='round';g.strokeStyle='#4c456a';g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(4,-12);g.stroke();g.strokeStyle=teamColor;g.lineWidth=2.5;g.stroke();g.restore();}g.restore();
+    if(i%3===0){g.save();g.translate(w*.25,-h*.70);g.rotate(reduced?0:Math.sin(beat)*(.12+energy*.33));g.strokeStyle='#6b4e40';g.lineWidth=1.6;g.beginPath();g.moveTo(0,4);g.lineTo(0,-20);g.stroke();g.fillStyle=teamColor;g.beginPath();g.moveTo(0,-20);g.quadraticCurveTo(8,-23,17,-17);g.lineTo(17,-7);g.quadraticCurveTo(8,-12,0,-10);g.closePath();g.fill();g.strokeStyle='#fff2d4';g.lineWidth=.7;g.stroke();g.restore();}if(i%3===1){g.save();g.translate(w*.25,-h*.67);g.rotate(reduced?0:Math.sin(beat)*(.16+energy*.44));g.lineCap='round';g.strokeStyle='#4c456a';g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(4,-12);g.stroke();g.strokeStyle=teamColor;g.lineWidth=2.5;g.stroke();g.restore();}g.restore();
     if(!reduced&&(cheering||reveal)&&i%2===0){
      const a=Math.max(0,Math.sin(beat+1.2));g.save();g.globalAlpha=a*.8;g.strokeStyle=teamColor;g.lineWidth=1.6;g.lineCap='round';g.beginPath();
      const xx=x+dir*w*.4,yy=seat.y-h-lift+7;g.moveTo(xx,yy-3);g.lineTo(xx+dir*4,yy-8);g.moveTo(xx+dir*5,yy+1);g.lineTo(xx+dir*9,yy-1);g.stroke();g.restore();
@@ -174,7 +174,8 @@ async function boot(){
  function resize(){const ratio=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(W*ratio);cv.height=Math.round(H*ratio);overlay.width=W;overlay.height=H;render(performance.now())}
  function event(e){const d=e.detail||{},now=performance.now();nextTease=now+17000;if(d.phase){fxCrack=false;phase={kind:d.phase,start:now,ms:Math.max(1,Number(d.ms)||500),type:d.type||'points'};return}const team=d.team==='cat'?'cat':'dog',kind=d.kind||'idle',blocked=!!d.blocked;fxHit=false;fxWin=false;if(kind!=='idle'&&kind!=='tease'){cheerTeam=blocked?(team==='dog'?'cat':'dog'):team;cheerUntil=now+1500;}action={kind,team,blocked,rewardId:d.rewardId||'',amount:d.amount,attackAmount:d.attackAmount,stealAmount:d.stealAmount,start:now,ms:Math.max(1,Number(d.ms)||1000),skill:pick(blocked?(team==='dog'?'cat':'dog'):team,blocked?'shield':kind),attackSkill:blocked?pick(team,kind):null};if(['attack','steal','combo','shield','gift','points','energy'].includes(kind))window.MP2Audio?.cheer?.(kind==='gift'||kind==='combo')}
  function tap(e){if(reduced||performance.now()<action.start+action.ms||performance.now()<phase.start+phase.ms||document.querySelector('#mp2-panel[open]'))return;const rect=cv.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*W,y=(e.clientY-rect.top)/rect.height*H;if(y<252||y>405||x>176&&x<244)return;const team=x<210?'dog':'cat';action={kind:'tease',team,start:performance.now(),ms:1800};nextTease=performance.now()+18000;window.MP2Audio?.play?.(team)}
- function stop(){if(!alive)return;alive=false;cancelAnimationFrame(raf);document.removeEventListener('mp2:3d',event);cv.removeEventListener('click',tap);mount.remove();host.classList.remove('mp2-rebuilt');document.documentElement.classList.remove('mp2-webgl');delete host.dataset.renderer}
- function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(document.hidden)return;const gap=now-lastFrame;if(gap<(reduced?100:quality<.8?30:14))return;if(lastFrame&&gap>25&&gap<120)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);if(slowFrames>35)quality=.65;lastFrame=now;try{render(now)}catch(e){stop()}}
+ function stop(){if(!alive)return;alive=false;visibilityObserver?.disconnect();cancelAnimationFrame(raf);document.removeEventListener('mp2:3d',event);cv.removeEventListener('click',tap);mount.remove();host.classList.remove('mp2-rebuilt');document.documentElement.classList.remove('mp2-webgl');delete host.dataset.renderer}
+ let onScreen=true;const visibilityObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{onScreen=entries.some(e=>e.isIntersecting)},{rootMargin:'80px'}):null;visibilityObserver?.observe(mount);
+ function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(document.hidden||!onScreen)return;const gap=now-lastFrame;if(gap<(reduced?100:quality<.8?30:14))return;if(lastFrame&&gap>25&&gap<120)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);if(slowFrames>35)quality=.65;lastFrame=now;try{render(now)}catch(e){stop()}}
  document.addEventListener('mp2:3d',event);cv.addEventListener('click',tap);window.addEventListener('pagehide',e=>{if(!e.persisted)stop()},{once:true});host.classList.add('mp2-rebuilt');document.documentElement.classList.add('mp2-webgl');resize();host.dataset.renderer='canvas2d-balanced';raf=requestAnimationFrame(loop)
 }
