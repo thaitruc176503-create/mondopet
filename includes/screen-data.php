@@ -40,9 +40,12 @@ function mp2_reward_inventory_ajax(){
 }
 add_action('wp_ajax_mp2_reward_inventory','mp2_reward_inventory_ajax');
 
+function mp2_screen_shield_state(){
+  return ['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat'),'cap'=>(int)mp2_live14_config()['legacy_limits']['shield_cap']];
+}
 function mp2_screen_snapshot(){
  $s=mpts_state();$r=mptr_state();$uid=get_current_user_id();$weeks=$r['weeks']??[];
- return ['team'=>$s['team']??'','logged'=>!empty($s['logged']),'streak'=>(int)($s['streak']??0),'flame_preview'=>!empty($s['flame_preview']),'checked'=>!empty($s['checked']),'today'=>$s['today']??'','days'=>$s['days']??[],'week'=>$s['week']??'','scores'=>mp2_week_scores(),'nonce'=>$s['nonce']??'','rewardNonce'=>$r['nonce']??'','prizes'=>$r['prizes']??[],'enabled'=>!empty($r['enabled']),'daily'=>$uid?mp2_mission_daily($uid):[],'weekly'=>$uid?mp2_mission_weekly($uid):[],'history'=>$r['history']??[],'weeks'=>$weeks,'balance'=>array_sum(array_map(static fn($w)=>max(0,(int)($w['remaining']??0)),$weeks)),'can_choose'=>!empty($s['can_choose']),'care_product'=>$uid?mp2_care_product_url():''];
+ return ['team'=>$s['team']??'','logged'=>!empty($s['logged']),'streak'=>(int)($s['streak']??0),'flame_preview'=>!empty($s['flame_preview']),'checked'=>!empty($s['checked']),'today'=>$s['today']??'','days'=>$s['days']??[],'week'=>$s['week']??'','scores'=>mp2_week_scores(),'shields'=>mp2_screen_shield_state(),'nonce'=>$s['nonce']??'','rewardNonce'=>$r['nonce']??'','prizes'=>$r['prizes']??[],'enabled'=>!empty($r['enabled']),'daily'=>$uid?mp2_mission_daily($uid):[],'weekly'=>$uid?mp2_mission_weekly($uid):[],'history'=>$r['history']??[],'weeks'=>$weeks,'balance'=>array_sum(array_map(static fn($w)=>max(0,(int)($w['remaining']??0)),$weeks)),'can_choose'=>!empty($s['can_choose']),'care_product'=>$uid?mp2_care_product_url():''];
 }
 function mp2_screen_feed(){
  global $wpdb;
@@ -99,6 +102,7 @@ function mp2_screen_read(){
   try{$out['rank']=mp2_screen_rank($uid);}catch(Throwable $e){}
   try{$out['feed']=mp2_screen_feed();}catch(Throwable $e){}
   try{$out['scores']=$out['state']['scores']??mp2_week_scores();}catch(Throwable $e){}
+  try{$out['shields']=$out['state']['shields']??mp2_screen_shield_state();}catch(Throwable $e){}
   wp_send_json_success($out);
  }catch(Throwable $e){wp_send_json_error(['message'=>'Chưa đồng bộ được dữ liệu.'],503);}
 }
