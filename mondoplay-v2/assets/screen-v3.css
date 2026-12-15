@@ -49,41 +49,34 @@ body.mp2-recovery{background:linear-gradient(160deg,#d7efdf,#edf8ee 44%,#eaf3f7)
 @media(max-height:700px){.mp2-wheel-panel .mp2-wheel-stage{width:min(83vw,max(240px,36svh),310px)}}
 
 
-/* Twelve cheering Sen in two staggered rows, using four AI sprite designs. */
-.mp2-crowd{position:absolute;bottom:0;width:29%;height:37%;display:block;z-index:2;pointer-events:none;overflow:visible}
-.mp2-crowd.left{left:0}.mp2-crowd.right{right:0}
-.mp2-art .mp2-crowd .mp2-sen{display:block;position:absolute;width:34%;height:auto;margin:0;border:0;border-radius:0;background-color:transparent;background-repeat:no-repeat;background-image:url("https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-sen-cheer-sprite-768x256.png");box-shadow:none;color:transparent;font-size:0;line-height:0;filter:drop-shadow(0 1px 1px #102c2859);transform-origin:50% 95%;animation:mp2-sen-cheer .48s var(--delay) ease-in-out infinite alternate;will-change:transform}
-.mp2-art .mp2-crowd .mp2-sen::before,.mp2-art .mp2-crowd .mp2-sen::after{content:none}
-.mp2-art .mp2-crowd .crowd-pos-1{left:0;bottom:25%;width:31%;z-index:1}
-.mp2-art .mp2-crowd .crowd-pos-2{left:31%;bottom:33%;width:31%;z-index:1}
-.mp2-art .mp2-crowd .crowd-pos-3{left:61%;bottom:23%;width:31%;z-index:1}
-.mp2-art .mp2-crowd .crowd-pos-4{left:3%;bottom:-2%;width:37%;z-index:2}
-.mp2-art .mp2-crowd .crowd-pos-5{left:33%;bottom:0;width:37%;z-index:2}
-.mp2-art .mp2-crowd .crowd-pos-6{left:64%;bottom:-3%;width:34%;z-index:2}
-@keyframes mp2-sen-cheer{from{transform:translateY(1px) rotate(-3deg) scaleX(var(--mirror))}to{transform:translateY(-3px) rotate(3deg) scaleX(var(--mirror))}}
-.mp2-art[data-event=combo] .mp2-crowd .mp2-sen{animation-duration:.23s}
-.mp2-art[data-event=gift] .mp2-crowd .mp2-sen{animation:mp2-sen-celebrate .33s var(--delay) ease-in-out infinite alternate}
-@keyframes mp2-sen-celebrate{from{transform:translateY(0) rotate(-3deg) scaleX(var(--mirror))}to{transform:translateY(-5px) rotate(4deg) scaleX(var(--mirror))}}
-@media(prefers-reduced-motion:reduce){.mp2-art .mp2-crowd .mp2-sen{animation:none!important;transform:scaleX(var(--mirror))}}
-.mp2-art .mp2-crowd .sen-1{aspect-ratio:528/724;background-size:411.36364% 100%;background-position:0.00000% bottom}
-.mp2-art .mp2-crowd .sen-2{aspect-ratio:545/724;background-size:398.53211% 100%;background-position:32.45237% bottom}
-.mp2-art .mp2-crowd .sen-3{aspect-ratio:516/724;background-size:420.93023% 100%;background-position:64.79469% bottom}
-.mp2-art .mp2-crowd .sen-4{aspect-ratio:583/724;background-size:372.55575% 100%;background-position:100.00000% bottom}
 
-/* Small two-tier spectator stands. Opaque front panels intentionally occlude
-   the sprite's lower edge, including during the highest cheering jump. */
-.mp2-art .mp2-crowd{bottom:2%;width:27%;height:39%;isolation:isolate;--rail-top:#c3e9cc;--rail-mid:#488865;--rail-bottom:#234e43}
-.mp2-art .mp2-crowd.right{--rail-top:#c5e8fb;--rail-mid:#4c81ab;--rail-bottom:#284b68}
-.mp2-art .mp2-crowd.left{left:1.5%}
-.mp2-art .mp2-crowd.right{right:1.5%}
-.mp2-art .mp2-crowd::before,.mp2-art .mp2-crowd::after{content:"";position:absolute;left:0;right:0;display:block;pointer-events:none;border-radius:3px 3px 1px 1px;border-top:2px solid var(--rail-top);background:linear-gradient(180deg,var(--rail-mid),var(--rail-bottom));box-shadow:0 1px 2px #142c3480,inset 0 1px 0 #ffffff55}
-.mp2-art .mp2-crowd::before{bottom:26%;height:18%;z-index:2}
-.mp2-art .mp2-crowd::after{bottom:0;height:22%;z-index:4;background:linear-gradient(180deg,var(--rail-mid),var(--rail-bottom));border-bottom:2px solid #183d3555}
-.mp2-art .mp2-crowd .crowd-pos-1{left:1%;bottom:28%;width:30%;z-index:1}
-.mp2-art .mp2-crowd .crowd-pos-2{left:34%;bottom:30%;width:30%;z-index:1}
-.mp2-art .mp2-crowd .crowd-pos-3{left:66%;bottom:28%;width:30%;z-index:1}
-.mp2-art .mp2-crowd .crowd-pos-4{left:1%;bottom:3%;width:32%;z-index:3}
-.mp2-art .mp2-crowd .crowd-pos-5{left:34%;bottom:3%;width:32%;z-index:3}
-.mp2-art .mp2-crowd .crowd-pos-6{left:67%;bottom:3%;width:32%;z-index:3}
-@keyframes mp2-sen-cheer{from{transform:translateY(1px) rotate(-2deg) scaleX(var(--mirror))}to{transform:translateY(-2px) rotate(2deg) scaleX(var(--mirror))}}
-@keyframes mp2-sen-celebrate{from{transform:translateY(0) rotate(-2deg) scaleX(var(--mirror))}to{transform:translateY(-3px) rotate(3deg) scaleX(var(--mirror))}}
+/* Twelve distinct full-body AI spectators. Separate feet and ground shadows. */
+.mp2-art .mp2-crowd{position:absolute;bottom:2%;width:28%;height:52%;display:block;z-index:2;pointer-events:none;overflow:visible;isolation:isolate}
+.mp2-art .mp2-crowd.left{left:1%}.mp2-art .mp2-crowd.right{right:1%}
+.mp2-art .mp2-crowd::before,.mp2-art .mp2-crowd::after{content:none}
+.mp2-art .mp2-crowd .mp2-sen{display:block;position:absolute;width:auto;height:48%;margin:0;border:0;border-radius:0;background-color:transparent;background-repeat:no-repeat;background-image:url("https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-sen-fullbody-768x512.png");box-shadow:none;color:transparent;font-size:0;line-height:0;filter:drop-shadow(0 1px 1px #102c2859);transform-origin:50% 97%;animation:mp2-sen-full .48s var(--delay) ease-in-out infinite alternate;will-change:transform}
+.mp2-art .mp2-crowd .mp2-sen::before{content:"";position:absolute;left:12%;right:12%;height:5%;bottom:0;border-radius:50%;background:#152c3866;z-index:-1}
+.mp2-art .mp2-crowd .mp2-sen::after{content:none}
+.mp2-art .mp2-crowd .crowd-pos-1{left:2%;bottom:48%;height:43%;z-index:1}
+.mp2-art .mp2-crowd .crowd-pos-2{left:34%;bottom:49%;height:43%;z-index:1}
+.mp2-art .mp2-crowd .crowd-pos-3{left:65%;bottom:48%;height:43%;z-index:1}
+.mp2-art .mp2-crowd .crowd-pos-4{left:0;bottom:3%;height:50%;z-index:2}
+.mp2-art .mp2-crowd .crowd-pos-5{left:32%;bottom:2%;height:50%;z-index:2}
+.mp2-art .mp2-crowd .crowd-pos-6{left:65%;bottom:3%;height:50%;z-index:2}
+@keyframes mp2-sen-full{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-2px) rotate(2deg)}}
+.mp2-art[data-event=combo] .mp2-crowd .mp2-sen{animation-duration:.24s}
+.mp2-art[data-event=gift] .mp2-crowd .mp2-sen{animation:mp2-sen-win .33s var(--delay) ease-in-out infinite alternate}
+@keyframes mp2-sen-win{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.mp2-art .mp2-crowd .mp2-sen{animation:none!important}}
+.mp2-art .mp2-crowd .sen-1{aspect-ratio:253/511;background-size:607.11462% 200.39139%;background-position:1.55885% 0.00000%}
+.mp2-art .mp2-crowd .sen-2{aspect-ratio:271/479;background-size:566.78967% 213.77871%;background-position:20.15810% 5.87156%}
+.mp2-art .mp2-crowd .sen-3{aspect-ratio:247/511;background-size:621.86235% 200.39139%;background-position:41.11715% 0.00000%}
+.mp2-art .mp2-crowd .sen-4{aspect-ratio:258/500;background-size:595.34884% 204.80000%;background-position:1.56495% 99.23664%}
+.mp2-art .mp2-crowd .sen-5{aspect-ratio:194/500;background-size:791.75258% 204.80000%;background-position:20.86438% 99.23664%}
+.mp2-art .mp2-crowd .sen-6{aspect-ratio:270/506;background-size:568.88889% 202.37154%;background-position:37.51975% 99.22780%}
+.mp2-art .mp2-crowd .sen-7{aspect-ratio:280/511;background-size:548.57143% 200.39139%;background-position:61.94268% 0.00000%}
+.mp2-art .mp2-crowd .sen-8{aspect-ratio:219/476;background-size:701.36986% 215.12605%;background-position:80.56188% 6.38686%}
+.mp2-art .mp2-crowd .sen-9{aspect-ratio:228/511;background-size:673.68421% 200.39139%;background-position:99.38838% 0.00000%}
+.mp2-art .mp2-crowd .sen-10{aspect-ratio:278/500;background-size:552.51799% 204.80000%;background-position:59.22099% 99.23664%}
+.mp2-art .mp2-crowd .sen-11{aspect-ratio:233/498;background-size:659.22747% 205.62249%;background-position:78.58787% 99.23954%}
+.mp2-art .mp2-crowd .sen-12{aspect-ratio:262/506;background-size:586.25954% 202.37154%;background-position:98.74411% 99.22780%}
