@@ -18,12 +18,46 @@ function mp2_screen_feed(){
  usort($out,static fn($x,$y)=>($y['big']<=>$x['big'])?:($y['id']<=>$x['id']));
  return $out;
 }
+
+// Use precisely the same ranking and tie order as the original leaderboard.
+// Profile fields are read-only; never expose email, user ID or private metadata.
+function mp2_rank_profile($entry,$uid){
+ global $wpdb;
+ [$teams]=mpts_tables();
+ $team=(string)$wpdb->get_var($wpdb->prepare("SELECT team FROM $teams WHERE user_id=%d",$uid));
+ if(in_array($team,['dog','cat'],true))$entry['team']=$team;
+ $frame=(string)get_user_meta($uid,'mpp_avatar_frame',true);
+ $entry['avatar']=esc_url_raw(mpp_avatar($uid));
+ $entry['frame']=in_array($frame,['dog','cat','xmas'],true)&&mpp_frame_allowed($frame,$team,0)?$frame:'none';
+ return $entry;
+}
+function mp2_screen_rank($uid){
+ global $wpdb;$week=mptr_week();$sql=mplb_sql($week);
+ $rows=$wpdb->get_results("SELECT * FROM ($sql) ranked ORDER BY points DESC,user_id ASC LIMIT 10");
+ if($wpdb->last_error)throw new RuntimeException('Chưa tải được bảng xếp hạng.');
+ $list=[];$self=null;
+ foreach((array)$rows as $i=>$r){
+  $entry=mp2_rank_profile(mplb_entry($r,$i+1,$uid),(int)$r->user_id);
+  $list[]=$entry;if($entry['self'])$self=$entry;
+ }
+ if($uid&&!$self&&mpw_customer($uid)){
+  $r=$wpdb->get_row($wpdb->prepare("SELECT * FROM ($sql) ranked WHERE user_id=%d",$uid));
+  if($wpdb->last_error)throw new RuntimeException('Chưa tải được điểm cá nhân.');
+  if($r){
+   $rank=1+(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM ($sql) ranked WHERE points>%d OR (points=%d AND user_id<%d)",(int)$r->points,(int)$r->points,$uid));
+   if($wpdb->last_error)throw new RuntimeException('Chưa tải được vị trí cá nhân.');
+   $self=mp2_rank_profile(mplb_entry($r,$rank,$uid),$uid);
+  }else $self=mp2_rank_profile(['rank'=>null,'name'=>mplb_name($uid),'points'=>0,'streak'=>mplb_streak($uid),'team'=>'','self'=>true],$uid);
+ }
+ return ['week'=>$week,'end'=>mptr_end($week),'rows'=>$list,'self'=>$self,'logged'=>!!$uid];
+}
+
 function mp2_screen_read(){
  nocache_headers();
  try{
   $uid=get_current_user_id();$out=[];
   if($uid&&isset($_POST['private'])&&$_POST['private']==='1'&&check_ajax_referer('mp2_screen','nonce',false))$out['state']=mp2_screen_snapshot();
-  try{$out['rank']=mplb_data(0,$uid);}catch(Throwable $e){}
+  try{$out['rank']=mp2_screen_rank($uid);}catch(Throwable $e){}
   try{$out['feed']=mp2_screen_feed();}catch(Throwable $e){}
   try{$out['scores']=mptr_results(mptr_week())['scores'];}catch(Throwable $e){}
   wp_send_json_success($out);
