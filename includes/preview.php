@@ -1,6 +1,12 @@
 <?php
 defined('ABSPATH') || exit;
 require_once __DIR__.'/legacy-read.php';
+add_action('wp_ajax_mp2_dice_test',function(){
+    if(!current_user_can('manage_options')) wp_send_json_error('Forbidden',403);
+    check_ajax_referer('mp2_dice_test','nonce');
+    $rules=require __DIR__.'/legacy-rules-baseline.php';
+    wp_send_json_success(MondoPlay_V2_Dice::draw($rules['outcomes']));
+});
 // Private preview only. No legacy HTML/CSS/JS and no game mutation.
 add_action('template_redirect',function(){
     if (($_GET['mondoplay_v2_preview']??'')!=='1') return;
@@ -25,11 +31,11 @@ add_action('template_redirect',function(){
     </nav>
     <section class="mp2-panel" data-panel="0">
       <div class="mp2-dice-table" aria-label="Bàn xúc xắc ba viên"><div class="mp2-dice-row"><?php for($d=0;$d<3;$d++):?><div class="mp2-die-wrap"><div class="mp2-die-shadow"></div><div class="mp2-die" aria-hidden="true"></div></div><?php endfor;?></div><p class="mp2-dice-result" aria-live="polite">Bàn thử chuyển động</p></div>
-      <div class="mp2-info"><span>Chuỗi lửa <b><?php echo isset($state['streak'])?esc_html($state['streak']):'—';?></b></span><span>Lượt quay <b><?php echo isset($state['remaining'])?esc_html($state['remaining']):'—';?></b></span></div>
-      <button class="mp2-spin" disabled>TUNG XÚC XẮC</button><button class="mp2-motion-test" type="button">Thử hiệu ứng (không thưởng)</button>
+      <div class="mp2-info"><span>Chuỗi lửa <b><?php echo isset($state['streak'])?esc_html($state['streak']):'—';?></b></span><span>Lượt chơi <b><?php echo isset($state['remaining'])?esc_html($state['remaining']):'—';?></b></span></div>
+      <button class="mp2-spin" disabled>TUNG XÚC XẮC</button><button class="mp2-motion-test" type="button" data-url="<?php echo esc_url(admin_url('admin-ajax.php'));?>" data-nonce="<?php echo esc_attr(wp_create_nonce('mp2_dice_test'));?>">Tung thử theo tỷ lệ (không thưởng)</button>
       <p class="mp2-note">Chưa mở chơi thật. Đang đối chiếu dữ liệu và luật thưởng.</p>
     </section>
     <?php foreach(['BXH','Kho quà','Voucher','Luật chơi'] as $i=>$label):?><section class="mp2-panel" data-panel="<?php echo $i+1;?>" hidden><h2><?php echo esc_html($label);?></h2><p class="mp2-note">Chưa kết nối chức năng này.</p></section><?php endforeach;?>
     <p class="mp2-note"><?php echo $state?'Điểm đội đọc từ hệ thống hiện tại. Không phát thưởng.':'Chưa đọc được dữ liệu gốc. Không dùng số liệu giả.';?> Hình minh họa và icon AI chưa được gắn.</p>
-    </main><script src="<?php echo esc_url($asset.'game.js');?>"></script><script src="<?php echo esc_url($asset.'dice.js');?>"></script></body></html><?php exit;
+    </main><script src="<?php echo esc_url($asset.'game.js');?>"></script><script src="<?php echo esc_url($asset.'dice.js?v=2');?>"></script></body></html><?php exit;
 },-100000);
