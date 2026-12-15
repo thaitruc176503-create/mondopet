@@ -570,3 +570,14 @@ html.mp2-focus-mode #mp2-gacha-stage .mp2-arena-secondary{display:none!important
 html.mp2-focus-mode #mp2-gacha-stage:not(:has(#mp2-live-spin)) .mp2-arena-secondary{display:none!important}
 html.mp2-focus-mode #mp2-gacha-stage:not(:has(#mp2-live-spin)) .mp2-primary{display:flex!important}
 body.mp2-anime .mp2-mission-cap{margin:4px 0;padding:8px;border:1px solid #c5b78f;border-radius:8px;background:#fff5dd;color:#4a5268;font-weight:700;font-size:12px}
+
+/* Existing real giftcode campaign, compact and mobile friendly. */
+body.mp2-anime #mp2-panel .mp2-giftcode-form{display:grid;gap:6px;padding:11px;border:1px solid #d7bd82;border-radius:12px;background:linear-gradient(145deg,#fff7de,#f4e8ff);color:#414d70;box-sizing:border-box;margin:0 0 4px}
+.mp2-giftcode-form strong{font-size:14px;color:#414d70}
+.mp2-giftcode-form small{font-size:11px;line-height:1.35;color:#625c79}
+.mp2-giftcode-row{display:flex;align-items:stretch;gap:6px;min-width:0}
+body.mp2-anime #mp2-panel .mp2-giftcode-input{flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid #b5a9c8;background:#fff;color:#333d58;font:600 16px system-ui,sans-serif;min-height:44px}
+body.mp2-anime #mp2-panel .mp2-giftcode-submit{flex:none;min-height:44px;padding:8px 12px;margin:0;border:1px solid #ad8b50;border-radius:9px;background:linear-gradient(#ffe8a6,#e2b768);color:#62472c;font-size:12px;font-weight:850}
+.mp2-giftcode-input:focus-visible,.mp2-giftcode-submit:focus-visible{outline:2px solid #75659e;outline-offset:2px}
+.mp2-giftcode-submit:disabled{opacity:.6}
+body.mp2-anime .mp2-result-log[hidden],body.mp2-anime .mp2-gacha-reveal[hidden]{display:none!important}
