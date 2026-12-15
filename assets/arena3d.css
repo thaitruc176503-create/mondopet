@@ -315,3 +315,22 @@ html.mp2-webgl body.mp2-anime #mp2-gacha-stage .mp2-gacha-reveal{top:4%;z-index:
 html:not(.mp2-webgl) body.mp2-anime #mp2-gacha-stage{height:clamp(510px,calc(100vw * 1.48),690px)}
 html:not(.mp2-webgl) body.mp2-anime .mp2-gacha-machine{max-height:calc(100% - var(--deck) - 20px);width:auto;max-width:74%}
 @media(max-width:350px){body.mp2-anime #mp2-gacha-stage,html.mp2-webgl body.mp2-anime #mp2-gacha-stage{--deck:205px}.mp2-arena-hint{font-size:9px}.mp2-arena-secondary button{font-size:9px}}
+
+/* Balanced 2.5D scene: one coordinate system and an independent native action deck. */
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage.mp2-rebuilt{
+ display:flex;flex-direction:column;height:auto;min-height:0;max-height:none;aspect-ratio:auto;position:relative;overflow:hidden;background:#292d46;border-radius:17px;
+}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage.mp2-rebuilt::before,html.mp2-webgl body.mp2-anime #mp2-gacha-stage.mp2-rebuilt::after{content:none;display:none}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-3d-host{display:block;position:relative;inset:auto;width:100%;height:auto;aspect-ratio:420/480;flex:none;z-index:1}
+#mp2-gacha-stage.mp2-rebuilt canvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:pan-y}
+#mp2-gacha-stage.mp2-rebuilt .mp2-arena-controls{position:relative;inset:auto;width:100%;height:auto;min-height:0;flex:none;box-sizing:border-box;padding:9px 11px 12px;background:linear-gradient(180deg,#384768,#252c47);border-top:1px solid #cdb680;gap:7px}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-comic-bubble{display:none}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-gacha-reveal{position:absolute;top:4px;z-index:6;max-width:54%;min-height:0;background:#fff8ed;border:1px solid #cfb27b;border-radius:12px;padding:6px 8px;pointer-events:none}
+#mp2-gacha-stage.mp2-rebuilt .mp2-gacha-reveal[hidden]{display:none!important}
+body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-controls .mp2-primary{min-height:52px;border:2px solid #f0d491;border-radius:17px;background:linear-gradient(#ffe4a4,#e9b65d 53%,#c28a42);box-shadow:0 3px #82613e,inset 0 1px #fff4d1;color:#503146;text-shadow:0 1px #ffebc7;font-size:19px;letter-spacing:.035em}
+body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-controls .mp2-primary:before,body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-controls .mp2-primary:after{color:#fff6da}
+body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-controls .mp2-multipliers span{min-height:41px;min-width:65px;border-radius:12px;box-shadow:0 2px #202b43;background:#e6edf9;color:#40547b;border:1px solid #abbcdb}
+body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-controls .mp2-multipliers input:checked+span{background:linear-gradient(#c7ebfb,#7ab7dc);color:#203f68;border-color:#e3f7ff}
+#mp2-gacha-stage.mp2-rebuilt .mp2-arena-hint{font-size:11px;line-height:1.35;color:#f9e8cb}
+#mp2-gacha-stage.mp2-rebuilt .mp2-arena-secondary button,#mp2-gacha-stage.mp2-rebuilt .mp2-arena-shortcuts button{min-height:40px;font-size:11px}
+@media(max-width:350px){#mp2-gacha-stage.mp2-rebuilt .mp2-arena-secondary button,#mp2-gacha-stage.mp2-rebuilt .mp2-arena-shortcuts button{font-size:10px}}
