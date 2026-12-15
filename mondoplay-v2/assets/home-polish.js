@@ -17,6 +17,9 @@ function sync(){
  }
 }
 let pending=false;function run(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;sync()})}
-function init(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true})}
+function init(){
+ // Explicit customer clicks open the single live game; no automatic navigation.
+ document.addEventListener('click',e=>{const b=e.target.closest('.mptr-open-rewards,.mptr-spin,.mptr-wheel-button');if(!b||b.closest('#mptr-admin-anchor,.mptr-admin-dialog'))return;e.preventDefault();e.stopImmediatePropagation();const u=new URL(location.origin+'/');u.searchParams.set('mondoplay','1');location.assign(u.href)},true);
+ run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
