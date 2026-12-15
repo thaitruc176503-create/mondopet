@@ -3,7 +3,7 @@
 const host=document.querySelector('#mp2-gacha-stage');
 if(host)boot().catch(()=>{document.documentElement.classList.remove('mp2-webgl');host.querySelector('.mp2-3d-host')?.remove()});
 async function boot(){
- const T=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+ const T=await import('./vendor/three-r170.min.js');
  const scene=new T.Scene();scene.background=new T.Color(0x95dafa);scene.fog=new T.Fog(0x95dafa,15,32);
  const camera=new T.OrthographicCamera(-4,4,4,-4,.1,60);
  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'low-power',alpha:false});
