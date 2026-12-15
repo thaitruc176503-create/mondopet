@@ -117,3 +117,8 @@ body:has(#mpts-root) dialog.mptr-result .mptr-result-icon{background:#2e3b54!imp
 body:has(#mpts-root) dialog.mptr-result .mptr-result-ok{color:#472608!important;background:linear-gradient(#ffe19a,#dc9a38)!important}
 #mpts-root .u379-ct{position:relative!important}
 #mpts-root .u379-ct .mpfl-gallery-button{display:block!important;width:max-content!important;max-width:100%!important;margin:4px 0!important}
+
+/* Actual legacy wheel, same AI gold rim and purple hub, same native handlers. */
+#mpts-root .mptr-wheel-v2::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:url("https://mondopet.shopping/wp-content/uploads/2026/12/mp2-ai-rim.png") center/100% 100% no-repeat}
+#mpts-root .mptr-wheel-v2 .mptr-wheel-button{z-index:2;background:radial-gradient(circle at 30% 25%,#8955be,#452561 75%)!important;border-color:#e8ad42!important;color:#fff8dd!important}
+#mpts-root .mptr-wheel-v2 .mptr-pointer-v2{filter:drop-shadow(0 2px 2px #70531866)}
