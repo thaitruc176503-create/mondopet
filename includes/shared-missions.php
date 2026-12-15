@@ -39,9 +39,9 @@ function mp2_shared_mission_copy($html,$phase){
  return strtr($html,[
   'Điểm đã nhận cộng dồn đến hết tuần.'=>'Lượt quay đã nhận được ghi vào tài khoản.',
   "t.id===1?'+10 điểm tổng':'+'+t.value+' điểm đội'"=>"'+'+t.value+' lượt quay'",
-  'Điểm danh +1 và thưởng nhiệm vụ +9 điểm.'=>'Điểm danh và nhận +10 lượt quay; điểm cũ được giữ nguyên.',
+  'Điểm danh +1 và thưởng nhiệm vụ +9 điểm.'=>'Điểm danh và nhận +2 lượt quay; điểm cũ được giữ nguyên.',
   'Điểm khi lấy link;'=>'Nhận lượt khi lấy link;',
-  'Nhận thêm 9 điểm'=>'Nhận +10 lượt',
+  'Nhận thêm 9 điểm'=>'Nhận +2 lượt',
   'Điểm danh & nhận điểm'=>'Điểm danh & nhận lượt',
   'Lấy link & nhận điểm'=>'Lấy link & nhận lượt',
   'Mỗi bạn mới hợp lệ được +1 lượt quay'=>'Mỗi bạn mới hợp lệ được +5 lượt quay',
