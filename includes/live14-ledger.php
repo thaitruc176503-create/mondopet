@@ -6,6 +6,7 @@ require_once __DIR__.'/score-query.php';
  */
 function mp2_live14_config(){
  $r=require __DIR__.'/legacy-rules-baseline.php';
+ $r['legacy_limits']['weekly_gift_cap']=max(0,min(10000,(int)get_option('mp2_weekly_gift_cap',7)));
  return $r;
 }
 function mp2_live14_table(){global $wpdb;return $wpdb->prefix.'mp2_live_batches';}
@@ -40,8 +41,7 @@ function mp2_live14_health($include_batch=true){
  }
  $cfg=mp2_live14_config();$s=mptr_settings();
  if(count($cfg['outcomes'])!==14||array_sum(array_column($cfg['outcomes'],'weight'))!==1000000)$errors[]='Cấu hình tỷ lệ không hợp lệ.';
- if(empty($s['snack_product_id'])||!mptr_snack_product($s['snack_product_id']))$errors[]='Chưa chọn sản phẩm quà đặc biệt thật trong Seller Center.';
- if(empty($s['enabled'])||(int)$s['budget']<20000||empty($s['snack_cap']))$errors[]='Chưa cấu hình ngân sách hoặc giới hạn quà.';
+ if(empty($s['enabled']))$errors[]='Chương trình đang tạm dừng.';
  return $errors;
 }
 // Public availability only; no product identifiers, budget amounts or database details.
@@ -54,16 +54,8 @@ function mp2_live14_open_status(){
   foreach($errors as $error)if(str_contains($error,'Thiếu ')||str_contains($error,'Phiên bản sổ điểm')||str_contains($error,'Bảng chưa hỗ trợ')||str_contains($error,'Cấu hình tỷ lệ'))return ['ready'=>false,'reason'=>'verification'];
   $settings=mptr_settings();
   if(empty($settings['enabled']))return ['ready'=>false,'reason'=>'program'];
-  if(empty($settings['snack_product_id'])||!mptr_snack_product($settings['snack_product_id']))return ['ready'=>false,'reason'=>'gift'];
-  if((int)$settings['budget']<20000||empty($settings['snack_cap']))return ['ready'=>false,'reason'=>'limits'];
   return ['ready'=>false,'reason'=>'configuration'];
  }
- $s=mptr_settings();$limits=mp2_live14_config()['legacy_limits'];$week=mptr_week();
- $left=mptr_budget_left($week,array_merge($s,['budget'=>min((int)$s['budget'],(int)$limits['budget'])]));
- if($wpdb->last_error||$left<20000)return ['ready'=>false,'reason'=>'budget'];
- $giftcap=min((int)$s['snack_cap'],(int)$limits['weekly_gift_cap']);$t=mptr_table();
- $used=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE week=%s AND prize='snack'",$week));
- if($wpdb->last_error||$used>=$giftcap||!mptr_snack_available((int)$s['snack_product_id'])||$wpdb->last_error)return ['ready'=>false,'reason'=>'stock'];
  return ['ready'=>true,'reason'=>''];
 }
 function mp2_live14_public_status(){
@@ -137,23 +129,34 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
    $team=(string)$wpdb->get_var($wpdb->prepare('SELECT team FROM '.mpts_tables()[0].' WHERE user_id=%d',$uid));
    if($wpdb->last_error||!in_array($team,['dog','cat'],true)||$e['remaining']<$count)throw new RuntimeException('Chưa đủ lượt hoặc chưa chọn đội.');
    $other=$team==='dog'?'cat':'dog';
-   // Reserve worst-case exposure before the draw; never silently reroll or change approved odds.
-   $budget=min((int)$s['budget'],(int)$limits['budget']);
-   $left=mptr_budget_left($week,array_merge($s,['budget'=>$budget]));
-   if($wpdb->last_error||$left<20000*$count)throw new RuntimeException('Ngân sách quà chưa đủ cho lượt này. Lượt của Sen vẫn được giữ.');
-   $giftcap=min((int)$s['snack_cap'],(int)$limits['weekly_gift_cap']);
-   $snacks=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE week=%s AND prize='snack'",$week));
-   if($wpdb->last_error||$snacks+$count>$giftcap||!mptr_snack_available((int)$s['snack_product_id'])||$wpdb->last_error)throw new RuntimeException('Kho quà chưa đủ. Lượt của Sen vẫn được giữ.');
-   // Conservative stock check for the entire batch, accounting for existing reservations.
-   $product=mptr_snack_product((int)$s['snack_product_id']);$stock=$product?wc_get_product($product->get_stock_managed_by_id()):null;
-   if(!$product||!$stock)throw new RuntimeException('Quà đặc biệt chưa sẵn sàng.');
-   if($stock->managing_stock()){
-    $pending=0;
-    foreach((array)$wpdb->get_results("SELECT value,created_at FROM $t WHERE prize='snack' AND status='pending' AND value>0") as $row){
-     $item=wc_get_product((int)$row->value);
-     if($item&&(int)$item->get_stock_managed_by_id()===(int)$stock->get_id()&&(!mptr_gift_expiry((array)$row)||mptr_gift_expiry((array)$row)>time()))$pending++;
-    }
-    if($wpdb->last_error||$stock->get_stock_quantity()===null||(int)$stock->get_stock_quantity()-$pending<$count)throw new RuntimeException('Kho quà chưa đủ số lượng.');
+   // Paid reward capacity is evaluated independently, never blocks ordinary play.
+   $budget=min(max(0,(int)$s['budget']),(int)$limits['budget']);
+   $left=max(0,(int)mptr_budget_left($week,array_merge($s,['budget'=>$budget])));
+   if($wpdb->last_error)$left=0;
+   $giftcap=min(max(0,(int)$s['snack_cap']),(int)$limits['weekly_gift_cap']);
+   $giftRemaining=0;$product=null;$stock=null;
+   $giftId=(int)($s['snack_product_id']??0);
+   if($giftcap>0&&$giftId>0){
+    try{
+     $snacks=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE week=%s AND prize='snack'",$week));
+     if($wpdb->last_error)throw new RuntimeException('Chưa đọc được số quà.');
+     $product=mptr_snack_product($giftId);
+     $stock=$product?wc_get_product($product->get_stock_managed_by_id()):null;
+     if($product&&$stock&&mptr_snack_available($giftId)&&!$wpdb->last_error){
+      $giftRemaining=max(0,$giftcap-$snacks);
+      if($stock->managing_stock()){
+       $pending=0;
+       $rows=$wpdb->get_results("SELECT value,created_at FROM $t WHERE prize='snack' AND status='pending' AND value>0");
+       if($wpdb->last_error)throw new RuntimeException('Chưa đọc được quà giữ chỗ.');
+       foreach((array)$rows as $row){
+        $item=wc_get_product((int)$row->value);
+        if($item&&(int)$item->get_stock_managed_by_id()===(int)$stock->get_id()&&(!mptr_gift_expiry((array)$row)||mptr_gift_expiry((array)$row)>time()))$pending++;
+       }
+       $qty=$stock->get_stock_quantity();
+       $giftRemaining=min($giftRemaining,$qty===null?0:max(0,(int)$qty-$pending));
+      }
+     }
+    }catch(Throwable $err){$giftRemaining=0;}
    }
    }catch(RuntimeException $err){
     // No reward writes have started. Record a durable cancellation before returning.
@@ -166,7 +169,14 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
    for($i=0;$i<$count;$i++){
     if(mptr_week()!==$spinDay)throw new RuntimeException('Tuần vừa thay đổi. Lượt được giữ nguyên.');
      $slot=(int)$e['used']+1+$i;
-     $draw=MondoPlay_V2_Wheel::draw($cfg['outcomes']);$p=$slots[$draw['id']];$amount=(int)$p['amount'];$actual=$amount;$blocked=false;
+     $draw=MondoPlay_V2_Wheel::draw($cfg['outcomes']);$p=$slots[$draw['id']];
+     // One draw only. An unavailable paid slot becomes a real +10 point reward.
+     // Keep the original probabilities of every other outcome; disclose substitution in UI.
+     $substituted=false;
+     if(($p['type']==='voucher'&&(int)$p['amount']>$left)||($p['type']==='gift'&&$giftRemaining<1)){
+      $p=$slots['p10'];$substituted=true;
+     }
+     $amount=(int)$p['amount'];$actual=$amount;$blocked=false;
      $kind=$p['type'];$prize='badge';$value=0;$cost=0;$boost=['amount'=>$amount,'comeback'=>false,'fever'=>false];
      if(in_array($kind,['points','attack','steal'],true)){
       $currentScores=mp2_week_scores();if($wpdb->last_error||!isset($currentScores[$team],$currentScores[$other]))throw new RuntimeException('Chưa đọc được điểm đội.');
@@ -176,8 +186,8 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
      elseif($kind==='extra_spin'){
       $prize='mission_credit';$value=$amount;
       mp2_live14_event($uid,$week,'mission',1000000+$slot,'mission_credit',$amount);
-     }elseif($kind==='voucher'){$prize='voucher';$value=$amount;$cost=$amount;}
-     elseif($kind==='gift'){$prize='snack';$value=(int)$s['snack_product_id'];}
+     }elseif($kind==='voucher'){$prize='voucher';$value=$amount;$cost=$amount;$left-=$cost;}
+     elseif($kind==='gift'){$prize='snack';$value=(int)$s['snack_product_id'];$giftRemaining--;}
      elseif($kind==='shield'){
       $actual=min($amount,max(0,(int)$limits['shield_cap']-mp2_live14_shields($team)));
       if($actual)mp2_live14_event($uid,$week,'mp2_shield',$slot,'shield_add_'.$team,$actual);
@@ -191,7 +201,7 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
       }
      }else throw new RuntimeException('Kết quả không hợp lệ.');
      $id=mptr_award($uid,$week,'spin',$slot,$prize,$value,$cost);
-     $out[]=['id'=>$p['id'],'type'=>$kind,'amount'=>$actual,'base_amount'=>(int)$p['amount'],'comeback'=>$boost['comeback'],'fever'=>$boost['fever'],'blocked'=>$blocked,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
+     $out[]=['id'=>$p['id'],'type'=>$kind,'amount'=>$actual,'base_amount'=>(int)$p['amount'],'comeback'=>$boost['comeback'],'fever'=>$boost['fever'],'blocked'=>$blocked,'substituted'=>$substituted,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
     }
     if(mptr_week()!==$spinDay)throw new RuntimeException('Tuần vừa thay đổi. Lượt được giữ nguyên.');
    $ok=$wpdb->insert($btable,['user_id'=>$uid,'request_id'=>$request,'week'=>$week,'response'=>wp_json_encode($out),'created_at'=>current_time('mysql',true)]);
