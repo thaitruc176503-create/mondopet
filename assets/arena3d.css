@@ -334,3 +334,8 @@ body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-controls .mp2-multipliers
 #mp2-gacha-stage.mp2-rebuilt .mp2-arena-hint{font-size:11px;line-height:1.35;color:#f9e8cb}
 #mp2-gacha-stage.mp2-rebuilt .mp2-arena-secondary button,#mp2-gacha-stage.mp2-rebuilt .mp2-arena-shortcuts button{min-height:40px;font-size:11px}
 @media(max-width:350px){#mp2-gacha-stage.mp2-rebuilt .mp2-arena-secondary button,#mp2-gacha-stage.mp2-rebuilt .mp2-arena-shortcuts button{font-size:10px}}
+
+/* Complete-batch progress and mobile reward readability. */
+#mp2-batch-progress{width:min(100%,345px);height:6px;accent-color:#e8bd72;flex:none}#mp2-batch-progress[hidden]{display:none!important}
+#mp2-gacha-stage.mp2-batch-running .mp2-arena-controls button:disabled,#mp2-gacha-stage.mp2-batch-running .mp2-multipliers input:disabled+span{opacity:.7;cursor:wait;filter:saturate(.65)}
+body.mp2-anime .mp2-gacha-panel{min-width:0;max-width:100%;box-sizing:border-box}body.mp2-anime .mp2-gacha-prize-grid{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}body.mp2-anime .mp2-gacha-prize-grid>div{min-width:0;overflow-wrap:anywhere;box-sizing:border-box}body.mp2-anime .mp2-gacha-panel .mp2-notice,body.mp2-anime .mp2-gacha-panel .mp2-result-log small{color:#f3e4cd!important}body.mp2-anime .mp2-result-log{max-width:100%;min-width:0;flex-wrap:wrap}body.mp2-anime .mp2-result-log span{max-width:100%;white-space:normal;overflow-wrap:anywhere}
