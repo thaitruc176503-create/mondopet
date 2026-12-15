@@ -45,3 +45,5 @@ body.mp2-recovery{background:linear-gradient(160deg,#d7efdf,#edf8ee 44%,#eaf3f7)
 .mp2-wheel-slot .mp2-slot-number{order:2}
 .mp2-wheel-slot .mp2-slot-icon{order:3;font-size:clamp(12px,5cqw,17px)}
 .mp2-wheel-slot[data-type=shield] .mp2-slot-icon,.mp2-wheel-slot[data-type=gift] .mp2-slot-icon{font-size:clamp(21px,9cqw,30px)}
+
+@media(max-height:700px){.mp2-wheel-panel .mp2-wheel-stage{width:min(83vw,max(240px,36svh),310px)}}
