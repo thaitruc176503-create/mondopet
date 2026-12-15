@@ -27,7 +27,7 @@ function choreo(team,a,p,phase,t,reduced=false){
 }
 if(host)boot().catch(()=>{host.querySelector('.mp2-3d-host')?.remove();host.classList.remove('mp2-rebuilt');document.documentElement.classList.remove('mp2-webgl')});
 async function boot(){
- const [bg,cab,pets,sen,caps]=await Promise.all([load('mondoplay-anime-festival-arena-1024x1024.png'),load('mondoplay-royal-gacha-empty-768x1024.png'),load('mondoplay-balanced-boss-atlas.png'),load('mondoplay-anime-sen-1024x512.png').catch(()=>null),load('mondoplay-royal-capsules.png')]);
+ const [bg,cab,pets,sen,caps]=await Promise.all([load('mondoplay-anime-festival-arena-1024x1024.png'),load('mondoplay-royal-gacha-empty-768x1024.png'),load('mondoplay-balanced-boss-atlas.png'),load('mondoplay-sen-fullbody.png').catch(()=>null),load('mondoplay-royal-capsules.png')]);
  const mount=document.createElement('div'),cv=document.createElement('canvas'),g=cv.getContext('2d',{alpha:false});if(!g)throw Error('Canvas unavailable');mount.className='mp2-3d-host';cv.setAttribute('role','img');cv.setAttribute('aria-label','Laiky và Mơ đối diện nhau trong sân Gacha');mount.append(cv);host.prepend(mount);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let action={kind:'idle',team:'dog',start:0,ms:1},phase={kind:'idle',start:0,ms:1,type:'points'},raf=0,alive=true,lastFrame=0,nextTease=performance.now()+17000,teaseTeam='cat';
@@ -69,10 +69,45 @@ async function boot(){
   if(kind==='drop'){const q=clamp((p-.22)/.78);if(p>=.22)cap(207,233-12*Math.sin(Math.PI*q),13,color,reduced?0:q*TAU);}
   if(kind==='open'){const q=reduced?1:ease(p);cap(207-14*q,236-26*q,13,color,-q*.45,'top');cap(207+13*q,236+4*q,13,color,q*.30,'bottom');}
  }
+ // Twelve individual full-body supporters, using the existing verified 1536x1024 atlas.
+ // Keep source proportions, align on foot anchors, mirror the right stand toward combat.
+ const senRects=[[20,0,253,511],[255,32,271,479],[530,0,247,511],[20,520,258,500],[280,520,194,500],[475,514,270,506],[778,0,280,511],[1061,35,219,476],[1300,0,228,511],[745,520,278,500],[1024,522,233,498],[1258,514,262,506]];
+ const fanSeats=[
+ {x:22,y:170,h:60},{x:57,y:170,h:59},{x:91,y:170,h:57},
+ {x:20,y:236,h:68},{x:56,y:236,h:69},{x:91,y:236,h:67}];
  function audience(t,mode,winner){
   if(!sen)return;
-  for(let row=0;row<2;row++){const team=row?'cat':'dog',strong=mode!=='idle'&&(winner===team||mode==='anticipate'||mode==='reveal');
-   for(let i=0;i<4;i++){const sz=i<2?52:61,x=row?(i%2?308:352):(i%2?60:10),y=(i<2?151:191)-(reduced?0:Math.abs(Math.sin(t*(strong?12:3)+i*1.7+row))*(strong?7:1.8));g.save();g.translate(x+sz/2,y+sz/2);g.rotate(reduced?0:Math.sin(t*(strong?8:2)+i)*.026);if(row)g.scale(-1,1);g.drawImage(sen,i*sen.width/4,row*sen.height/2,sen.width/4,sen.height/2,-sz/2,-sz/2,sz,sz);g.restore()}
+  const sx=sen.width/1536,sy=sen.height/1024,anticipate=mode==='anticipate',reveal=mode==='reveal',active=['attack','steal','combo','shield','gift','points','energy'].includes(mode);
+  for(let row=0;row<2;row++){
+   const team=row?'cat':'dog',dir=row?-1:1,cheering=active&&winner===team;
+   const teamColor=row?'#f0a3d1':'#7ad3ed';
+   // Two narrow timber standing tiers, kept clear of the central machine and boss arena.
+   for(const [base,depth] of [[170,6],[236,9]]){
+    const left=row?309:0,w=111;
+    g.save();g.globalAlpha=.95;
+    round(left,base-3,w,depth+3,3,'#7d5749','#edc998');
+    round(left,base-4,w,4,2,'#ebc591','#b28565');
+    g.restore();
+   }
+   for(let i=0;i<6;i++){
+    const [ax,ay,aw,ah]=senRects[row*6+i],seat=fanSeats[i],x=row?W-seat.x:seat.x,h=seat.h,w=h*aw/ah;
+    // Different cheer rhythms: swaying flag-bearers, springing supporters, and energetic chants.
+    const beat=t*(cheering?11:reveal?9:anticipate?7:2.3)+i*1.79+row*.72;
+    const energy=cheering?1:reveal?.8:anticipate?.5:active?.18:.12;
+    const lift=reduced?0:Math.pow(Math.max(0,Math.sin(beat)),1.5)*(1.2+energy*(i%3===1?10:7));
+    const tilt=reduced?0:Math.sin(beat*.72)*(.025+energy*.065);
+    shade(x,seat.y+1,w*.38,2.6);
+    g.save();g.translate(x,seat.y-lift);g.rotate(tilt*dir);g.scale(dir,1);
+    g.drawImage(sen,ax*sx,ay*sy,aw*sx,ah*sy,-w/2,-h,w,h);g.restore();
+    if(!reduced&&(cheering||reveal)&&i%2===0){
+     const a=Math.max(0,Math.sin(beat+1.2));g.save();g.globalAlpha=a*.8;g.strokeStyle=teamColor;g.lineWidth=1.6;g.lineCap='round';g.beginPath();
+     const xx=x+dir*w*.4,yy=seat.y-h-lift+7;g.moveTo(xx,yy-3);g.lineTo(xx+dir*4,yy-8);g.moveTo(xx+dir*5,yy+1);g.lineTo(xx+dir*9,yy-1);g.stroke();g.restore();
+    }
+   }
+  }
+  // A brief team chant follows the confirmed game event, not fabricated online counts.
+  if(active||reveal){
+   const teams=reveal?['dog','cat']:[winner];for(const team of teams){const x=team==='dog'?55:365;round(x-39,87,78,18,8,team==='dog'?'#275b83e8':'#93476ee8','#f4d59b');label(team==='dog'?'LAIKY!':'MƠ!',x,96,'#fff5db',10);}
   }
  }
  function actor(team,pose,now){const state=frames[team];if(state.to!==pose.frame){state.from=state.to;state.to=pose.frame;state.at=now}const sz=174,row=team==='dog'?0:1;
