@@ -70,25 +70,31 @@ add_action('template_redirect','mp2_recovery_game_route',-31000);
 // by route replacement above; retire only the redundant lobby visual, not other actions.
 // Target only the explicitly identified lobby element; retain surrounding HTML byte-for-byte.
 function mp2_remove_legacy_lobby($html){
- $pattern='~<([a-z][a-z0-9:-]*)\b[^>]*\bid\s*=\s*(?:"mpvip-lobby"|\x27mpvip-lobby\x27|mpvip-lobby(?=\s|>))[^>]*>~i';
- for($pass=0;$pass<8&&preg_match($pattern,$html,$match,PREG_OFFSET_CAPTURE);$pass++){
-  $tag=preg_quote($match[1][0],'~');$start=$match[0][1];$after=$start+strlen($match[0][0]);$depth=1;$end=null;
-  $tokens='~<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?</\1\s*>|</?'.$tag.'\b[^>]*>~i';
-  if(!preg_match_all($tokens,$html,$parts,PREG_OFFSET_CAPTURE,$after))break;
-  foreach($parts[0] as [$token,$pos]){
-   if(preg_match('~^</'.$tag.'\b~i',$token))$depth--;
-   elseif(preg_match('~^<'.$tag.'\b~i',$token)&&!str_ends_with($token,'/>'))$depth++;
-   if($depth===0){$end=$pos+strlen($token);break;}
+ // Scan real tags, skipping script/style text, comments, and quoted attributes.
+ $tokens='~<!--[\s\S]*?-->|<(script|style|textarea|title)\b(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*>[\s\S]*?</\1\s*>|</?([a-z][a-z0-9:-]*)\b(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*>~i';
+ if(!preg_match_all($tokens,$html,$parts,PREG_SET_ORDER|PREG_OFFSET_CAPTURE))return $html;
+ $tag='';$depth=0;$start=0;$ranges=[];
+ foreach($parts as $part){
+  $token=$part[0][0];$pos=$part[0][1];$name=strtolower($part[2][0]??'');
+  if($name==='')continue;
+  $closing=str_starts_with($token,'</');
+  if($depth===0){
+   if(!$closing&&preg_match('~\s+id\s*=\s*(?:"mpvip-lobby"|\x27mpvip-lobby\x27|mpvip-lobby(?=\s|>))~i',$token)){
+    $tag=$name;$start=$pos;$depth=1;
+   }
+   continue;
   }
-  if($end===null)break;
-  $html=substr_replace($html,'',$start,$end-$start);
+  if($name!==$tag)continue;
+  if($closing)$depth--;
+  elseif(!str_ends_with($token,'/>'))$depth++;
+  if($depth===0)$ranges[]=[$start,$pos+strlen($token)-$start];
  }
+ foreach(array_reverse($ranges) as [$offset,$len])$html=substr_replace($html,'',$offset,$len);
  return $html;
 }
 function mp2_recovery_trim_lobby($html,$phase){
  if(!($phase&PHP_OUTPUT_HANDLER_FINAL)||!is_string($html)||http_response_code()>=300||stripos($html,'</body>')===false)return $html;
- if(preg_match('~<main\b[^>]*class=["\x27][^"\x27]*\blaunch\b~i',$html))return $html;
- if(strpos($html,'mpg148-bridge')===false&&strpos($html,'mpvip-assets')===false&&!(function_exists('mpp_account_route')&&mpp_account_route()))return $html;
+ if(strpos($html,'mpvip-lobby')===false&&strpos($html,'mpg148-bridge')===false&&strpos($html,'mpvip-assets')===false&&!(function_exists('mpp_account_route')&&mpp_account_route()))return $html;
  $html=str_replace('✦ Vào sảnh MondoPlay','✦ Vào MondoPlay',$html);
  // Remove the obsolete lobby node, not the legacy plugin or its data handlers.
  $html=mp2_remove_legacy_lobby($html);
