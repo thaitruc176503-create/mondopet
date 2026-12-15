@@ -1,0 +1,97 @@
+/* MondoPet customer palette controlled by Lucian #447; isolated from Seller Center and wp-admin. */
+html[data-mp447-theme=light] body.mp{--ux-surface:#fff;--ux-ink:#14252a;--ux-accent:#085e52;--ux-pop:#168fad;--ux-grid:#0c785312;--ux-line:#dbe9e7;--ux-bg:#f8fcfa;color-scheme:light}
+html[data-mp447-theme=light] body.mp .launch,html[data-mp447-theme=light] body.mp .u211{background:radial-gradient(ellipse at 0 20%,#cbf8e6,transparent 48%),radial-gradient(ellipse at 100% 33%,#d1edff,transparent 45%),#f8fcfa}
+html[data-mp447-theme=light] body.mp .search.u233 input[type=search]{color:#14252a}html[data-mp447-theme=light] body.mp .search.u233 input::placeholder{color:#647c79}
+html[data-mp447-theme=dark]{color-scheme:dark;background:#18191C}
+html[data-mp447-theme=dark] :is(body.mp,body.mpe-live){--ink:#F1F2F4;--dark:#78C9A5;--tint:#293B34;--line:#36393F;--ux-surface:#25272C;--ux-ink:#F1F2F4;--ux-accent:#78C9A5;--ux-pop:#86d7ff;--ux-grid:#88e5de16;--ux-line:#36393F;--ux-bg:#18191C;--st-color:#F1F2F4;--st-active:#78C9A5;--st-muted:#AEB2BA;--st-fg:#25272C;--st-line:#36393F;--st-mint:#293B34;--st-blue:#283746;background:#18191C;color:#F1F2F4}
+html[data-mp447-theme=dark] body.mp :is(.launch,.u211){background:#18191C;color:#F1F2F4}
+html[data-mp447-theme=dark] :is(body.mp,body.mpe-live) :is(h1,h2,h3){color:#F1F2F4}html[data-mp447-theme=dark] :is(body.mp,body.mpe-live) a:not(.cta,.button,.logo,.poster a){color:#78C9A5}
+html[data-mp447-theme=dark] body.mp :is(.top,.mobile,.card,.box,.stats>div,.cart_totals,.mp139-cart-dock,.mp-order-dock,.mp141-order,.mp142-block,.mp141-spx,.mp-delivery-card,.mp-delivery-dialog,.mp-delivery-modal-body,.mp-delivery-modal-foot,.mp-compact-fold,.search,.suggest,.woocommerce-checkout-payment,.payment_box,.shop_table,.woocommerce-message,.woocommerce-info,.woocommerce-error,.bar,.preview){background:#25272C;border-color:#36393F;color:#F1F2F4}
+html[data-mp447-theme=dark] body.mp .logo img{background:#f8fffe;border-radius:8px}html[data-mp447-theme=dark] body.mp .poster :is(h2,small){color:#122126}html[data-mp447-theme=dark] body.mp .poster .cta{color:white}
+html[data-mp447-theme=dark] :is(body.mp,body.mpe-live) :is(input:not([type=checkbox],[type=radio],[type=hidden]),textarea,select){background:#1E2024;color:#F1F2F4;border-color:#4E5159}html[data-mp447-theme=dark] :is(body.mp,body.mpe-live) :is(input,textarea)::placeholder{color:#AEB2BA}
+html[data-mp447-theme=dark] body.mp :is(.cartlink,.u442-cart,.on,.chips a.on){background:#293B34;color:#9AD8BC}html[data-mp447-theme=dark] body.mp :is(.card strong,.price,.amount,.mp141-order-stage,.mp142-total){color:#FF919B}html[data-mp447-theme=dark] body.mp :is(.shop_table td,.shop_table th,.cart_item){background:#25272C;border-color:#36393F;color:#F1F2F4}
+html[data-mp447-theme=dark] body.mpe-live .mpe-hero{background:#25272C;border-color:#36393F}html[data-mp447-theme=dark] body.mpe-live .mpe-grad{color:transparent;background-image:linear-gradient(90deg,#78C9A5,#86d7ff,#78C9A5)}html[data-mp447-theme=dark] body.mpe-live :is(.mpe-box,.mpe-team){background:#25272C;border-color:#36393F;color:#F1F2F4}html[data-mp447-theme=dark] body.mpe-live :is(.mpe-note,.mpe-foot){color:#AEB2BA}
+html[data-mp447-theme=dark] #mpts-root{--mp-ink:#F1F2F4;--mp-surface:#25272C;background:linear-gradient(125deg,#183c35,#1d3449);border-color:#36393F;color:#F1F2F4}html[data-mp447-theme=dark] #mpts-root :is(.mpts-team,.mpts-score,.mpts-visible-race){background:#25272C;border-color:#41454D;color:#F1F2F4}html[data-mp447-theme=dark] #mpts-root :is(.mpts-team-total,.mpts-status,.mpts-visible-title span){color:#a1e7d6}html[data-mp447-theme=dark] #mpts-root [data-team-total=cat]{color:#a0d7ff}html[data-mp447-theme=dark] #mpts-root .u379{background:radial-gradient(90% 70% at 50% 35%,#50321e,#221711 75%);color:#fff4e6}html[data-mp447-theme=dark] #mpts-root .u379-ct strong{color:#ffbd79}
+html[data-mp447-theme=dark] #mpp-profile{--mpp-ink:#F1F2F4;--mpp-muted:#AEB2BA;--mpp-surface:#25272C;background:#1E2024;color:#F1F2F4;border-color:#36393F}html[data-mp447-theme=dark] #mpp-profile .mpp-hero{background:linear-gradient(130deg,#20483d,#1d344c);border-color:#41454D}html[data-mp447-theme=dark] #mpp-profile .mpp-hero-cat{background:linear-gradient(125deg,#253e60,#243f50,#1c443e)}html[data-mp447-theme=dark] #mpp-profile :is(.mpp-eyebrow,.mpp-who h2,.mpp-edit,.mpp-stats strong,.mpp-stats small,.mpp-sub,.mpp-order-flow a,.mpp-note){color:#E6E8EB}html[data-mp447-theme=dark] #mpp-profile :is(.mpp-card,.mpp-stats>button,.mpp-menu-row,.mpp-welcome,.mpp-team-pill){background:#25272C;border-color:#36393F;color:#F1F2F4}html[data-mp447-theme=dark] #mpp-profile .mpp-menu-row:hover{background:#30343A}html[data-mp447-theme=dark] #mpp-profile .mpp-team-pill{background:#293B34;color:#c6f5e6}
+html[data-mp447-theme=dark] :is(.mpp-dialog,.mptr-dialog,.mpgn-dialog,.mplb,.mp-delivery-dialog){background:#25272C;color:#F1F2F4;border-color:#36393F}html[data-mp447-theme=dark] :is(.mpp-dialog,.mptr-dialog,.mpgn-dialog,.mplb) :is(.mpp-voucher,.mpp-order-card,.mpp-frame-tile,.mpp-helper,.mpp-empty,.mpp-achievement,.mptr-panel,.mptr-history-row,.mpw-task,.mpgn-item,.mplb-row,.mplb-mine){background:#2C2F35;color:#F1F2F4;border-color:#36393F}html[data-mp447-theme=dark] :is(.mpp-dialog,.mptr-dialog,.mpgn-dialog,.mplb) :is(.mpp-sub,.mptr-lead,.mptr-terms,.mpgn-sub,.mplb-status,.mplb-date){color:#AEB2BA}html[data-mp447-theme=dark] :is(.mpp-dialog,.mptr-dialog,.mpgn-dialog,.mplb) :is(.mpp-close,.mptr-close,.mpgn-close,.mpp-link){background:#30343A;color:#F1F2F4}html[data-mp447-theme=dark] .mpfl-gallery-button{background:#284c45;color:#c8f6e8;border-color:#4b766b}
+/* Preserve the wheel's prize artwork, approved avatar images and authored poster colors. */
+html[data-mp447-theme=dark] body.mp :is(.mp-account-profile-box,.mp-profile-placeholder){background:#1E2024;border-color:#36393F}
+html[data-mp447-theme=dark] body.mp :is(.mp141-order-foot,.mp142-totals,.mp139-cart-mobile .cart_item,.mp-compact-mobile .shop_table,.mp-compact-mobile .payment_methods){background:#25272C;color:#F1F2F4;border-color:#36393F}
+html[data-mp447-theme=dark] :is(.mpp-dialog,.mptr-dialog,.mpgn-dialog,.mplb) :is(button:not(.mptr-wheel-center,.mptr-wheel-button,.mpp-primary,.mptr-claim,.mpgn-ok),input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea){background-color:#2C2F35;color:#F1F2F4;border-color:#36393F}
+
+/* 1.2.42: Match the existing Monshop / Footer Add-on navigation to #447.
+   Color only: retain navigation layout, click targets, badge counts and safe areas.
+   Explicit priority is required for the footer's independent palette. */
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) {
+  --mp447-nav-surface:#202226;
+  --mp447-nav-edge:#36393F;
+  --mp447-nav-text:#AEB2BA;
+  --mp447-nav-active:#78C9A5;
+  --mp447-nav-selected:#293B34;
+}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) nav.mobile {
+  background:var(--mp447-nav-surface)!important;
+  color:var(--mp447-nav-text)!important;
+  border-color:var(--mp447-nav-edge)!important;
+  box-shadow:none!important;
+}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) nav.mobile a {
+  color:var(--mp447-nav-text)!important;
+  background-color:transparent!important;
+  -webkit-tap-highlight-color:transparent;
+}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) nav.mobile a :is(span,small,b,strong,svg,i) {
+  color:inherit!important;
+}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) nav.mobile a svg :is(path,circle,rect,line,polyline,polygon,ellipse)[stroke]:not([stroke="none"]) {stroke:currentColor!important}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) nav.mobile a svg :is(path,circle,rect,line,polyline,polygon,ellipse)[fill]:not([fill="none"],[fill="transparent"]) {fill:currentColor!important}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) nav.mobile a:is(.on,.active,.is-active,[aria-current="page"],[aria-current="true"]) {
+  color:var(--mp447-nav-active)!important;
+}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) nav.mobile a:is(.on,.active,.is-active,[aria-current="page"],[aria-current="true"]) :is(svg,span:has(>svg),i:has(>svg)) {
+  background-color:var(--mp447-nav-selected)!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) nav.mobile a:focus-visible,
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) header.top :is(a,button,input):focus-visible {outline:2px solid var(--mp447-nav-active)!important;outline-offset:3px}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) :is(header.top,.mp139-cart-dock,.mp-order-dock) {
+  background:var(--mp447-nav-surface)!important;
+  border-color:var(--mp447-nav-edge)!important;
+  color:#F1F2F4!important;
+}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) .bar.shop-news {background:#25272C!important;color:#F1F2F4!important;border-color:var(--mp447-nav-edge)!important}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) header.top :is(.mp-track-link,.wide) {color:var(--mp447-nav-active)!important}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) header.top :is(.u442-cart,.cartlink) {background:var(--mp447-nav-selected)!important;color:var(--mp447-nav-active)!important}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) header.top .u442-bd {background:#d93a55!important;color:white!important;box-shadow:0 0 0 3px var(--mp447-nav-surface)!important}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) header.top .search {background:#25272C!important;border-color:var(--mp447-nav-edge)!important}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) header.top .search input[type="search"] {background:#1E2024!important;color:#F1F2F4!important}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) header.top .search input::placeholder {color:#AEB2BA!important}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) header.top .search button {background:#78C9A5!important;color:#14251E!important}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) :is(.mp139-cart-dock,.mp-order-dock) small {color:#AEB2BA!important}
+html[data-mp447-theme="dark"] body.mp:not(.seller,.studio) :is(.mp139-cart-dock,.mp-order-dock) :is(strong,.amount) {color:#78C9A5!important}
+
+/* Graphite: commerce only. Keep team artwork, wheel, flame and frame effects intact. */
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) {
+ --mp447-page:#18191C;--mp447-panel:#25272C;--mp447-border:#36393F;
+ --mp447-muted:#AEB2BA;--mp447-mint:#78C9A5;--mp447-cta-ink:#14251E;
+}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) :is(.card,.box:not(.mp-account-profile-box),.search,.suggest,.cart_totals,.mp141-order,.mp142-block,.mp-delivery-dialog) {border-radius:10px;box-shadow:none;background-image:none}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) :is(.muted,.woocommerce-breadcrumb,.woocommerce-breadcrumb a,.mp141-order small,.mp142-block small,.mp139-cart-dock small,.mp-order-dock small) {color:var(--mp447-muted)}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) :is(.card .cta,.woocommerce a.button,.woocommerce button.button,.woocommerce input.button,.mp139-cart-dock a,.mp-order-dock button,.mp-order-dock a) {background:#78C9A5;color:#14251E;border-radius:8px;box-shadow:none;background-image:none}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) :is(.card .cta,.woocommerce a.button,.woocommerce button.button,.woocommerce input.button,.mp139-cart-dock a,.mp-order-dock button,.mp-order-dock a):hover {background:#94D9BA;color:#14251E}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) :is(.card .price,.card strong,.woocommerce .price,.woocommerce ins .amount) {color:#FF919B}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) :is(del,.woocommerce del .amount) {color:#AEB2BA;opacity:1}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) :is(.chips a:hover,.suggest a,.mp139-quantity .mp139-step,.mp-address-tabs button,.mp141-copy,.mp142-head span,.mp142-test,.mp142-stage,.mp141-order-stage,.woocommerce-checkout-review-order-table .shipping) {background:#30343A;color:#F1F2F4;border-color:#41454D}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) .mp-address-tabs button[aria-pressed=true] {background:#78C9A5;color:#14251E}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) .mp-delivery-card {background:#25272C!important;background-image:none!important;border-color:#36393F!important;color:#F1F2F4!important}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) :is(.search.u233,.u211 a) {animation:none;background:#36393F;background-image:none}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) .search.u233:before {background:#25272C}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) .launch .word:last-of-type span {background:none;color:#78C9A5;filter:none}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) .launch:before {background:none}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) .launch .u226 {opacity:.15}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) .mp-profile-placeholder {background:#1E2024;color:#AEB2BA}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) .mp-profile-skeleton {background:#36393F}
+html[data-mp447-theme=dark] body.mpe-live .mpe-grad {background:none;color:#78C9A5}
+html[data-mp447-theme=dark] body.mp:not(.seller,.studio) .u447-setting,html[data-mp447-theme=dark] body.mpe-live .u447-setting {background:#25272C;border-color:#36393F;color:#F1F2F4}
+html[data-mp447-theme=dark] :is(body.mp,body.mpe-live) .u447-label small {color:#AEB2BA}
