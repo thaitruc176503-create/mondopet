@@ -167,3 +167,64 @@ body.mp2-anime .mp2-gacha-item[data-type="gift"]{background-image:url("data:imag
 .mp2-anime-fans[data-winner=dog]:is([data-mode=attack],[data-mode=steal],[data-mode=shield],[data-mode=points],[data-mode=energy],[data-mode=combo],[data-mode=gift]) .dog:after,.mp2-anime-fans[data-winner=cat]:is([data-mode=attack],[data-mode=steal],[data-mode=shield],[data-mode=points],[data-mode=energy],[data-mode=combo],[data-mode=gift]) .cat:after{opacity:1;animation:mp2-chant .35s ease-in-out infinite alternate}
 @keyframes mp2-chant{from{translate:0 0}to{translate:0 -5px}}
 @media(prefers-reduced-motion:reduce){.mp2-anime-stand:after{animation:none!important}}
+
+/* Portrait battle edition — illustration-inspired composition, native interactive controls. */
+body.mp2-anime{background:radial-gradient(ellipse at 50% 0,#43578e 0,#253655 47%,#292640 100%);color:#f9e8d1}
+body.mp2-anime main{padding:10px 8px 28px;max-width:490px}
+body.mp2-anime header{height:65px;margin:0 0 9px}
+body.mp2-anime header strong{font-family:Georgia,system-ui,serif;font-size:clamp(21px,6vw,28px);font-weight:900;line-height:1.12;color:#fff5de;letter-spacing:.045em;text-shadow:0 2px #253451,0 3px #b28a4e;-webkit-text-stroke:0}
+body.mp2-anime header strong small{font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.17em;color:#ffe6b4;text-shadow:0 1px #664b48}
+body.mp2-anime header a,body.mp2-anime header button{border:1.5px solid #d5b780;border-radius:12px;background:linear-gradient(#657aad,#38466f);color:#fff7df;box-shadow:0 3px #1b2644,inset 0 1px #dbe2ff77}
+body.mp2-anime .mp2-recovery-poster{border:2px solid #d7ba7c;border-radius:15px;background:#273652;box-shadow:0 3px #18263f}
+body.mp2-anime .mp2-score{background:linear-gradient(100deg,#29575b,#30374d 50%,#694368);font-size:13px;padding:8px 9px}
+body.mp2-anime .mp2-score>span:before{background-image:url("https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-boss-facing-anime.png");background-color:#f8f0e6;border-color:#f5cb80}
+body.mp2-anime .mp2-score [data-score=dog]{color:#bff5ac}
+body.mp2-anime .mp2-score [data-score=cat]{color:#ffd0ed}
+body.mp2-anime .mp2-scorebar{height:7px;background:#d579b6}
+body.mp2-anime .mp2-scorebar i{background:linear-gradient(#a3f1b7,#4ca77d)}
+body.mp2-anime .mp2-quick{margin:9px 0;gap:6px}
+body.mp2-anime .mp2-quick button{background:linear-gradient(#fff7de,#f1d6ab);color:#5c4361;border:1.5px solid #dfb87d;box-shadow:0 3px #775a5d,inset 0 1px #fff9;min-height:41px;border-radius:12px}
+body.mp2-anime .mp2-quick .mp2-balance{background:#34486e;border:1.5px solid #a9c9e5;color:#e4f4ff;box-shadow:0 2px #1e304b}
+body.mp2-anime .mp2-gacha-panel,html.mp2-webgl body.mp2-anime .mp2-gacha-panel{background:linear-gradient(#39476f,#252b48);border:1px solid #a38da4;border-radius:18px;padding:6px 5px 13px;box-shadow:0 4px #1a233e}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage{aspect-ratio:1/1.72;height:auto;min-height:450px;max-height:810px;border:1.5px solid #bfa16e;border-radius:14px;background-position:center;background-size:100% 100%;box-shadow:inset 0 0 0 1px #ffe8b344}
+body.mp2-anime .mp2-gacha-title,html.mp2-webgl body.mp2-anime .mp2-gacha-title{color:#f9e6bd;font-family:Georgia,system-ui,serif;letter-spacing:.04em;text-shadow:0 2px #25273e;font-size:19px;margin:5px 0 9px}
+.mp2-anime-stand{top:31%;width:28%;height:37%}
+.mp2-anime-stand.dog{left:-2%}.mp2-anime-stand.cat{right:-2%}
+.mp2-anime-stand.dog .mp2-anime-sen{scale:1 1}.mp2-anime-stand.cat .mp2-anime-sen{scale:-1 1}
+.mp2-anime-stand .mp2-anime-sen{width:68%;filter:drop-shadow(0 3px 3px #252c4d77)}
+.mp2-anime-stand .mp2-anime-sen:nth-child(3),.mp2-anime-stand .mp2-anime-sen:nth-child(4){top:34%}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage .mp2-comic-bubble,.mp2-idle-banter{bottom:48%;max-width:36%;background:#fff8ec;border-color:#8c7194;color:#514465;font-size:12px}
+.mp2-team-skill{position:absolute;inset:0;z-index:3;pointer-events:none;--team:#63e4ae;--glow:#d9ffe7;--dir:1;display:none}
+.mp2-team-skill[data-team=cat]{--team:#f08acf;--glow:#ffe2fa;--dir:-1}
+.mp2-team-skill:is([data-kind=attack],[data-kind=combo],[data-kind=steal],[data-kind=shield]){display:block}
+.mp2-team-skill i{position:absolute;top:63%;left:12%;width:70%;height:15%;border-top:5px solid var(--glow);border-bottom:2px solid var(--team);border-radius:50%;filter:drop-shadow(0 0 5px var(--team));opacity:0;transform-origin:center;animation:mp2-team-sweep .95s ease-out both}
+.mp2-team-skill i:nth-child(2){animation-delay:.10s;top:66%;width:57%;left:21%}
+.mp2-team-skill i:nth-child(3){animation-delay:.20s;top:60%;width:61%;left:19%}
+.mp2-team-skill[data-kind=shield] i{left:10%;width:34%;height:26%;top:58%;border:3px solid var(--glow);border-radius:50%;background:color-mix(in srgb,var(--team) 18%,transparent);animation:mp2-team-shield .95s ease-out both}
+.mp2-team-skill[data-kind=shield][data-team=cat] i{left:auto;right:10%}
+.mp2-team-skill b{position:absolute;top:54%;left:50%;translate:-50% 0;color:var(--glow);white-space:nowrap;font-size:clamp(15px,4.4vw,23px);font-weight:950;text-shadow:0 2px #34445e,0 0 8px var(--team);animation:mp2-team-label 1.25s ease-out both}
+@keyframes mp2-team-sweep{0%{opacity:0;transform:translateX(calc(var(--dir)*-35%)) rotate(calc(var(--dir)*-25deg)) scale(.3)}30%{opacity:1}75%{opacity:.85}100%{opacity:0;transform:translateX(calc(var(--dir)*35%)) rotate(calc(var(--dir)*18deg)) scale(1.18)}}
+@keyframes mp2-team-shield{0%{opacity:0;scale:.6}25%{opacity:1}80%{opacity:.7}100%{opacity:0;scale:1.15}}
+@keyframes mp2-team-label{0%{opacity:0;scale:.5}25%{opacity:1;scale:1.05}80%{opacity:1}100%{opacity:0;translate:-50% -12px}}
+body.mp2-anime .mp2-gacha-prizes{background:#3b4566;color:#f9e6c2;border:1px solid #b09b82;border-radius:12px}
+body.mp2-anime .mp2-gacha-prizes summary{color:#ffeac7;font-weight:900}
+body.mp2-anime .mp2-gacha-prize-grid>div{background:#f8f1e7;color:#4b4665;border-color:#c9adc0}
+body.mp2-anime .mp2-gacha-panel .mp2-live-week-label,body.mp2-anime .mp2-gacha-panel .mp2-multipliers legend{color:#f6dec5}
+body.mp2-anime .mp2-gacha-panel .mp2-live-week{background:#3b476d;color:#fff1d8;border:1px solid #b8a38c}
+body.mp2-anime .mp2-gacha-panel .mp2-multipliers{margin:10px 0}
+body.mp2-anime .mp2-gacha-panel .mp2-multipliers span{min-width:74px;min-height:43px;background:linear-gradient(#fffaf2,#cdd9f3);color:#334a79;border:2px solid #b8c6e4;border-radius:18px;box-shadow:0 4px #223453,inset 0 1px #fff;font-size:17px;font-weight:900}
+body.mp2-anime .mp2-gacha-panel .mp2-multipliers input:checked+span{background:linear-gradient(#b9f0ba,#4ba67c);color:#143e39;border:2px solid #e1f4b0;box-shadow:0 4px #276552,inset 0 1px #f3ffde}
+body.mp2-anime .mp2-gacha-panel .mp2-primary{position:relative;min-height:64px;width:92%;margin:12px auto 15px;border:3px solid #eac77c;border-radius:22px;background:linear-gradient(#f6b0d0 0,#d66b9f 43%,#a63876 100%);color:#fff4dc;font-size:clamp(19px,5.8vw,24px);letter-spacing:.05em;text-shadow:0 2px #77334e;box-shadow:0 5px #79533e,0 0 0 1px #fff2bd,inset 0 2px #ffe0eb,inset 0 -3px #8e3264,0 7px 20px #f4b67c33}
+body.mp2-anime .mp2-gacha-panel .mp2-primary:before{content:"✦";color:#ffe8a7;margin-right:8px}
+body.mp2-anime .mp2-gacha-panel .mp2-primary:after{content:"✦";color:#ffe8a7;margin-left:8px}
+body.mp2-anime .mp2-gacha-panel .mp2-primary:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px #79533e,inset 0 1px #ffe0eb}
+body.mp2-anime .mp2-gacha-panel .mp2-primary:disabled{opacity:.68}
+body.mp2-anime .mp2-practice{background:#e1e8f3;border-color:#93a7c4;color:#405678}
+body.mp2-anime .mp2-practice button{background:linear-gradient(#e2f7eb,#a4cdbd);color:#2c615a;border-color:#6f9e98}
+body.mp2-anime .mp2-notice{color:#e1d3e6}
+body.mp2-anime .mp2-ticker button{background:#3a476b;color:#f9e6c8;border:1px solid #c2aa80;box-shadow:0 2px #1b2b49}
+body.mp2-anime .mp2-folds,body.mp2-anime .mp2-ranking{background:#fff7eb;border-color:#beaa91}
+body.mp2-anime .mp2-ranking .mp2-rank-art{background:#424c76!important;color:#ffedc6;border:1px solid #b7a386}
+body.mp2-anime .mp2-gacha-reveal{top:12%;background:#fff2df;border-color:#ddbc7e}
+@media(max-width:350px){html.mp2-webgl body.mp2-anime #mp2-gacha-stage{min-height:420px}body.mp2-anime header strong{font-size:20px}body.mp2-anime .mp2-gacha-panel .mp2-multipliers span{min-width:63px}}
+@media(prefers-reduced-motion:reduce){.mp2-team-skill i,.mp2-team-skill b{animation:none!important}.mp2-team-skill b{opacity:1}}
