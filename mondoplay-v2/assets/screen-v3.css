@@ -38,3 +38,10 @@ body.mp2-recovery{background:linear-gradient(160deg,#d7efdf,#edf8ee 44%,#eaf3f7)
 .mp2-wheel-slot[data-type=shield] .mp2-slot-kind,.mp2-wheel-slot[data-type=gift] .mp2-slot-kind{font-size:clamp(10px,3.8cqw,13px)}
 .mp2-wheel-panel .mp2-wheel-hub{width:24%;border-width:4px}
 @media(max-height:700px){.mp2-wheel-panel .mp2-wheel-stage{width:min(83vw,36svh,310px)}}
+
+/* The rim is widest: put category text there; value is the visual focus. */
+.mp2-wheel-slot .mp2-slot-copy{top:6%;gap:2px}
+.mp2-wheel-slot .mp2-slot-kind{order:1}
+.mp2-wheel-slot .mp2-slot-number{order:2}
+.mp2-wheel-slot .mp2-slot-icon{order:3;font-size:clamp(12px,5cqw,17px)}
+.mp2-wheel-slot[data-type=shield] .mp2-slot-icon,.mp2-wheel-slot[data-type=gift] .mp2-slot-icon{font-size:clamp(21px,9cqw,30px)}
