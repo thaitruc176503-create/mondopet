@@ -92,7 +92,7 @@ let rotation=0;
 const disc=$('.mp2-wheel-disc'),slots=Array.from(disc.querySelectorAll('[data-id]')).map(n=>n.dataset.id);
 const labels=Object.fromEntries(Array.from(disc.querySelectorAll('[data-id]')).map(n=>[n.dataset.id,n.dataset.label||n.querySelector('span').textContent.trim()]));
 const log=node('div','mp2-result-log');log.hidden=true;log.setAttribute('aria-live','polite');$('.mp2-wheel-panel').append(log);
-function showResult(x){if(!labels[x.id])return;const t=node('span','',labels[x.id]+(x.blocked?' · Bị chặn':''));log.append(t)}
+function showResult(x){if(!labels[x.id])return;const t=node('span','',(x.label||labels[x.id])+(x.blocked?' · Bị chặn':(['attack','steal','shield'].includes(x.type)&&Number(x.amount)===0?' · Không còn hiệu lực':(['attack','steal'].includes(x.type)?' · Thực tế '+fmt(x.amount)+' điểm':''))));log.append(t)}
 function orientSlots(angle){Array.from(disc.querySelectorAll('[data-id]')).forEach((el,i)=>{const a=(i*360/slots.length+angle)%360;el.classList.toggle('mp2-flip',a>90&&a<270)})}
 async function spinTo(id,ms,turns){const ix=slots.indexOf(id);if(ix<0)return;const target=(360-ix*360/slots.length)%360;const delta=(target-rotation%360+360)%360;const end=rotation+turns*360+delta;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!disc.animate){disc.style.transform='rotate('+target+'deg)';rotation=target;orientSlots(target);return}
@@ -102,44 +102,45 @@ async function sequence(results,team,preview=false){if(motion||!Array.isArray(re
  if(n>1){for(let j=0;j<n;j++){await spinTo(results[i+j].id,count===5?430:650,j===0?2:1);showResult(results[i+j])}reaction('combo',team);await wait(count===5?1250:1500);i+=n;continue}
  await spinTo(x.id,count===1?2000:count===3?850:650,count===1?5:2);showResult(x);const type=x.type==='extra_spin'?'energy':x.type==='voucher'||x.type==='gift'?'gift':x.type;reaction(type,team,!!x.blocked);await wait(type==='gift'?1300:count===1?1000:count===3?650:450);i++}}finally{reset();motion=false}}
 
+
 const spinButton=$('#mp2-live-spin'),weekSelect=$('#mp2-live-week'),spinStatus=$('#mp2-spin-status');
-let spinning=false,uncertain=false;
+const counts=[...document.querySelectorAll('input[name=count]')];let spinning=false,pending=null;
+const pendingKey='mp2-pending-14-'+String(cfg.player||0);
+try{const p=JSON.parse(localStorage.getItem(pendingKey)||'null');if(p&&/^[a-zA-Z0-9_-]{16,64}$/.test(p.request)&&/^\d{4}-\d{2}-\d{2}$/.test(p.week)&&[1,3,5].includes(p.count))pending=p}catch(e){}
+function selectedCount(){return Number(counts.find(n=>n.checked)?.value)||1}
 function updateLiveSpin(){
  if(!spinButton)return;
- const prior=weekSelect.value, weeks=Array.isArray(state.weeks)?state.weeks:[];
+ const prior=weekSelect.value,weeks=Array.isArray(state.weeks)?state.weeks:[];
  weekSelect.replaceChildren();
  for(const w of weeks){const opt=node('option','',w.week+' · '+fmt(w.remaining)+' lượt');opt.value=w.week;weekSelect.append(opt)}
- if(weeks.some(w=>w.week===prior))weekSelect.value=prior;else if(weeks.some(w=>w.week===state.week&&w.remaining>0))weekSelect.value=state.week;else if(weeks.some(w=>w.remaining>0))weekSelect.value=weeks.find(w=>w.remaining>0).week;
+ if(pending){if(!weeks.some(w=>w.week===pending.week)){const opt=node('option','',pending.week+' · giao dịch cần đối chiếu');opt.value=pending.week;weekSelect.append(opt)}weekSelect.value=pending.week;for(const n of counts)n.checked=Number(n.value)===pending.count}
+ else if(weeks.some(w=>w.week===prior))weekSelect.value=prior;else if(weeks.some(w=>w.week===state.week&&w.remaining>0))weekSelect.value=state.week;else if(weeks.some(w=>w.remaining>0))weekSelect.value=weeks.find(w=>w.remaining>0).week;
  const e=weeks.find(w=>w.week===weekSelect.value);
- const sameConfig=Array.isArray(state.prizes)&&state.prizes.length===cfg.wheelPrizes.length&&state.prizes.every((p,i)=>p.key===cfg.wheelPrizes[i].key&&Number(p.value)===Number(cfg.wheelPrizes[i].value));
- if(!sameConfig&&state.logged&&!spinning&&!uncertain)spinStatus.textContent='Cấu hình hoặc dữ liệu chưa đồng bộ. Tải lại trang trước khi quay.';
- spinButton.disabled=!sameConfig||spinning||uncertain||!state.enabled||!state.rewardNonce||!state.logged||!['dog','cat'].includes(state.team)||!e||Number(e.remaining)<1;
- weekSelect.disabled=spinning||uncertain;
- spinButton.textContent=spinning?'ĐANG QUAY…':'QUAY NGAY';
+ spinButton.disabled=spinning||!state.logged||(!pending&&(!cfg.liveReady||!state.enabled||!state.daily?.verified||!['dog','cat'].includes(state.team)||!e||Number(e.remaining)<selectedCount()));
+ weekSelect.disabled=spinning||!!pending;counts.forEach(n=>n.disabled=spinning||!!pending);
+ spinButton.textContent=spinning?'ĐANG XÁC NHẬN…':pending?'ĐỐI CHIẾU LƯỢT QUAY':'QUAY NGAY';
 }
-weekSelect?.addEventListener('change',updateLiveSpin);
+weekSelect?.addEventListener('change',updateLiveSpin);counts.forEach(n=>n.addEventListener('change',updateLiveSpin));
 spinButton?.addEventListener('click',async()=>{
- if(spinning||uncertain||spinButton.disabled)return;
- const week=weekSelect.value;spinning=true;busy=true;updateLiveSpin();spinStatus.textContent='Đang xác nhận lượt…';
+ if(spinning||spinButton.disabled)return;
+ if(!pending){
+  if(!globalThis.crypto?.getRandomValues){spinStatus.textContent='Trình duyệt chưa hỗ trợ giao dịch an toàn.';return}
+  const bytes=crypto.getRandomValues(new Uint8Array(16));
+  pending={request:Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''),week:weekSelect.value,count:selectedCount()};
+  try{localStorage.setItem(pendingKey,JSON.stringify(pending))}catch(e){pending=null;spinStatus.textContent='Cần bật lưu trữ trình duyệt để bảo vệ lượt quay.';return}
+ }
+ spinning=true;busy=true;updateLiveSpin();spinStatus.textContent='Đang xác nhận giao dịch…';
  try{
-  const response=await fetch(cfg.ajax,{method:'POST',credentials:'same-origin',cache:'no-store',body:new URLSearchParams({action:'mptr_action',op:'spin',nonce:state.rewardNonce,week})});
-  const payload=await response.json();
-  if(!payload.success){uncertain=true;spinStatus.textContent=(payload.data?.message||'Chưa nhận được kết quả.')+' Kiểm tra số lượt và kho quà, tải lại trước khi quay tiếp.';return}
-  const result=payload.data?.result, next=payload.data?.state;
-  if(!result?.reward||!Number.isInteger(result.index)||!next)throw Error('Chưa xác nhận được kết quả.');
-  const expected=cfg.wheelPrizes?.[result.index], actual=next.prizes?.[result.index];
-  const same=expected&&actual&&expected.key===actual.key&&Number(expected.value)===Number(actual.value);
-  if(same&&slots.includes('legacy-'+result.index)){await spinTo('legacy-'+result.index,2500,4);}
-  const reward=result.reward,label=String(result.label||result.message||'Đã nhận thưởng');
-  log.hidden=false;log.replaceChildren(node('span','',label));
-  if(reward.prize==='voucher'&&reward.status==='issued'&&reward.code)log.append(node('small','',reward.code),button('Sao chép mã',async()=>{try{await navigator.clipboard.writeText(reward.code);spinStatus.textContent='Đã sao chép mã.'}catch(e){spinStatus.textContent='Chọn mã để sao chép.'}}));
-  if(reward.status==='pending')log.append(node('small','','Phần thưởng đã ghi nhận, kiểm tra kho quà.'));
-  reaction(reward.prize==='voucher'||reward.prize==='snack'?'gift':reward.prize==='extra'?'energy':'points',result.team||state.team);
-  spinStatus.textContent=label+(same?'':' · Cấu hình đã thay đổi, tải lại trang trước lượt tiếp theo.');
-  if(!same)uncertain=true;
-  state={...state,weeks:next.weeks||state.weeks,history:next.history||state.history,rewardNonce:next.nonce||state.rewardNonce,balance:(next.weeks||state.weeks||[]).reduce((n,w)=>n+Math.max(0,Number(w.remaining)||0),0)};
-  giftInventory=null;renderState();
- }catch(e){uncertain=true;spinStatus.textContent='Kết nối gián đoạn. Kiểm tra kho quà và số lượt, tải lại trang trước khi quay tiếp. Không tự gửi lại lượt.'}
+  const res=await post('mp2_live14_spin',{nonce:cfg.liveNonce,week:pending.week,count:String(pending.count),request:pending.request});
+  if(!Array.isArray(res.results)||res.results.length!==pending.count||res.results.some(r=>!slots.includes(r.id)||!r.reward))throw Error('Chưa xác nhận được kết quả.');
+  const next=res.state;
+  if(next){state={...state,weeks:next.weeks||state.weeks,history:next.history||state.history,balance:(next.weeks||state.weeks||[]).reduce((n,w)=>n+Math.max(0,Number(w.remaining)||0),0)}}
+  scores(res.scores);giftInventory=null;
+  localStorage.removeItem(pendingKey);pending=null;
+  await sequence(res.results,state.team);
+  for(const r of res.results){if(r.reward.prize==='voucher'&&r.reward.status==='issued'&&r.reward.code){log.append(node('small','',r.reward.code),button('Sao chép mã',async()=>{try{await navigator.clipboard.writeText(r.reward.code);spinStatus.textContent='Đã sao chép mã.'}catch(e){spinStatus.textContent='Chọn mã để sao chép.'}}))}if(r.reward.status==='pending')log.append(node('small','','Quà đã ghi vào kho; kiểm tra trạng thái nhận.'))}
+  spinStatus.textContent='Đã xác nhận '+res.results.length+' lượt quay.';renderState();
+ }catch(e){spinStatus.textContent=(e.message||'Kết nối gián đoạn.')+' Nếu chưa rõ kết quả, bấm đối chiếu lại cùng mã giao dịch. Không phát sinh yêu cầu mới.'}
  finally{busy=false;spinning=false;reset();await refresh();updateLiveSpin()}
 });
 $('#mp2-history')?.closest('details')?.addEventListener('toggle',e=>{if(e.currentTarget.open&&!giftInventory&&!giftLoading)loadGiftInventory(false)});
