@@ -27,7 +27,8 @@ function mp2_live14_install(){
 add_action('init','mp2_live14_install',20);
 function mp2_live14_health(){
  global $wpdb;$errors=[];
- foreach(['mptr_award','mptr_coupon','mptr_eligible','mptr_lock','mptr_results','mptr_race_bonus','mptr_settings','mptr_snack_available','mpts_state','mpe_live_weeks','mpw_customer','mpp_verified'] as $fn)if(!function_exists($fn))$errors[]='Thiếu '.$fn;
+ if(!function_exists('mp2_live14_markup')||!is_readable(__DIR__.'/../assets/live14.js')||!class_exists('WC_Coupon'))$errors[]='Thiếu giao diện hoặc WooCommerce.';
+ foreach(['mptr_award','mptr_coupon','mptr_eligible','mptr_lock','mptr_results','mptr_race_bonus','mptr_settings','mptr_snack_available','mptr_snack_product','mptr_gift_expiry','mpw_week_bounds','mptr_budget_left','mpts_state','mpe_live_weeks','mpw_customer','mpp_verified'] as $fn)if(!function_exists($fn))$errors[]='Thiếu '.$fn;
  if($errors)return $errors;
  $file=(new ReflectionFunction('mptr_race_bonus'))->getFileName();
  if(!$file||hash_file('sha256',$file)!=='5fad2aa581879b151202a4d26d4d9bf41346b97d9330bb619b95e61c604ad690')$errors[]='Phiên bản sổ điểm gốc chưa được xác minh.';
@@ -45,7 +46,7 @@ function mp2_live14_enabled(){return get_option('mp2_live14_enabled','no')==='ye
 // Extend only the exact legacy aggregate, retaining its time boundaries and return shape.
 // Existing personal leaderboard counts positive contributions, not damage received by the opposing team.
 function mp2_live14_score_query($sql){
- if(!function_exists('mptr_table')||(!mp2_live14_enabled()&&get_option('mp2_live14_has_combat','no')!=='yes'))return $sql;
+ if(!function_exists('mptr_table')||strpos($sql,'SELECT prize,SUM(value) n FROM ')!==0)return $sql;
  $prefix='SELECT prize,SUM(value) n FROM '.mptr_table()." WHERE status='issued' AND prize IN ('team_points_dog','team_points_cat') AND ";
  if(strpos($sql,$prefix)!==0||substr($sql,-14)!=='GROUP BY prize')return $sql;
  $new="SELECT CONCAT('team_points_',RIGHT(prize,3)) prize,SUM(CASE WHEN prize IN ('team_debit_dog','team_debit_cat') THEN -CAST(value AS SIGNED) ELSE CAST(value AS SIGNED) END) n FROM ".mptr_table()." WHERE status='issued' AND prize IN ('team_points_dog','team_points_cat','team_debit_dog','team_debit_cat') AND ";
@@ -147,15 +148,29 @@ add_action('wp_ajax_mp2_live14_spin',function(){
   $week=sanitize_text_field(wp_unslash($_POST['week']??''));$request=sanitize_text_field(wp_unslash($_POST['request']??''));$count=filter_var($_POST['count']??null,FILTER_VALIDATE_INT);
   if(!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$week)||$count===false)throw new RuntimeException('Yêu cầu không hợp lệ.');
   wp_send_json_success(mp2_live14_play(get_current_user_id(),$week,$count,$request));
- }catch(Throwable $e){wp_send_json_error(['message'=>$e instanceof RuntimeException?$e->getMessage():'Chưa xử lý được lượt quay.'],400);}
+ }catch(Throwable $e){global $wpdb;$prior=isset($request)&&preg_match('/^[a-zA-Z0-9_-]{16,64}$/D',$request)?$wpdb->get_var($wpdb->prepare('SELECT id FROM '.mp2_live14_table().' WHERE user_id=%d AND request_id=%s',get_current_user_id(),$request)):null;wp_send_json_error(['message'=>$e instanceof RuntimeException?$e->getMessage():'Chưa xử lý được lượt quay.','not_committed'=>!$prior&&!$wpdb->last_error],400);}
 });
 
 add_action('admin_menu',function(){
  add_management_page('MondoPlay 14 ô','MondoPlay 14 ô','manage_options','mp2-live14-health',function(){
   if(!current_user_can('manage_options'))return;
   $errors=mp2_live14_health();$cfg=mp2_live14_config();
-  echo '<div class="wrap"><h1>Vòng quay 14 ô · Kiểm tra tích hợp</h1><p>Bộ xử lý thật dùng sổ lượt, voucher và điểm hiện tại. Chưa bật chuyển đổi khách khi chưa kiểm thử tích hợp.</p><p>14 ô / '.esc_html(array_sum(array_column($cfg['outcomes'],'weight'))).' trọng số.</p>';
-  if($errors){echo '<ul>';foreach($errors as $err)echo '<li>'.esc_html($err).'</li>';echo '</ul>';}else echo '<p>Đã qua kiểm tra cấu trúc cơ bản. Cần xác minh giao dịch, số dư, khiên, voucher và giao diện trước khi mở.</p>';
-  echo '<p>Không tự phát thưởng thử hoặc xóa bản ghi khách.</p></div>';
+  echo '<div class="wrap"><h1>Vòng quay 14 ô · Kiểm tra tích hợp</h1><p>Bộ xử lý thật dùng sổ lượt, voucher và điểm hiện tại.</p><p>14 ô / '.esc_html(array_sum(array_column($cfg['outcomes'],'weight'))).' trọng số.</p>';
+  if($errors){echo '<ul>';foreach($errors as $err)echo '<li>'.esc_html($err).'</li>';echo '</ul>';}else echo '<p>Đã qua kiểm tra cấu trúc cơ bản.</p>';
+  echo '<p>Trạng thái: '.(mp2_live14_enabled()?'Đã bật':'Chưa bật').'</p><p>Không tự phát thưởng thử hoặc xóa bản ghi khách.</p></div>';
  });
 });
+
+// Owner explicitly requested activation. Fail closed on structural errors, no QA rewards.
+add_action('init',function(){
+ if(get_option('mp2_live14_activation_attempted')==='yes')return;
+ $errors=mp2_live14_health();
+ if($errors){update_option('mp2_live14_last_errors',$errors,false);return;}
+ delete_option('mp2_live14_last_errors');
+ update_option('mp2_live14_enabled','yes',false);
+ update_option('mp2_live14_activation_attempted','yes',false);
+},99);
+// Old clients cannot bypass the new weighted wheel.
+add_action('wp_ajax_mptr_action',function(){
+ if(($_POST['op']??'')==='spin'&&mp2_live14_enabled())wp_send_json_error(['message'=>'Vòng quay đã cập nhật. Hãy mở MondoPlay mới.'],409);
+},-10);
