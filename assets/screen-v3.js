@@ -222,13 +222,13 @@ function updateLiveSpin(){
  const prior=weekSelect.value,weeks=Array.isArray(state.weeks)?state.weeks:[];
  weekSelect.replaceChildren();
  for(const w of weeks){const opt=node('option','',w.week+' · '+fmt(w.remaining)+' lượt');opt.value=w.week;weekSelect.append(opt)}
- if(pending){if(!weeks.some(w=>w.week===pending.week)){const opt=node('option','',pending.week+' · giao dịch cần đối chiếu');opt.value=pending.week;weekSelect.append(opt)}weekSelect.value=pending.week;for(const n of counts)n.checked=Number(n.value)===pending.count}
+ if(pending){if(!weeks.some(w=>w.week===pending.week)){const opt=node('option','',pending.week+' · lượt quay cần kiểm tra');opt.value=pending.week;weekSelect.append(opt)}weekSelect.value=pending.week;for(const n of counts)n.checked=Number(n.value)===pending.count}
  else if(weeks.some(w=>w.week===prior))weekSelect.value=prior;else if(weeks.some(w=>w.week===state.week&&w.remaining>0))weekSelect.value=state.week;else if(weeks.some(w=>w.remaining>0))weekSelect.value=weeks.find(w=>w.remaining>0).week;
  const e=weeks.find(w=>w.week===weekSelect.value);
  spinButton.disabled=locked||!state.logged||(!pending&&(!cfg.liveReady||!state.enabled||!state.daily?.verified||!['dog','cat'].includes(state.team)||!e||Number(e.remaining)<selectedCount()));
  weekSelect.disabled=locked||!!pending;counts.forEach(n=>n.disabled=locked||!!pending);
- spinButton.textContent=batchLocked?(batchDone+'/'+batchTotal+' HOÀN TẤT'):spinning?'ĐANG XÁC NHẬN…':pending?'ĐỐI CHIẾU LƯỢT':'MỞ GACHA';
- if(hint)hint.textContent=batchLocked?readout:stage.dataset.renderer!=='canvas2d-balanced'?'Đợi tải sân đấu để chơi.':spinning?'Đang xác nhận phần thưởng…':pending?'Cần đối chiếu lượt trước khi chơi tiếp.':busy?'Đang xử lý…':!state.logged?'Đăng nhập để nhận thưởng thật.':!cfg.liveReady||!state.enabled?'Tạm dừng nhận thưởng thật · lượt vẫn được giữ.':!state.daily?.verified?'Chưa xác minh được lượt · hãy thử lại.':!['dog','cat'].includes(state.team)?'Chọn team trước khi chơi.':!e||Number(e.remaining)<selectedCount()?'Chưa đủ lượt · làm nhiệm vụ để nhận thêm lượt.':'Dùng '+selectedCount()+' lượt · tuần này còn '+fmt(e.remaining)+'.';
+ spinButton.textContent=batchLocked?(batchDone+'/'+batchTotal+' HOÀN TẤT'):spinning?'ĐANG XÁC NHẬN…':pending?'KIỂM TRA LẠI LƯỢT QUAY':'MỞ GACHA';
+ if(hint)hint.textContent=batchLocked?readout:stage.dataset.renderer!=='canvas2d-balanced'?'Đợi tải sân đấu để chơi.':spinning?'Đang xác nhận phần thưởng…':pending?'Kiểm tra lại lượt quay trước khi chơi tiếp.':busy?'Đang xử lý…':!state.logged?'Đăng nhập để nhận thưởng thật.':!cfg.liveReady||!state.enabled?'Tạm dừng nhận thưởng thật · lượt vẫn được giữ.':!state.daily?.verified?'Chưa xác minh được lượt · hãy thử lại.':!['dog','cat'].includes(state.team)?'Chọn team trước khi chơi.':!e||Number(e.remaining)<selectedCount()?'Chưa đủ lượt · làm nhiệm vụ để nhận thêm lượt.':'Dùng '+selectedCount()+' lượt · tuần này còn '+fmt(e.remaining)+'.';
 }
 weekSelect?.addEventListener('change',updateLiveSpin);counts.forEach(n=>n.addEventListener('change',updateLiveSpin));
 spinButton?.addEventListener('click',async()=>{
@@ -250,7 +250,7 @@ spinButton?.addEventListener('click',async()=>{
   await sequence(res.results,state.team);
   for(const r of res.results){if(r.reward.prize==='voucher'&&r.reward.status==='issued'&&r.reward.code){log.append(node('small','',r.reward.code),button('Sao chép mã',async()=>{try{await navigator.clipboard.writeText(r.reward.code);spinStatus.textContent='Đã sao chép mã.'}catch(e){spinStatus.textContent='Chọn mã để sao chép.'}}))}if(r.reward.status==='pending')log.append(node('small','','Quà đã ghi vào kho; kiểm tra trạng thái nhận.'))}
   spinStatus.textContent='Đã xác nhận '+res.results.length+' phần thưởng. Voucher và quà lưu trong Kho quà.';renderState();clearTimeout(logTimer);logTimer=setTimeout(()=>{log.hidden=true},6000);
- }catch(e){spinStatus.textContent=(e.message||'Kết nối gián đoạn.')+' Nếu chưa rõ kết quả, bấm đối chiếu lại cùng mã giao dịch. Không phát sinh yêu cầu mới.'}
+ }catch(e){spinStatus.textContent=(e.message||'Kết nối gián đoạn.')+' Nếu chưa rõ kết quả, bấm Kiểm tra lại lượt quay. Không phát sinh yêu cầu mới.'}
  finally{try{reset();sceneEvent({phase:'idle',ms:1});stage.classList.remove('is-mixing','is-dispensing','is-opening');}finally{busy=false;spinning=false;unlockBatch();}await refresh();updateLiveSpin()}
 });
 
