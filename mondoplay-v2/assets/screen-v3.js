@@ -29,7 +29,7 @@ function renderRanks(){
  const more=$('#mp2-more');more.hidden=ranks.length<=5;more.textContent=expanded?'Thu gọn BXH ↑':'Xem thêm BXH ↓';more.setAttribute('aria-expanded',String(expanded))
 }
 $('#mp2-more').addEventListener('click',()=>{expanded=!expanded;renderRanks()});
-function renderWorld(target){target.replaceChildren();if(!feed.length){target.append(node('p','','Chưa có quà từ vòng quay được ghi nhận hôm nay.'));return}for(const r of feed){const row=node('div','mp2-gift-row'+(r.big?' big':''));row.append(node('strong','',(r.big?'✦ ':'')+r.name+' · '+r.label),node('small','',r.time+(r.pending?' · Trúng quà, chờ nhận':' · Đã cấp thưởng')));target.append(row)}}
+function renderWorld(target){target.replaceChildren();if(!feed.length){target.append(node('p','','Chưa có quà Gacha được ghi nhận hôm nay.'));return}for(const r of feed){const row=node('div','mp2-gift-row'+(r.big?' big':''));row.append(node('strong','',(r.big?'✦ ':'')+r.name+' · '+r.label),node('small','',r.time+(r.pending?' · Trúng quà, chờ nhận':' · Đã cấp thưởng')));target.append(row)}}
 function renderTicker(){const latest=feed[0];$('#mp2-ticker').textContent=latest?(latest.big?'✦ Quà nổi bật · ':'🎁 ')+latest.name+' · '+latest.label:'🎁 Thế giới quà · Chưa có quà hôm nay';if(dlg.open&&panel==='world')renderWorld(body)}
 async function refresh(){if(refreshing||document.hidden||busy)return;refreshing=true;try{const r=await post('mp2_screen_read',{private:state.logged?'1':'0',nonce:cfg.nonce});if(r.state){state=r.state;renderState()}scores(r.scores);if(r.rank){ranks=r.rank.rows||[];me=r.rank.self||null;renderRanks();$('#mp2-ranks').removeAttribute('data-stale')}else{$('#mp2-ranks').dataset.stale='1';if(!ranks.length)$('#mp2-ranks').textContent='Chưa tải được xếp hạng.'}if(Array.isArray(r.feed)){feed=r.feed;renderTicker()}else if(!feed.length)$('#mp2-ticker').textContent='Thế giới quà · Chưa kết nối'}catch(e){$('#mp2-ranks').dataset.stale='1';if(!ranks.length)$('#mp2-ranks').textContent='Chưa tải được xếp hạng. Đang thử lại.';if(!feed.length)$('#mp2-ticker').textContent='Thế giới quà · Chưa kết nối'}finally{refreshing=false}}
 function login(target){target.append(node('p','','Đăng nhập để xem dữ liệu và tham gia.'));const a=node('a','','Đăng nhập');a.href=cfg.login;target.append(a)}
@@ -80,27 +80,48 @@ function renderPanel(){body.replaceChildren();const title=$('#mp2-panel-title');
 function open(which){panel=which;feedback.textContent='';renderPanel();if(!dlg.open)dlg.showModal();if(which==='history'&&!giftInventory&&!giftLoading)loadGiftInventory(false)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dialog]');if(b){open(b.dataset.dialog);return}if(e.target.closest('[data-close]'))dlg.close()});
 $('#mp2-menu').addEventListener('click',()=>open('menu'));dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
-let muted=true;try{muted=localStorage.getItem('mp2-sound')!=='on'}catch(e){}
+let muted=false;try{muted=localStorage.getItem('mp2-sound')==='off'}catch(e){}
 function soundLabel(){sound.setAttribute('aria-pressed',String(!muted));sound.setAttribute('aria-label',muted?'Bật nhạc và hiệu ứng':'Tắt nhạc và hiệu ứng');sound.textContent=muted?'♫̸':'♫'}soundLabel();
 function play(kind){if(!muted)window.MP2Audio?.play(kind)}
 sound.addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('mp2-sound',muted?'off':'on')}catch(e){}soundLabel();window.MP2Audio?.set(!muted);if(!muted)play('point')});
-document.addEventListener('pointerdown',e=>{if(!muted&&!e.target.closest('#mp2-sound'))window.MP2Audio?.set(true)},{passive:true,once:true});
+
+// iOS requires a genuine gesture before audio can begin. Preserve explicit mute preferences.
+document.addEventListener('click',e=>{
+ if(muted||e.target.closest('#mp2-sound'))return;
+ window.MP2Audio?.set(true);
+ const control=e.target.closest('button,a[href],summary,label,[role=button],select');
+ if(!control||control.disabled||control.getAttribute('aria-disabled')==='true')return;
+ play(control.matches('summary,[data-dialog],#mp2-menu')?'menu':control.matches('[data-close]')?'close':'tap');
+},true);
+document.addEventListener('change',e=>{if(!muted&&e.target.matches('select,input[type=radio]'))play('tap')});
+dlg.addEventListener('close',()=>play('close'));
+
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function reset(){art.removeAttribute('data-event');for(const side of ['dog','cat']){const p=$('.mp2-pet.'+side),r=$('.mp2-reaction.'+side);p.className='mp2-pet '+side;r.className='mp2-reaction '+side;r.textContent=''}}
 function reaction(kind,team,blocked=false){reset();const own=team==='cat'?'cat':'dog',other=own==='dog'?'cat':'dog';const winner=blocked?other:own,loser=blocked?own:other;art.dataset.event=kind;const p=$('.mp2-pet.'+winner),q=$('.mp2-pet.'+loser);if(['attack','steal','shield','combo'].includes(kind)){p.classList.add(kind==='shield'||blocked?'shield':'happy');q.classList.add('angry');$('.mp2-reaction.'+winner).textContent='HAHA!';const r=$('.mp2-reaction.'+loser);r.textContent='💢';r.classList.add('angry')}play(blocked?'shield':kind)}
-let rotation=0;
-const disc=$('.mp2-wheel-disc'),slots=Array.from(disc.querySelectorAll('[data-id]')).map(n=>n.dataset.id);
-const labels=Object.fromEntries(Array.from(disc.querySelectorAll('[data-id]')).map(n=>[n.dataset.id,n.dataset.label||n.querySelector('span').textContent.trim()]));
-const log=node('div','mp2-result-log');log.hidden=true;log.setAttribute('aria-live','polite');$('.mp2-wheel-panel').append(log);
-function showResult(x){if(!labels[x.id])return;const t=node('span','',(x.label||labels[x.id])+(x.blocked?' · Bị chặn':(['attack','steal','shield'].includes(x.type)&&Number(x.amount)===0?' · Không còn hiệu lực':(['attack','steal'].includes(x.type)?' · Thực tế '+fmt(x.amount)+' điểm':''))));log.append(t)}
-function orientSlots(angle){Array.from(disc.querySelectorAll('[data-id]')).forEach((el,i)=>{const a=(i*360/slots.length+angle)%360;el.classList.toggle('mp2-flip',a>90&&a<270)})}
-async function spinTo(id,ms,turns){const ix=slots.indexOf(id);if(ix<0)return;const target=(360-ix*360/slots.length)%360;const delta=(target-rotation%360+360)%360;const end=rotation+turns*360+delta;
- if(matchMedia('(prefers-reduced-motion: reduce)').matches||!disc.animate){disc.style.transform='rotate('+target+'deg)';rotation=target;orientSlots(target);return}
- if(!muted)window.MP2Audio?.ticks(ms);
- const a=disc.animate([{transform:'rotate('+rotation+'deg)'},{transform:'rotate('+end+'deg)'}],{duration:ms,easing:'cubic-bezier(.12,.72,.2,1)',fill:'forwards'});try{await a.finished}finally{disc.style.transform='rotate('+target+'deg)';a.cancel();rotation=target;orientSlots(target)}}
-async function sequence(results,team,preview=false){if(motion||!Array.isArray(results)||![1,3,5].includes(results.length)||results.some(x=>!slots.includes(x.id)))return;motion=true;log.hidden=false;log.replaceChildren();if(preview)log.append(node('small','','Kiểm tra hiệu ứng · không nhận thưởng'));const count=results.length;try{let i=0;while(i<count){const x=results[i];let n=1;while(i+n<count&&['attack','steal'].includes(x.type)&&['attack','steal'].includes(results[i+n].type)&&!x.blocked&&!results[i+n].blocked)n++;
+
+const prizeRows=[...document.querySelectorAll('#mp2-prize-list [data-id]')],slots=prizeRows.map(n=>n.dataset.id);
+const labels=Object.fromEntries(prizeRows.map(n=>[n.dataset.id,n.dataset.label]));
+const types=Object.fromEntries(prizeRows.map(n=>[n.dataset.id,n.dataset.type]));
+const stage=$('#mp2-gacha-stage'),capsule=$('.mp2-gacha-capsule'),reveal=$('.mp2-gacha-reveal');
+const log=node('div','mp2-result-log');log.hidden=true;log.setAttribute('aria-live','polite');$('.mp2-gacha-panel').append(log);
+function actualLabel(x){return (x.label||labels[x.id])+(x.blocked?' · Bị chặn':(['attack','steal','shield'].includes(x.type)&&Number(x.amount)===0?' · Không còn hiệu lực':(['attack','steal'].includes(x.type)?' · Thực tế '+fmt(x.amount)+' điểm':'')))}
+function showResult(x){if(!labels[x.id])return;const t=node('span','',actualLabel(x));log.append(t)}
+function clearCapsule(){stage.classList.remove('is-mixing','is-dispensing','is-opening','is-rare');capsule.hidden=true;reveal.hidden=true}
+async function spinTo(id,ms,turns){
+ if(!slots.includes(id))return;
+ clearCapsule();
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const type=types[id],rare=type==='gift'||id==='v20';
+ const mix=reduced?30:Math.round(ms*.42),drop=reduced?30:Math.round(ms*.29),opening=reduced?30:Math.max(160,ms-mix-drop);
+ stage.classList.toggle('is-rare',rare);stage.classList.add('is-mixing');stage.style.setProperty('--mix-time',mix+'ms');play('mix');await wait(mix);
+ stage.classList.remove('is-mixing');stage.classList.add('is-dispensing');stage.style.setProperty('--drop-time',drop+'ms');capsule.hidden=false;capsule.dataset.type=type;play('drop');await wait(drop);
+ stage.classList.remove('is-dispensing');stage.classList.add('is-opening');stage.style.setProperty('--open-time',opening+'ms');
+ reveal.querySelector('i').dataset.type=type;reveal.querySelector('strong').textContent=labels[id];reveal.querySelector('small').textContent=rare?'Quà đặc biệt':'Phần thưởng đã xác nhận';reveal.hidden=false;play('open');await wait(opening);capsule.hidden=true;stage.classList.remove('is-opening');
+}
+async function sequence(results,team,preview=false){if(motion||!Array.isArray(results)||![1,3,5].includes(results.length)||results.some(x=>!slots.includes(x.id)))return;motion=true;clearCapsule();log.hidden=false;log.replaceChildren();if(preview)log.append(node('small','','Kiểm tra hiệu ứng · không nhận thưởng'));const count=results.length;try{let i=0;while(i<count){const x=results[i];let n=1;while(i+n<count&&['attack','steal'].includes(x.type)&&['attack','steal'].includes(results[i+n].type)&&!x.blocked&&!results[i+n].blocked)n++;
  if(n>1){for(let j=0;j<n;j++){await spinTo(results[i+j].id,count===5?430:650,j===0?2:1);showResult(results[i+j])}reaction('combo',team);await wait(count===5?1250:1500);i+=n;continue}
- await spinTo(x.id,count===1?2000:count===3?850:650,count===1?5:2);showResult(x);const type=x.type==='extra_spin'?'energy':x.type==='voucher'||x.type==='gift'?'gift':x.type;reaction(type,team,!!x.blocked);await wait(type==='gift'?1300:count===1?1000:count===3?650:450);i++}}finally{reset();motion=false}}
+ await spinTo(x.id,count===1?2000:count===3?850:650,count===1?5:2);showResult(x);reveal.querySelector('strong').textContent=actualLabel(x);const type=x.type==='extra_spin'?'energy':x.type==='voucher'||x.type==='gift'?'gift':x.type;reaction(type,team,!!x.blocked);await wait(type==='gift'?1300:count===1?1000:count===3?650:450);i++}}finally{reset();motion=false;stage.classList.remove('is-mixing','is-dispensing','is-opening');capsule.hidden=true}}
 
 
 const spinButton=$('#mp2-live-spin'),weekSelect=$('#mp2-live-week'),spinStatus=$('#mp2-spin-status');
@@ -118,7 +139,7 @@ function updateLiveSpin(){
  const e=weeks.find(w=>w.week===weekSelect.value);
  spinButton.disabled=spinning||!state.logged||(!pending&&(!cfg.liveReady||!state.enabled||!state.daily?.verified||!['dog','cat'].includes(state.team)||!e||Number(e.remaining)<selectedCount()));
  weekSelect.disabled=spinning||!!pending;counts.forEach(n=>n.disabled=spinning||!!pending);
- spinButton.textContent=spinning?'ĐANG XÁC NHẬN…':pending?'ĐỐI CHIẾU LƯỢT QUAY':'QUAY NGAY';
+ spinButton.textContent=spinning?'ĐANG XÁC NHẬN…':pending?'ĐỐI CHIẾU LƯỢT':'MỞ GACHA';
 }
 weekSelect?.addEventListener('change',updateLiveSpin);counts.forEach(n=>n.addEventListener('change',updateLiveSpin));
 spinButton?.addEventListener('click',async()=>{
@@ -129,7 +150,7 @@ spinButton?.addEventListener('click',async()=>{
   pending={request:Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''),week:weekSelect.value,count:selectedCount()};
   try{localStorage.setItem(pendingKey,JSON.stringify(pending))}catch(e){pending=null;spinStatus.textContent='Cần bật lưu trữ trình duyệt để bảo vệ lượt quay.';return}
  }
- spinning=true;busy=true;updateLiveSpin();spinStatus.textContent='Đang xác nhận giao dịch…';
+ spinning=true;busy=true;updateLiveSpin();spinStatus.textContent='Đang xác nhận giao dịch…';clearCapsule();stage.classList.add('is-mixing');play('mix');
  try{
   const res=await post('mp2_live14_spin',{nonce:cfg.liveNonce,week:pending.week,count:String(pending.count),request:pending.request});
   if(!Array.isArray(res.results)||res.results.length!==pending.count||res.results.some(r=>!slots.includes(r.id)||!r.reward))throw Error('Chưa xác nhận được kết quả.');
@@ -139,9 +160,9 @@ spinButton?.addEventListener('click',async()=>{
   localStorage.removeItem(pendingKey);pending=null;
   await sequence(res.results,state.team);
   for(const r of res.results){if(r.reward.prize==='voucher'&&r.reward.status==='issued'&&r.reward.code){log.append(node('small','',r.reward.code),button('Sao chép mã',async()=>{try{await navigator.clipboard.writeText(r.reward.code);spinStatus.textContent='Đã sao chép mã.'}catch(e){spinStatus.textContent='Chọn mã để sao chép.'}}))}if(r.reward.status==='pending')log.append(node('small','','Quà đã ghi vào kho; kiểm tra trạng thái nhận.'))}
-  spinStatus.textContent='Đã xác nhận '+res.results.length+' lượt quay.';renderState();
+  spinStatus.textContent='Đã xác nhận '+res.results.length+' phần thưởng.';renderState();
  }catch(e){spinStatus.textContent=(e.message||'Kết nối gián đoạn.')+' Nếu chưa rõ kết quả, bấm đối chiếu lại cùng mã giao dịch. Không phát sinh yêu cầu mới.'}
- finally{busy=false;spinning=false;reset();await refresh();updateLiveSpin()}
+ finally{busy=false;spinning=false;reset();stage.classList.remove('is-mixing','is-dispensing','is-opening');capsule.hidden=true;await refresh();updateLiveSpin()}
 });
 $('#mp2-history')?.closest('details')?.addEventListener('toggle',e=>{if(e.currentTarget.open&&!giftInventory&&!giftLoading)loadGiftInventory(false)});
 renderState();if(!state.logged){renderTasks('daily',$('#mp2-daily'));renderTasks('weekly',$('#mp2-weekly'));renderHistory($('#mp2-history'))}refresh();setInterval(refresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
