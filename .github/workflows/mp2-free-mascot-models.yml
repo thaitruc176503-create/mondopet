@@ -1,0 +1,67 @@
+name: MondoPlay free mascot asset generation
+on:
+  push:
+    branches: [mondoplay-v2-rebuild]
+    paths:
+      - '.github/workflows/mp2-free-mascot-models.yml'
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: monshop
+      - name: Prepare existing mascot references
+        run: |
+          mkdir -p /tmp/mp2-references /tmp/mp2-models
+          python -m pip install --quiet gradio_client pillow
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          for team,name in [('dog','laiky'),('cat','mo')]:
+              im=Image.open(Path('monshop') / f'team-{team}-lounge-20261214.webp').convert('RGBA')
+              print(name,im.size,im.getchannel('A').getextrema())
+              im.thumbnail((1024,1024))
+              im.save(f'/tmp/mp2-references/{name}.png')
+          PY
+      - name: Try official public TRELLIS.2 API within free service quota
+        run: |
+          python - <<'PY'
+          from gradio_client import Client, handle_file
+          from pathlib import Path
+          import shutil, struct
+          client=Client('microsoft/TRELLIS.2', verbose=False)
+          api=client.view_api(return_format='dict',print_info=False)
+          endpoints=api.get('named_endpoints',{})
+          print('Available public endpoints:', list(endpoints))
+          required={'/preprocess_image','/image_to_3d','/extract_glb'}
+          if not required.issubset(endpoints):
+              raise RuntimeError('Official public API does not expose required operations. Stop.')
+          for name in ['laiky','mo']:
+              print('Starting free request:',name,flush=True)
+              prep=client.predict(handle_file(f'/tmp/mp2-references/{name}.png'), api_name='/preprocess_image')
+              if not isinstance(prep,str) or not Path(prep).is_file():
+                  raise RuntimeError('Unexpected preprocessing output; stop without retrying.')
+              client.predict(handle_file(prep),0,'1024',7.5,.7,12,5.0,7.5,.5,12,3.0,1.0,0.0,12,3.0,api_name='/image_to_3d')
+              result=client.predict(100000,2048,api_name='/extract_glb')
+              files=result if isinstance(result,(list,tuple)) else [result]
+              model=next((Path(p) for p in files if isinstance(p,str) and Path(p).is_file() and p.lower().endswith('.glb')),None)
+              if model is None: raise RuntimeError('No GLB returned.')
+              with model.open('rb') as f:
+                  magic,version,size=struct.unpack('<4sII',f.read(12))
+              if magic!=b'glTF' or version!=2 or size!=model.stat().st_size or size>35*1024*1024:
+                  raise RuntimeError('Invalid or oversized GLB.')
+              shutil.copyfile(model,f'/tmp/mp2-models/{name}.glb')
+              print('Valid GLB:',name,size,flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mp2-mascot-candidates
+          path: /tmp/mp2-models/*.glb
+          if-no-files-found: ignore
+          retention-days: 3
