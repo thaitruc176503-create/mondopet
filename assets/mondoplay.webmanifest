@@ -1,0 +1,16 @@
+{
+  "id": "/?mondoplay=1",
+  "name": "MondoPlay",
+  "short_name": "MondoPlay",
+  "start_url": "/?mondoplay=1&mp2_full=1",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#25334e",
+  "theme_color": "#25334e",
+  "lang": "vi"
+}
