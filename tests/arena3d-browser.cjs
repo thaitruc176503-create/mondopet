@@ -22,6 +22,7 @@ const server=http.createServer((req,res)=>{if(req.url==='/'){res.setHeader('Cont
    const info=await canvas.evaluate(c=>({width:c.width,height:c.height,webgl:!!c.getContext('webgl2'),overflow:document.documentElement.scrollWidth>innerWidth}));
    assert(info.webgl&&info.width>=250&&info.height>=240&&!info.overflow,JSON.stringify(info));
    const before=await canvas.screenshot({animations:'allow'});
+   if(viewport.width===390){const shot=await canvas.screenshot({type:'jpeg',quality:72,animations:'allow'});console.log('MP2_RENDER_JPEG '+shot.toString('base64'));}
    assert(before.length>4000,'rendered image unexpectedly small');
    for(const detail of [{phase:'mix',ms:700},{phase:'drop',type:'gift',ms:700},{phase:'open',type:'gift',ms:700},{kind:'shield',team:'dog',ms:900},{kind:'attack',team:'cat',blocked:true,ms:900},{kind:'steal',team:'dog',ms:900},{kind:'combo',team:'cat',ms:900}]){
     await page.evaluate(d=>document.dispatchEvent(new CustomEvent('mp2:3d',{detail:d})),detail);await page.waitForTimeout(180);

@@ -106,7 +106,7 @@ const labels=Object.fromEntries(prizeRows.map(n=>[n.dataset.id,n.dataset.label])
 const types=Object.fromEntries(prizeRows.map(n=>[n.dataset.id,n.dataset.type]));
 const stage=$('#mp2-gacha-stage'),capsule=$('.mp2-gacha-capsule'),reveal=$('.mp2-gacha-reveal');
 const log=node('div','mp2-result-log');log.hidden=true;log.setAttribute('aria-live','polite');$('.mp2-gacha-panel').append(log);
-function actualLabel(x){return (x.label||labels[x.id])+(x.blocked?' · Bị chặn':(['attack','steal','shield'].includes(x.type)&&Number(x.amount)===0?' · Không còn hiệu lực':(['attack','steal'].includes(x.type)?' · Thực tế '+fmt(x.amount)+' điểm':'')))}
+function actualLabel(x){return (practicing?'Thử: ':'')+(x.label||labels[x.id])+(x.blocked?' · Bị chặn':(['attack','steal','shield'].includes(x.type)&&Number(x.amount)===0?' · Không còn hiệu lực':(['attack','steal'].includes(x.type)?' · Thực tế '+fmt(x.amount)+' điểm':'')))}
 function showResult(x){if(!labels[x.id])return;const t=node('span','',actualLabel(x));log.append(t)}
 function clearCapsule(){sceneEvent({phase:'idle',ms:1});stage.classList.remove('is-mixing','is-dispensing','is-opening','is-rare');capsule.hidden=true;reveal.hidden=true}
 async function spinTo(id,ms,turns){
@@ -118,7 +118,7 @@ async function spinTo(id,ms,turns){
  stage.classList.toggle('is-rare',rare);stage.classList.add('is-mixing');stage.style.setProperty('--mix-time',mix+'ms');sceneEvent({phase:'mix',ms:mix,type});play('mix');await wait(mix);
  stage.classList.remove('is-mixing');stage.classList.add('is-dispensing');stage.style.setProperty('--drop-time',drop+'ms');capsule.hidden=false;capsule.dataset.type=type;sceneEvent({phase:'drop',ms:drop,type});play('drop');await wait(drop);
  stage.classList.remove('is-dispensing');stage.classList.add('is-opening');stage.style.setProperty('--open-time',opening+'ms');
- reveal.querySelector('i').dataset.type=type;reveal.querySelector('strong').textContent=labels[id];reveal.querySelector('small').textContent=rare?'Quà đặc biệt':'Phần thưởng đã xác nhận';reveal.hidden=false;sceneEvent({phase:'open',ms:opening,type});play('open');await wait(opening);capsule.hidden=true;stage.classList.remove('is-opening');
+ reveal.querySelector('i').dataset.type=type;reveal.querySelector('strong').textContent=labels[id];reveal.querySelector('small').textContent=practicing?'CHƠI THỬ · Không cấp thưởng':rare?'Quà đặc biệt':'Phần thưởng đã xác nhận';reveal.hidden=false;sceneEvent({phase:'open',ms:opening,type});play('open');await wait(opening);capsule.hidden=true;stage.classList.remove('is-opening');
 }
 async function sequence(results,team,preview=false){if(motion||!Array.isArray(results)||![1,3,5].includes(results.length)||results.some(x=>!slots.includes(x.id)))return;motion=true;clearCapsule();log.hidden=false;log.replaceChildren();if(preview)log.append(node('small','','Kiểm tra hiệu ứng · không nhận thưởng'));const count=results.length;try{let i=0;while(i<count){const x=results[i];let n=1;while(i+n<count&&['attack','steal'].includes(x.type)&&['attack','steal'].includes(results[i+n].type)&&!x.blocked&&!results[i+n].blocked)n++;
  if(n>1){for(let j=0;j<n;j++){await spinTo(results[i+j].id,count===5?430:650,j===0?2:1);showResult(results[i+j]);reveal.querySelector('strong').textContent=actualLabel(results[i+j])}reaction('combo',team);await wait(count===5?1250:1500);i+=n;continue}
@@ -126,11 +126,12 @@ async function sequence(results,team,preview=false){if(motion||!Array.isArray(re
 
 
 const spinButton=$('#mp2-live-spin'),weekSelect=$('#mp2-live-week'),spinStatus=$('#mp2-spin-status');
-const counts=[...document.querySelectorAll('input[name=count]')];let spinning=false,pending=null;
+const counts=[...document.querySelectorAll('input[name=count]')];let spinning=false,pending=null,practicing=false;
 const pendingKey='mp2-pending-14-'+String(cfg.player||0);
 try{const p=JSON.parse(localStorage.getItem(pendingKey)||'null');if(p&&/^[a-zA-Z0-9_-]{16,64}$/.test(p.request)&&/^\d{4}-\d{2}-\d{2}$/.test(p.week)&&[1,3,5].includes(p.count))pending=p}catch(e){}
 function selectedCount(){return Number(counts.find(n=>n.checked)?.value)||1}
 function updateLiveSpin(){
+ const practice=$('#mp2-practice-spin');if(practice)practice.disabled=spinning||practicing||busy||!!pending;
  if(!spinButton)return;
  const prior=weekSelect.value,weeks=Array.isArray(state.weeks)?state.weeks:[];
  weekSelect.replaceChildren();
@@ -138,13 +139,13 @@ function updateLiveSpin(){
  if(pending){if(!weeks.some(w=>w.week===pending.week)){const opt=node('option','',pending.week+' · giao dịch cần đối chiếu');opt.value=pending.week;weekSelect.append(opt)}weekSelect.value=pending.week;for(const n of counts)n.checked=Number(n.value)===pending.count}
  else if(weeks.some(w=>w.week===prior))weekSelect.value=prior;else if(weeks.some(w=>w.week===state.week&&w.remaining>0))weekSelect.value=state.week;else if(weeks.some(w=>w.remaining>0))weekSelect.value=weeks.find(w=>w.remaining>0).week;
  const e=weeks.find(w=>w.week===weekSelect.value);
- spinButton.disabled=spinning||!state.logged||(!pending&&(!cfg.liveReady||!state.enabled||!state.daily?.verified||!['dog','cat'].includes(state.team)||!e||Number(e.remaining)<selectedCount()));
- weekSelect.disabled=spinning||!!pending;counts.forEach(n=>n.disabled=spinning||!!pending);
+ spinButton.disabled=spinning||practicing||busy||!state.logged||(!pending&&(!cfg.liveReady||!state.enabled||!state.daily?.verified||!['dog','cat'].includes(state.team)||!e||Number(e.remaining)<selectedCount()));
+ weekSelect.disabled=spinning||practicing||!!pending;counts.forEach(n=>n.disabled=spinning||practicing||!!pending);
  spinButton.textContent=spinning?'ĐANG XÁC NHẬN…':pending?'ĐỐI CHIẾU LƯỢT':'MỞ GACHA';
 }
 weekSelect?.addEventListener('change',updateLiveSpin);counts.forEach(n=>n.addEventListener('change',updateLiveSpin));
 spinButton?.addEventListener('click',async()=>{
- if(spinning||spinButton.disabled)return;
+ if(spinning||practicing||busy||spinButton.disabled)return;
  if(!pending){
   if(!globalThis.crypto?.getRandomValues){spinStatus.textContent='Trình duyệt chưa hỗ trợ giao dịch an toàn.';return}
   const bytes=crypto.getRandomValues(new Uint8Array(16));
@@ -165,6 +166,22 @@ spinButton?.addEventListener('click',async()=>{
  }catch(e){spinStatus.textContent=(e.message||'Kết nối gián đoạn.')+' Nếu chưa rõ kết quả, bấm đối chiếu lại cùng mã giao dịch. Không phát sinh yêu cầu mới.'}
  finally{busy=false;spinning=false;reset();sceneEvent({phase:'idle',ms:1});stage.classList.remove('is-mixing','is-dispensing','is-opening');capsule.hidden=true;await refresh();updateLiveSpin()}
 });
+
+const practiceButton=$('#mp2-practice-spin'),practiceEffect=$('#mp2-practice-effect');
+practiceButton?.addEventListener('click',async()=>{
+ if(spinning||practicing||busy||pending)return;
+ const map={shield:'shield',attack:'a50',blocked:'a20',steal:'s20',gift:'gift',energy:'e5',points:'p100',voucher:'v20'};
+ const choice=practiceEffect.value;
+ const count=choice==='combo'?Math.max(3,selectedCount()):selectedCount();
+ const sample=id=>({id,type:types[id],label:labels[id],amount:id==='a50'?50:id==='a20'||id==='s20'?20:id==='shield'?1:0,blocked:choice==='blocked'});
+ const results=Array.from({length:count},(_,i)=>sample(choice==='combo'?(i%2?'s20':'a50'):map[choice]||slots[Math.floor(Math.random()*slots.length)]));
+ practicing=true;busy=true;practiceEffect.disabled=true;practiceButton.textContent='ĐANG CHƠI THỬ…';updateLiveSpin();counts.forEach(n=>n.disabled=true);
+ spinStatus.textContent='CHƠI THỬ · Không trừ lượt, không cấp thưởng, không thay đổi điểm.';
+ try{await sequence(results,['dog','cat'].includes(state.team)?state.team:'dog',true);spinStatus.textContent='Đã thử '+results.length+' viên nang · Không có thưởng thật.'}
+ catch(e){spinStatus.textContent='Chưa chạy được hiệu ứng thử. Tải lại trang.'}
+ finally{practicing=false;busy=false;practiceEffect.disabled=false;practiceButton.textContent='CHƠI THỬ MIỄN PHÍ';counts.forEach(n=>n.disabled=!!pending);updateLiveSpin()}
+});
+
 $('#mp2-history')?.closest('details')?.addEventListener('toggle',e=>{if(e.currentTarget.open&&!giftInventory&&!giftLoading)loadGiftInventory(false)});
 renderState();if(!state.logged){renderTasks('daily',$('#mp2-daily'));renderTasks('weekly',$('#mp2-weekly'));renderHistory($('#mp2-history'))}refresh();setInterval(refresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 })();

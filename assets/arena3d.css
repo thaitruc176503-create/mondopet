@@ -17,3 +17,13 @@ html.mp2-webgl .mp2-recovery .mp2-gacha-panel .mp2-live-week{padding:3px 6px;min
 html.mp2-webgl .mp2-recovery .mp2-gacha-panel .mp2-multipliers legend{font-size:10px}
 html.mp2-webgl .mp2-recovery .mp2-gacha-panel .mp2-primary{width:94%;min-height:48px;margin:5px auto 7px}
 @media(max-height:680px){html.mp2-webgl .mp2-gacha-stage{height:clamp(245px,47svh,345px)}}
+
+html.mp2-webgl .mp2-recovery main{padding-inline:7px}
+html.mp2-webgl .mp2-recovery .mp2-gacha-panel{background:linear-gradient(#75c8f1,#bcebd6 74%,#f0e5b7);border:1px solid #ffffffc7;box-shadow:0 4px 0 #5eacb0,0 7px 15px #377d9130}
+html.mp2-webgl .mp2-recovery .mp2-gacha-stage{height:clamp(285px,52svh,520px);border-radius:16px;box-shadow:inset 0 0 0 1px #fff8}
+html.mp2-webgl .mp2-recovery .mp2-gacha-title{color:#fff;text-shadow:0 2px #276e9a;font-weight:900}
+.mp2-practice{display:grid;grid-template-columns:1fr 1fr;gap:5px;align-items:center;padding:7px;background:#ffffffa6;border:1px solid #fff;border-radius:13px;margin:5px 4px;color:#24536c;font-size:12px;text-align:left}
+.mp2-practice button{grid-column:1/-1;background:linear-gradient(#8be5b1,#38a874);color:#123f2f;border:1px solid #e9ffe8;border-radius:12px;min-height:41px;font-weight:900;box-shadow:0 3px 0 #287f59}
+.mp2-practice button:disabled{opacity:.6}
+.mp2-practice select{min-width:0;max-width:100%;background:#fff;color:#24536c;border:1px solid #83bdcb;border-radius:7px;padding:5px}
+.mp2-practice small{grid-column:1/-1;color:#31576b;font-size:10px}
