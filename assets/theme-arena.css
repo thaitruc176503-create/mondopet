@@ -1,0 +1,49 @@
+/* MondoPlay only. AI artwork stays in separate image layers; labels stay real. */
+body.mp2-recovery{color-scheme:dark;background:radial-gradient(ellipse at 50% 0,#30567b 0,transparent 42%),radial-gradient(ellipse at 100% 56%,#392a63 0,transparent 60%),linear-gradient(170deg,#121e3c,#182641 50%,#231d40);color:#f6f3ff}
+body.mp2-recovery main{max-width:460px;padding-inline:10px}
+body.mp2-recovery header{height:39px;gap:6px}
+body.mp2-recovery header strong{color:#fff8d9;letter-spacing:1.4px;font-size:17px;text-shadow:0 2px 0 #a16b20,0 0 9px #fbc158}
+body.mp2-recovery header a,body.mp2-recovery header button{color:#fff;background:linear-gradient(#33506d,#1b2b48);border:1px solid #7eafd3;box-shadow:inset 0 1px 0 #b1d4fa44,0 2px 4px #0a102780}
+body.mp2-recovery #mp2-sound[aria-pressed=true]{background:linear-gradient(#318b65,#1f5d44);border-color:#a9f7c2;color:#fff}
+.mp2-recovery .mp2-recovery-poster{border:1px solid #7186ba;background:radial-gradient(ellipse at 50% 20%,#3a5079,#1d2e4d 74%);box-shadow:inset 0 0 0 1px #bfd2ff33,0 4px 13px #080e28a0}
+.mp2-recovery .mp2-score{background:#151e3f;color:#e5f5ff;font-weight:800}
+.mp2-recovery .mp2-score [data-score=dog]{color:#adfbb7}.mp2-recovery .mp2-score [data-score=cat]{color:#9bddff}
+.mp2-recovery .mp2-scorebar{background:#41a8f6;box-shadow:0 0 7px #6bafff}.mp2-recovery .mp2-scorebar i{background:#64e873;box-shadow:0 0 6px #7bff8e}
+.mp2-recovery .mp2-quick button{border-color:#6a88bb;background:linear-gradient(#344b75,#202b52);color:#eef7ff;box-shadow:inset 0 1px 0 #b4d8ff35;min-height:36px;border-radius:12px}
+.mp2-recovery .mp2-quick button[data-dialog=check]{background:linear-gradient(135deg,#723b27,#342137);color:#fff1c5;border-color:#efa34d;box-shadow:0 0 7px #ff8c3440,inset 0 0 6px #ff95392c}
+.mp2-recovery #mp2-flame{position:relative;display:grid;place-items:center;width:25px;height:30px;flex-shrink:0;background:url("https://mondopet.shopping/wp-content/uploads/2026/12/mp2-checkin-flame.png") center/contain no-repeat;filter:drop-shadow(0 0 4px #f6ad35)}
+/* The authentic flame badge is retained inside the check-in panel and gallery. */
+.mp2-recovery #mp2-flame:has(.mpfl){background:none;filter:none}
+.mp2-recovery .mp2-quick button[data-dialog=check]::before{content:"";width:16px;height:23px;background:url("https://mondopet.shopping/wp-content/uploads/2026/12/mp2-checkin-flame.png") center/contain no-repeat;flex-shrink:0;filter:drop-shadow(0 0 3px #ffb144)}
+.mp2-recovery #mp2-flame:not(:has(.mpfl)){display:none}
+.mp2-recovery .mp2-balance{color:#d6f0ff;text-shadow:0 0 6px #75caff;font-size:14px}
+.mp2-recovery .mp2-wheel-panel{background:radial-gradient(ellipse at 50% 38%,#334872,#20294d 65%,#181f3f);border:1px solid #6b7bac;border-radius:17px;box-shadow:inset 0 0 24px #09122a70,0 5px 11px #0c112a80}
+.mp2-recovery .mp2-wheel-panel .mp2-wheel-stage{filter:drop-shadow(0 0 9px #e8af4944)}
+.mp2-recovery .mp2-wheel-hub{background:radial-gradient(circle at 32% 24%,#8955be,#452561 70%);color:#fff9de;border-color:#e8ad42;box-shadow:0 0 8px #f0b73f99,inset 0 0 0 2px #f2d38688}
+.mp2-recovery .mp2-multipliers legend{color:#bac8e8}
+.mp2-recovery .mp2-multipliers span{color:#f0f3ff;background:#27314f;border-color:#6f80ae;border-radius:12px}
+.mp2-recovery .mp2-multipliers input:checked+span{background:linear-gradient(#3fbd70,#18744b);color:#fff;border-color:#9affb6;box-shadow:0 0 7px #75fba860,inset 0 1px 0 #b8fbe282}
+.mp2-recovery .mp2-primary{background:linear-gradient(#ffdb7e 0,#f8b641 44%,#d87724 100%);border:1px solid #ffdf87;color:#492508;font-weight:950;box-shadow:0 3px 0 #a45624,inset 0 1px 0 #fff8cd,0 0 13px #ffae3433;letter-spacing:.35px;border-radius:14px}
+.mp2-recovery .mp2-primary:disabled{opacity:.62;cursor:not-allowed}
+.mp2-recovery .mp2-notice{color:#cfcee3}
+.mp2-recovery .mp2-ticker button{background:linear-gradient(#3e315c,#252341);color:#ffe9ad;border:1px solid #9e86c2;box-shadow:inset 0 0 6px #bc93eb18;border-radius:11px}
+.mp2-recovery .mp2-folds,.mp2-recovery .mp2-ranking{color:#f2f2ff;background:linear-gradient(155deg,#303b64,#202641);border:1px solid #657aa8;box-shadow:inset 0 1px 0 #b6c5f233}
+.mp2-recovery .mp2-folds details+details,.mp2-recovery .mp2-task,.mp2-recovery .mp2-rank-row{border-color:#a3b3dc29}
+.mp2-recovery .mp2-folds small,.mp2-recovery .mp2-task small,.mp2-recovery .mp2-ranking h2 small,.mp2-recovery .mp2-rank-head,.mp2-recovery .mp2-ranking #mp2-self{color:#b9c9e5}
+.mp2-recovery .mp2-rank-row b{color:#c6f5c7}.mp2-recovery .mp2-rank-row.self{background:#356c633d}
+.mp2-recovery .mp2-rank-num{color:#c3cce8}.mp2-recovery .mp2-rank-row:nth-child(1) .mp2-rank-num{color:#ffd579}
+.mp2-recovery .mp2-task button,.mp2-recovery dialog button:not([data-close]),.mp2-recovery #mp2-more{background:linear-gradient(#315f74,#243c59);border-color:#7999b7;color:#f0f8ff}
+.mp2-recovery dialog{color:#f4f2ff;background:linear-gradient(155deg,#35446c,#20263f);border:1px solid #8fa0cb;box-shadow:0 12px 40px #070d2266}
+.mp2-recovery dialog::backdrop{background:#080e23bd}
+.mp2-recovery dialog .mp2-dialog-head{background:#35446c}
+.mp2-recovery dialog a,.mp2-recovery dialog details{color:#c0e8ff;border-color:#8da4ce4d}
+.mp2-recovery dialog button[data-close]{background:#465b82;color:#fff}
+.mp2-recovery #mp2-feedback{color:#ffdb93}
+.mp2-recovery .mp2-daygrid span{background:#1d2945;color:#afc0df;border:1px solid #566b92}
+.mp2-recovery .mp2-daygrid span.done{background:#684827;color:#ffe1a3;border-color:#f2b45b}
+.mp2-recovery .mp2-gift-row{border-color:#768db23d}.mp2-recovery .mp2-gift-row.big{background:#684727;color:#fff0bd;border:1px solid #d3a359}
+.mp2-recovery .mp2-gift-row small{color:#cfdbef}
+.mp2-recovery .mp2-motion-lab{color:#a3b5d6}.mp2-recovery .mp2-motion-lab button{background:#273e5e;color:#fff;border-color:#7895b6}
+.mp2-recovery .mp2-result-log span{background:#6e4c27;color:#fff1c5;border-color:#d6b075}.mp2-recovery .mp2-result-log small{color:#e0d2bd}
+/* Retain the color and readable type on the 14 actual sectors. */
+@media(prefers-reduced-motion:reduce){.mp2-recovery #mp2-flame{filter:none}}
