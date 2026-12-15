@@ -11,3 +11,11 @@ body.mp2-recovery{background:linear-gradient(160deg,#d7efdf,#edf8ee 44%,#eaf3f7)
 @media(max-height:700px){.mp2-art{aspect-ratio:2.55}.mp2-wheel-panel .mp2-wheel-stage{width:min(72vw,32svh,290px)}}@media(prefers-reduced-motion:reduce){.mp2-art *{animation:none!important}.mp2-patch{opacity:0}.mp2-art[data-event=combo] .mp2-brawl{display:block}}
 
 .mp2-result-log{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:7px 4px}.mp2-result-log[hidden]{display:none}.mp2-result-log span{font-size:10px;padding:4px 6px;background:#fff3c5;border:1px solid #e9d69d;border-radius:7px;color:#715022}.mp2-result-log small{width:100%;font-size:10px;color:#7e6742}
+/* Preserve the original 16:9 artwork and patch coordinates. Never squash the pets. */
+.mp2-art{aspect-ratio:16/9;width:min(100%,338px);margin-inline:auto}
+@media(max-height:700px){.mp2-art{aspect-ratio:16/9;width:min(100%,278px)}}
+.mp2-crowd i{display:block;width:clamp(10px,4.2vw,18px);height:clamp(12px,5vw,21px);border-radius:50% 50% 30% 30%;background:radial-gradient(circle at 40% 25%,#fff2d7,#c9ab7c);box-shadow:0 1px 4px #152f2c99;position:relative;color:#58412c;font-size:7px;line-height:14px;text-align:center}
+.mp2-crowd i::before,.mp2-crowd i::after{content:'';position:absolute;width:5px;height:6px;top:-2px;background:#efc99c;border-radius:50%;left:0;transform:rotate(-20deg)}
+.mp2-crowd i::after{left:auto;right:0;transform:rotate(20deg)}
+.mp2-crowd.right i{background:radial-gradient(circle at 40% 25%,#fff1c8,#ddaa65)}
+.mp2-crowd.right i::before,.mp2-crowd.right i::after{border-radius:0;clip-path:polygon(0 100%,50% 0,100% 100%)}
