@@ -143,6 +143,16 @@ async function boot(){
   root.scale.setScalar(1.10);return {root,head,body,arms,eyes,brows,tail,mouth,feet,baseX,z,dog};
  }
  const dog=pet('dog',-2.0,1.43),cat=pet('cat',2.0,1.43),pets={dog,cat};
+ // Imported art is optional until both approved production assets exist.
+ const models=window.MP2_SCREEN?.models||{};
+ const imported={};
+ if(models.dog&&models.cat){
+  import('./mascot-models.mjs').then(async ({loadMascot})=>{
+   const loaded=await Promise.allSettled(['dog','cat'].map(team=>loadMascot(T,models[team],pets[team])));
+   if(loaded.every(r=>r.status==='fulfilled')){imported.dog=loaded[0].value;imported.cat=loaded[1].value;host.dataset.mascots='glb'}
+   else{loaded.forEach((r,i)=>{if(r.status==='fulfilled'){r.value.wrapper.removeFromParent();pets[i===0?'dog':'cat'].body.visible=true}})}
+  }).catch(()=>{});
+ }
  function nameplate(name,color,x){const canvas=document.createElement('canvas');canvas.width=384;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(5,5,374,118,40);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#fff2d4';ctx.stroke();ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 65px sans-serif';ctx.fillText(name,192,67);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,transparent:true}));sprite.position.set(x,.29,2.1);sprite.scale.set(1.2,.4,1);sprite.renderOrder=10;scene.add(sprite)}
  nameplate('Laiky','#31935f',-2.0);nameplate('Mơ','#397fc5',2.0);
  // Physical shield, star/coin particles and playful impact cloud.
@@ -177,10 +187,13 @@ async function boot(){
   }
   if(kind==='shield'||kind==='gift'||kind==='energy'||kind==='points'){if(actor===p){p.root.position.y+=beat*.27;p.arms[0].rotation.z=-beat*1.25;p.arms[1].rotation.z=beat*1.25;p.mouth.scale.setScalar(1.2);for(const eye of p.eyes)eye.scale.y=.19;p.mouth.children[1].visible=true}else if(kind==='shield'){p.brows.forEach((b,i)=>b.rotation.z=i===0?-.52:.52);p.head.rotation.z=beat*.15*Math.sign(p.baseX);p.arms[0].rotation.x=-.4*beat;p.arms[1].rotation.x=-.4*beat}}
  }
+ let lastModelFrame=0;
  function render(now){
   const t=now/1000,ap=Math.min(1,Math.max(0,(now-action.start)/action.duration)),pp=Math.min(1,Math.max(0,(now-phase.start)/phase.duration)),kind=ap>=1?'idle':action.kind;
   const actor=pets[action.team],target=pets[action.team==='dog'?'cat':'dog'];
   pose(dog,t,ap,kind,actor,target,action.blocked);pose(cat,t,ap,kind,actor,target,action.blocked);
+  const modelDt=Math.min(.1,Math.max(0,(now-(lastModelFrame||now))/1000));lastModelFrame=now;
+  for(const team of ['dog','cat'])if(imported[team]){const pet=pets[team];const k=kind==='idle'?'idle':pet===actor?(action.blocked?'blocked':kind):action.blocked?'shield':['attack','steal','combo'].includes(kind)?'hit':'idle';imported[team].play(k);imported[team].mixer.update(modelDt)}
   const mix=phase.kind==='mix'&&pp<1,drop=phase.kind==='drop'&&pp<1,opening=phase.kind==='open'&&pp<1;
   machine.rotation.z=mix?Math.sin(t*32)*.018:Math.sin(t*1.4)*.003;handle.rotation.z=mix?-pp*Math.PI*2:0;
   for(const b of balls){b.g.position.copy(b.home);if(mix){b.g.position.x=b.home.x*Math.cos(pp*8)-b.home.z*Math.sin(pp*8);b.g.position.z=b.home.x*Math.sin(pp*8)+b.home.z*Math.cos(pp*8);b.g.position.y+=Math.abs(Math.sin(t*13+b.phase))*.34;b.g.rotation.z=t*3+b.phase}else b.g.position.y+=Math.sin(t*1.6+b.phase)*.016}
