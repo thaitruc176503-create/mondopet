@@ -1,5 +1,6 @@
 <?php
 defined('ABSPATH') || exit;
+require_once __DIR__.'/score-query.php';
 /* 14-slot live engine on the existing reward ledger. No customer migration.
  * Disabled until administrator preflight; never mix QA draws and live rewards.
  */
@@ -24,7 +25,7 @@ function mp2_live14_install(){
  ) ENGINE=InnoDB $collation;");
  if($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$wpdb->esc_like($table)))===$table)update_option('mp2_live14_schema','1',false);
 }
-add_action('init','mp2_live14_install',20);
+// Schema creation is a maintenance operation, never run on storefront init.
 function mp2_live14_health(){
  global $wpdb;$errors=[];
  if(!function_exists('mp2_live14_markup')||!is_readable(__DIR__.'/../assets/live14.js')||!class_exists('WC_Coupon'))$errors[]='Thiếu giao diện hoặc WooCommerce.';
@@ -42,17 +43,15 @@ function mp2_live14_health(){
  if((int)$s['budget']<20000||empty($s['snack_cap']))$errors[]='Chưa cấu hình ngân sách hoặc giới hạn quà.';
  return $errors;
 }
-function mp2_live14_enabled(){return get_option('mp2_live14_enabled','no')==='yes';}
+function mp2_live14_enabled(){return defined('MONDOPLAY_LIVE14_VERIFIED')&&MONDOPLAY_LIVE14_VERIFIED===true&&get_option('mp2_live14_enabled','no')==='yes';}
 // Extend only the exact legacy aggregate, retaining its time boundaries and return shape.
 // Existing personal leaderboard counts positive contributions, not damage received by the opposing team.
 function mp2_live14_score_query($sql){
- if(!function_exists('mptr_table')||strpos($sql,'SELECT prize,SUM(value) n FROM ')!==0)return $sql;
- $prefix='SELECT prize,SUM(value) n FROM '.mptr_table()." WHERE status='issued' AND prize IN ('team_points_dog','team_points_cat') AND ";
- if(strpos($sql,$prefix)!==0||substr($sql,-14)!=='GROUP BY prize')return $sql;
- $new="SELECT CONCAT('team_points_',RIGHT(prize,3)) prize,SUM(CASE WHEN prize IN ('team_debit_dog','team_debit_cat') THEN -CAST(value AS SIGNED) ELSE CAST(value AS SIGNED) END) n FROM ".mptr_table()." WHERE status='issued' AND prize IN ('team_points_dog','team_points_cat','team_debit_dog','team_debit_cat') AND ";
- return $new.substr($sql,strlen($prefix),-14).'GROUP BY RIGHT(prize,3)';
+ global $wpdb;
+ return mp2_rewrite_score_sql($sql,$wpdb->prefix.'mpts_rewards');
 }
-add_filter('query','mp2_live14_score_query',20);
+// Never perform option reads or nested queries from a database query filter.
+if(defined('MONDOPLAY_LIVE14_VERIFIED')&&MONDOPLAY_LIVE14_VERIFIED===true)add_filter('query','mp2_live14_score_query',20);
 function mp2_live14_event($uid,$week,$kind,$slot,$prize,$value){
  global $wpdb;
  $ok=$wpdb->insert(mptr_table(),['user_id'=>$uid,'week'=>$week,'kind'=>$kind,'slot'=>$slot,'prize'=>$prize,'value'=>$value,'cost'=>0,'status'=>'issued','created_at'=>current_time('mysql',true)]);
@@ -161,15 +160,7 @@ add_action('admin_menu',function(){
  });
 });
 
-// Owner explicitly requested activation. Fail closed on structural errors, no QA rewards.
-add_action('init',function(){
- if(get_option('mp2_live14_activation_attempted')==='yes')return;
- $errors=mp2_live14_health();
- if($errors){update_option('mp2_live14_last_errors',$errors,false);return;}
- delete_option('mp2_live14_last_errors');
- update_option('mp2_live14_enabled','yes',false);
- update_option('mp2_live14_activation_attempted','yes',false);
-},99);
+// Automatic activation removed after production incident. Require verified cutover.
 // Old clients cannot bypass the new weighted wheel.
 add_action('wp_ajax_mptr_action',function(){
  if(($_POST['op']??'')==='spin'&&mp2_live14_enabled())wp_send_json_error(['message'=>'Vòng quay đã cập nhật. Hãy mở MondoPlay mới.'],409);
