@@ -2,18 +2,21 @@
 /**
  * Plugin Name: MondoPlay Core 2.0
  * Description: New game core. Migration and cutover are deliberately disabled until legacy data is verified.
- * Version: 2.0.0-dev
+ * Version: 2.0.1-recovery
  */
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/round.php';
 require_once __DIR__ . '/includes/wheel.php';
 require_once __DIR__ . '/includes/welcome.php';
 require_once __DIR__ . '/includes/preview.php';
-require_once __DIR__ . '/includes/home.php';
-require_once __DIR__ . '/includes/live-route.php';
-require_once __DIR__ . '/includes/remove-lobby.php';
-require_once __DIR__ . '/includes/early-fix.php';
-require_once __DIR__ . '/includes/shared-legacy.php';
+// Recovery defaults: no public HTML hooks or mutations of the old reward ledger.
+if (defined('MONDOPLAY_LIVE14_VERIFIED') && MONDOPLAY_LIVE14_VERIFIED === true) {
+    require_once __DIR__ . '/includes/home.php';
+    require_once __DIR__ . '/includes/live-route.php';
+    require_once __DIR__ . '/includes/remove-lobby.php';
+    require_once __DIR__ . '/includes/early-fix.php';
+    require_once __DIR__ . '/includes/shared-legacy.php';
+}
 require_once __DIR__ . '/includes/live14-ledger.php';
 require_once __DIR__ . '/includes/live14-ui.php';
 require_once __DIR__ . '/includes/source-export.php';
