@@ -1,0 +1,20 @@
+
+.mpa145-stage.mp2-home-fans{--mph-dog:#b5efba;--mph-cat:#c1d9ff}
+.mp2-home-fans .mp2-fans{position:absolute;z-index:1;bottom:0;width:37%;height:34%;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 2px #122c3240)}
+.mp2-fans-dog{left:0;color:var(--mph-dog)}
+.mp2-fans-cat{right:0;color:var(--mph-cat)}
+.mp2-fans svg{width:100%;height:100%;overflow:visible}
+.mp2-fans .mp2-flag{transform-box:fill-box;transform-origin:bottom left;animation:mp2-fan-wave 2.8s ease-in-out infinite}
+.mp2-fans .mp2-flag-b{animation-delay:-1.3s}
+.mp2-fans .mp2-fan-arm{transform-box:fill-box;transform-origin:bottom;animation:mp2-fan-cheer 2.4s ease-in-out infinite}
+.mp2-fans-cat .mp2-fan-arm{animation-delay:-.7s}
+.mp2-home-fans .mp2-home-gift{position:absolute;left:50%;top:48%;width:16%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;pointer-events:none;filter:drop-shadow(0 0 10px #ffdf7899)}
+.mp2-home-gift svg{display:block;width:100%;height:100%;overflow:visible;animation:mp2-home-gift-bob 3.6s ease-in-out infinite}
+.mp2-home-fans>.mpa145-vs{visibility:hidden}
+.mp2-home-fans .mp2-home-spark{position:absolute;z-index:1;left:50%;top:48%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,#fff4b966 0%,#f5cf771c 40%,transparent 65%);animation:mp2-home-shimmer 3.6s ease-in-out infinite}
+.mp2-home-fans:not(.mpa146-visible) .mp2-fans *,.mp2-home-fans:not(.mpa146-visible) .mp2-home-gift svg,.mp2-home-fans:not(.mpa146-visible) .mp2-home-spark,.mpa146-paused .mp2-home-fans *{animation-play-state:paused!important}
+@keyframes mp2-fan-wave{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
+@keyframes mp2-fan-cheer{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(12deg)}}
+@keyframes mp2-home-gift-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5%)}}
+@keyframes mp2-home-shimmer{0%,100%{opacity:.5}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.mp2-home-fans *{animation:none!important}}
