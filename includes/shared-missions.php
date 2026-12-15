@@ -3,7 +3,7 @@ defined('ABSPATH') || exit;
 /* Adapt only existing reward-state and daily/weekly mission requests.
  * No database query filter; no changes to old balance, gift or login functions. */
 function mp2_shared_reward_state(){
- $state=mptr_state();$uid=get_current_user_id();
+ $state=mp2_sync_race_state(mptr_state());$uid=get_current_user_id();
  if($uid){$state['daily']=mp2_mission_daily($uid);$state['missions']=mp2_mission_weekly($uid);}else{foreach($state['daily']['tasks'] as &$t){$t['value']=mp2_mission_values()['daily'][(int)$t['id']];$t['prize']='mission_credit';}unset($t);}
  return $state;
 }
