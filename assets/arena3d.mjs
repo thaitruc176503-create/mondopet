@@ -73,8 +73,8 @@ async function boot(){
  // Keep source proportions, align on foot anchors, mirror the right stand toward combat.
  const senRects=[[20,0,253,511],[255,32,271,479],[530,0,247,511],[20,520,258,500],[280,520,194,500],[475,514,270,506],[778,0,280,511],[1061,35,219,476],[1300,0,228,511],[745,520,278,500],[1024,522,233,498],[1258,514,262,506]];
  const fanSeats=[
- {x:22,y:170,h:60},{x:57,y:170,h:59},{x:91,y:170,h:57},
- {x:20,y:236,h:68},{x:56,y:236,h:69},{x:91,y:236,h:67}];
+ {x:22,y:153,h:60},{x:57,y:153,h:59},{x:91,y:153,h:57},
+ {x:20,y:223,h:68},{x:56,y:223,h:69},{x:91,y:223,h:67}];
  function audience(t,mode,winner){
   if(!sen)return;
   const sx=sen.width/1536,sy=sen.height/1024,anticipate=mode==='anticipate',reveal=mode==='reveal',active=['attack','steal','combo','shield','gift','points','energy'].includes(mode);
@@ -82,7 +82,7 @@ async function boot(){
    const team=row?'cat':'dog',dir=row?-1:1,cheering=active&&winner===team;
    const teamColor=row?'#f0a3d1':'#7ad3ed';
    // Two narrow timber standing tiers, kept clear of the central machine and boss arena.
-   for(const [base,depth] of [[170,6],[236,9]]){
+   for(const [base,depth] of [[153,6],[223,9]]){
     const left=row?309:0,w=111;
     g.save();g.globalAlpha=.95;
     round(left,base-3,w,depth+3,3,'#7d5749','#edc998');
