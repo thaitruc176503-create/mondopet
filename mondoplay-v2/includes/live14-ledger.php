@@ -1,0 +1,151 @@
+<?php
+defined('ABSPATH') || exit;
+/* 14-slot live engine on the existing reward ledger. No customer migration.
+ * Disabled until administrator preflight; never mix QA draws and live rewards.
+ */
+function mp2_live14_config(){
+ $r=require __DIR__.'/legacy-rules-baseline.php';
+ return $r;
+}
+function mp2_live14_table(){global $wpdb;return $wpdb->prefix.'mp2_live_batches';}
+function mp2_live14_install(){
+ if(get_option('mp2_live14_schema')==='1')return;
+ global $wpdb;require_once ABSPATH.'wp-admin/includes/upgrade.php';
+ $table=mp2_live14_table();$collation=$wpdb->get_charset_collate();
+ dbDelta("CREATE TABLE $table (
+ id bigint unsigned NOT NULL AUTO_INCREMENT,
+ user_id bigint unsigned NOT NULL,
+ request_id varchar(64) NOT NULL,
+ week date NOT NULL,
+ response longtext NOT NULL,
+ created_at datetime NOT NULL,
+ PRIMARY KEY  (id),
+ UNIQUE KEY request_once (user_id,request_id)
+ ) ENGINE=InnoDB $collation;");
+ if($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$wpdb->esc_like($table)))===$table)update_option('mp2_live14_schema','1',false);
+}
+add_action('init','mp2_live14_install',20);
+function mp2_live14_health(){
+ global $wpdb;$errors=[];
+ foreach(['mptr_award','mptr_coupon','mptr_eligible','mptr_lock','mptr_results','mptr_race_bonus','mptr_settings','mptr_snack_available','mpts_state','mpe_live_weeks','mpw_customer','mpp_verified'] as $fn)if(!function_exists($fn))$errors[]='Thiếu '.$fn;
+ if($errors)return $errors;
+ $file=(new ReflectionFunction('mptr_race_bonus'))->getFileName();
+ if(!$file||hash_file('sha256',$file)!=='5fad2aa581879b151202a4d26d4d9bf41346b97d9330bb619b95e61c604ad690')$errors[]='Phiên bản sổ điểm gốc chưa được xác minh.';
+ foreach([mptr_table(),mp2_live14_table(),mpts_tables()[0],mpts_tables()[1]] as $t){
+  $engine=$wpdb->get_var($wpdb->prepare('SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s',$t));
+  if(strcasecmp((string)$engine,'InnoDB')!==0)$errors[]='Bảng chưa hỗ trợ giao dịch: '.$t;
+ }
+ $cfg=mp2_live14_config();$s=mptr_settings();
+ if(count($cfg['outcomes'])!==14||array_sum(array_column($cfg['outcomes'],'weight'))!==1000000)$errors[]='Cấu hình tỷ lệ không hợp lệ.';
+ if(empty($s['snack_product_id'])||!mptr_snack_product($s['snack_product_id']))$errors[]='Chưa chọn sản phẩm quà đặc biệt thật trong Seller Center.';
+ if((int)$s['budget']<20000||empty($s['snack_cap']))$errors[]='Chưa cấu hình ngân sách hoặc giới hạn quà.';
+ return $errors;
+}
+function mp2_live14_enabled(){return get_option('mp2_live14_enabled','no')==='yes';}
+// Extend only the exact legacy aggregate, retaining its time boundaries and return shape.
+// Existing personal leaderboard counts positive contributions, not damage received by the opposing team.
+function mp2_live14_score_query($sql){
+ if(!function_exists('mptr_table'))return $sql;
+ $prefix='SELECT prize,SUM(value) n FROM '.mptr_table()." WHERE status='issued' AND prize IN ('team_points_dog','team_points_cat') AND ";
+ if(strpos($sql,$prefix)!==0||substr($sql,-14)!=='GROUP BY prize')return $sql;
+ $new="SELECT CONCAT('team_points_',RIGHT(prize,3)) prize,SUM(CASE WHEN prize IN ('team_debit_dog','team_debit_cat') THEN -CAST(value AS SIGNED) ELSE CAST(value AS SIGNED) END) n FROM ".mptr_table()." WHERE status='issued' AND prize IN ('team_points_dog','team_points_cat','team_debit_dog','team_debit_cat') AND ";
+ return $new.substr($sql,strlen($prefix),-14).'GROUP BY RIGHT(prize,3)';
+}
+add_filter('query','mp2_live14_score_query',20);
+function mp2_live14_event($uid,$week,$kind,$slot,$prize,$value){
+ global $wpdb;
+ $ok=$wpdb->insert(mptr_table(),['user_id'=>$uid,'week'=>$week,'kind'=>$kind,'slot'=>$slot,'prize'=>$prize,'value'=>$value,'cost'=>0,'status'=>'issued','created_at'=>current_time('mysql',true)]);
+ if(!$ok)throw new RuntimeException('Chưa lưu được giao dịch game.');
+ return (int)$wpdb->insert_id;
+}
+function mp2_live14_shields($team){
+ global $wpdb;$t=mptr_table();[$a,$b]=mpw_week_bounds(mptr_week());
+ $n=$wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(CASE WHEN prize=%s THEN value ELSE -CAST(value AS SIGNED) END),0) FROM $t WHERE kind='mp2_shield' AND status='issued' AND prize IN (%s,%s) AND created_at >= %s AND created_at < %s",'shield_add_'.$team,'shield_add_'.$team,'shield_use_'.$team,gmdate('Y-m-d H:i:s',$a),gmdate('Y-m-d H:i:s',$b)));
+ if($wpdb->last_error)throw new RuntimeException('Chưa đọc được khiên.');
+ return max(0,(int)$n);
+}
+function mp2_live14_play($uid,$week,$count,$request){
+ global $wpdb;
+ if(!in_array($count,[1,3,5],true)||!preg_match('/^[a-zA-Z0-9_-]{16,64}$/D',$request))throw new RuntimeException('Yêu cầu quay không hợp lệ.');
+ return mptr_lock(function()use($uid,$week,$count,$request,$wpdb){
+  $btable=mp2_live14_table();$t=mptr_table();
+  $prior=$wpdb->get_row($wpdb->prepare("SELECT week,response FROM $btable WHERE user_id=%d AND request_id=%s",$uid,$request),ARRAY_A);
+  if($wpdb->last_error)throw new RuntimeException('Chưa đọc được giao dịch trước.');
+  if($prior){
+   $out=json_decode($prior['response'],true);
+   if(!is_array($out)||$prior['week']!==$week||count($out)!==$count)throw new RuntimeException('Mã giao dịch đã dùng.');
+  }else{
+   if(!mp2_live14_enabled()||mp2_live14_health())throw new RuntimeException('Vòng quay mới chưa sẵn sàng.');
+   $s=mptr_settings();$cfg=mp2_live14_config();$limits=$cfg['legacy_limits'];
+   if(empty($s['enabled'])||!mpw_customer($uid)||!mpp_verified($uid)||!in_array($week,mpe_live_weeks($uid),true))throw new RuntimeException('Chưa đủ điều kiện quay.');
+   $e=mptr_eligible($uid,$week,$s);
+   $team=(string)$wpdb->get_var($wpdb->prepare('SELECT team FROM '.mpts_tables()[0].' WHERE user_id=%d',$uid));
+   if(!in_array($team,['dog','cat'],true)||$e['remaining']<$count)throw new RuntimeException('Chưa đủ lượt hoặc chưa chọn đội.');
+   $other=$team==='dog'?'cat':'dog';
+   // Reserve worst-case exposure before the draw; never silently reroll or change approved odds.
+   $budget=min((int)$s['budget'],(int)$limits['budget']);
+   $spent=$budget-(int)mptr_budget_left($week,array_merge($s,['budget'=>$budget]));
+   if($budget-$spent<20000*$count)throw new RuntimeException('Ngân sách quà chưa đủ cho lượt này. Lượt của Sen vẫn được giữ.');
+   $giftcap=min((int)$s['snack_cap'],(int)$limits['weekly_gift_cap']);
+   $snacks=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE week=%s AND prize='snack'",$week));
+   if($snacks+$count>$giftcap||!mptr_snack_available((int)$s['snack_product_id']))throw new RuntimeException('Kho quà chưa đủ. Lượt của Sen vẫn được giữ.');
+   // Conservative stock check for the entire batch, accounting for existing reservations.
+   $product=mptr_snack_product((int)$s['snack_product_id']);$stock=$product?wc_get_product($product->get_stock_managed_by_id()):null;
+   if(!$product||!$stock)throw new RuntimeException('Quà đặc biệt chưa sẵn sàng.');
+   if($stock->managing_stock()){
+    $pending=0;
+    foreach((array)$wpdb->get_results("SELECT value,created_at FROM $t WHERE prize='snack' AND status='pending' AND value>0") as $row){
+     $item=wc_get_product((int)$row->value);
+     if($item&&(int)$item->get_stock_managed_by_id()===(int)$stock->get_id()&&(!mptr_gift_expiry((array)$row)||mptr_gift_expiry((array)$row)>time()))$pending++;
+    }
+    if($wpdb->last_error||$stock->get_stock_quantity()===null||(int)$stock->get_stock_quantity()-$pending<$count)throw new RuntimeException('Kho quà chưa đủ số lượng.');
+   }
+   if($wpdb->query('START TRANSACTION')===false)throw new RuntimeException('Chưa mở được giao dịch.');
+   try{
+    $out=[];$slots=array_column($cfg['outcomes'],null,'id');
+    for($i=0;$i<$count;$i++){
+     $slot=(int)$e['used']+1+$i;
+     $draw=MondoPlay_V2_Wheel::draw($cfg['outcomes']);$p=$slots[$draw['id']];$amount=(int)$p['amount'];$actual=$amount;$blocked=false;
+     $kind=$p['type'];$prize='badge';$value=0;$cost=0;
+     if($kind==='points'){$prize='team_points_'.$team;$value=$amount;}
+     elseif($kind==='extra_spin'){
+      $prize='mission_credit';$value=$amount;
+      mp2_live14_event($uid,$week,'mission',1000000+$slot,'mission_credit',$amount);
+     }elseif($kind==='voucher'){$prize='voucher';$value=$amount;$cost=$amount;}
+     elseif($kind==='gift'){$prize='snack';$value=(int)$s['snack_product_id'];}
+     elseif($kind==='shield'){
+      $actual=min($amount,max(0,(int)$limits['shield_cap']-mp2_live14_shields($team)));
+      if($actual)mp2_live14_event($uid,$week,'mp2_shield',$slot,'shield_add_'.$team,$actual);
+     }elseif($kind==='attack'||$kind==='steal'){
+      if(mp2_live14_shields($other)>0){mp2_live14_event($uid,$week,'mp2_shield',$slot,'shield_use_'.$other,1);$blocked=true;$actual=0;}
+      else{
+       $scores=mptr_results(mptr_week())['scores'];$actual=min($amount,max(0,(int)$scores[$other]));
+       if($actual)mp2_live14_event($uid,$week,'mission',2000000+$slot,'team_debit_'.$other,$actual);
+       if($kind==='steal'){$prize='team_points_'.$team;$value=$actual;}
+      }
+     }else throw new RuntimeException('Kết quả không hợp lệ.');
+     $id=mptr_award($uid,$week,'spin',$slot,$prize,$value,$cost);
+     $out[]=['id'=>$p['id'],'type'=>$kind,'amount'=>$actual,'blocked'=>$blocked,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
+    }
+    $ok=$wpdb->insert($btable,['user_id'=>$uid,'request_id'=>$request,'week'=>$week,'response'=>wp_json_encode($out),'created_at'=>current_time('mysql',true)]);
+    if(!$ok||$wpdb->query('COMMIT')===false)throw new RuntimeException('Chưa xác nhận được giao dịch.');
+   }catch(Throwable $err){$wpdb->query('ROLLBACK');throw $err;}
+  }
+  // External WooCommerce coupon creation happens after ledger commit, using the existing idempotent retry.
+  foreach($out as &$r){
+   if($r['type']==='voucher')mptr_coupon((int)$r['reward_id'],mptr_settings());
+   $row=$wpdb->get_row($wpdb->prepare("SELECT prize,value,status,code FROM $t WHERE id=%d AND user_id=%d",(int)$r['reward_id'],$uid),ARRAY_A);
+   $r['reward']=$row;
+  }unset($r);
+  return ['results'=>$out,'state'=>mptr_state(),'scores'=>mptr_results(mptr_week())['scores'],'shields'=>['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')]];
+ });
+}
+add_action('wp_ajax_mp2_live14_spin',function(){
+ nocache_headers();
+ if(!is_user_logged_in()||!check_ajax_referer('mp2_live14','nonce',false))wp_send_json_error(['message'=>'Vui lòng đăng nhập lại.'],403);
+ try{
+  $week=sanitize_text_field(wp_unslash($_POST['week']??''));$request=sanitize_text_field(wp_unslash($_POST['request']??''));$count=filter_var($_POST['count']??null,FILTER_VALIDATE_INT);
+  if(!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$week)||$count===false)throw new RuntimeException('Yêu cầu không hợp lệ.');
+  wp_send_json_success(mp2_live14_play(get_current_user_id(),$week,$count,$request));
+ }catch(Throwable $e){wp_send_json_error(['message'=>$e instanceof RuntimeException?$e->getMessage():'Chưa xử lý được lượt quay.'],400);}
+});
