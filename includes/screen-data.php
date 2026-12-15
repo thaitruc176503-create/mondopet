@@ -94,7 +94,7 @@ function mp2_screen_rank($uid){
 function mp2_screen_read(){
  nocache_headers();
  try{
-  $uid=get_current_user_id();$out=['event_clock'=>mp2_event_clock()];
+  $uid=get_current_user_id();$out=['event_clock'=>mp2_event_clock()];try{$out['live_ready']=mp2_live14_open_status()['ready'];}catch(Throwable $e){$out['live_ready']=false;}
   if($uid&&isset($_POST['private'])&&$_POST['private']==='1'&&check_ajax_referer('mp2_screen','nonce',false))$out['state']=mp2_screen_snapshot();
   try{$out['rank']=mp2_screen_rank($uid);}catch(Throwable $e){}
   try{$out['feed']=mp2_screen_feed();}catch(Throwable $e){}
