@@ -21,3 +21,20 @@ body.mp90-arena.mp2-live-ready{background:#eaf7f0}
 .mp2-live-category,.mp2-live-back{display:block;width:100%;min-height:44px;border:1px solid #d4e9dd;border-radius:12px;margin:6px 0;padding:10px 12px;text-align:left;font:700 14px system-ui;background:#eaf5ed;color:#244c3d;cursor:pointer}
 .mp2-live-back{text-align:center;background:#347b68;color:#fff}
 @media(prefers-color-scheme:dark){body.mp90-arena.mp2-live-ready{background:#18191c}.mp2-live-winners,.mp2-live-menu{background:#252c2b;color:#ecf4ef;border-color:#414e49}.mp2-live-category{background:#34463d;color:#e5f4ea;border-color:#475b50}}
+
+.mp2-live-direct-ready .mp90-hero,.mp2-live-direct-ready .mp90-hall{display:none!important}
+.mp2-live-poster{background:#fff;border:1px solid #d1e4dc;border-radius:18px;padding:8px;margin:8px 0 10px;color:#24483d}
+.mp2-poster-art{position:relative;isolation:isolate;overflow:hidden;border-radius:13px;aspect-ratio:16/9;background:#233e48}
+.mp2-poster-base{display:block;width:100%;height:100%;object-fit:contain}
+.mp2-poster-life{position:absolute;display:block;object-fit:fill;opacity:0;pointer-events:none}
+.mp2-poster-life.mp2-blinking{opacity:1}
+.mp2-dog-breath,.mp2-cat-breath,.mp2-dog-tail,.mp2-cat-tail{animation:mp2-life 4s ease-in-out infinite}.mp2-cat-breath,.mp2-cat-tail{animation-delay:-1.7s}.mp2-dog-tail,.mp2-cat-tail{animation-duration:5.8s}
+.mp2-poster-scores{display:flex;justify-content:space-between;margin:8px 3px 5px;font-size:12px;font-weight:700}.mp2-poster-scores b{font-size:17px;margin-left:4px}.mp2-poster-meter{display:flex;height:7px;border-radius:8px;overflow:hidden;background:#dfeae5}.mp2-poster-meter i:first-child{background:#65bd94}.mp2-poster-meter i:last-child{background:#82ace2}.mp2-poster-meter i{transition:width .4s}
+#mp2-direct-menu{display:block;width:100%;margin-top:8px;padding:9px;border:1px solid #bdd9cd;border-radius:11px;background:#edf7f0;color:#275e4e;font:750 13px system-ui;cursor:pointer}
+.mp2-poster-touch{position:absolute;top:0;bottom:0;width:50%;background:none;border:0;cursor:pointer}.mp2-poster-dog{left:0}.mp2-poster-cat{right:0}
+.mp2-poster-glow{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse,#fff2b17a,transparent 65%)}
+.mp2-cheer .mp2-poster-glow{animation:mp2-cheer .7s ease-out}.mp2-paused .mp2-poster-life{animation-play-state:paused}
+.mp2-live-menu details{border-bottom:1px solid #d8e8df;padding:9px 0}.mp2-live-menu summary{cursor:pointer;font-weight:800}.mp2-live-menu p{font-size:13px;line-height:1.5}.mp2-live-menu a{color:#347b68}.mp2-live-menu button{cursor:pointer}
+@keyframes mp2-life{0%,100%{opacity:0}50%{opacity:1}}@keyframes mp2-cheer{20%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.mp2-poster-life,.mp2-poster-glow{animation:none!important}}
+@media(prefers-color-scheme:dark){.mp2-live-poster{background:#252c2b;color:#eef7f0;border-color:#40504a}}
