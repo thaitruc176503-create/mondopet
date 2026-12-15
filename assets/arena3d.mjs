@@ -48,119 +48,44 @@ async function boot(){
  pc.beginPath();pc.moveTo(32,58);pc.bezierCurveTo(4,35,7,10,28,15);pc.lineTo(33,23);pc.lineTo(40,13);pc.bezierCurveTo(65,13,58,43,32,58);pc.fill();pc.stroke();
  const petalTex=new T.CanvasTexture(petalCanvas);petalTex.colorSpace=T.SRGBColorSpace;
  for(let i=0;i<9;i++){const m=new T.SpriteMaterial({map:petalTex,transparent:true,depthWrite:false,toneMapped:false,opacity:.68});const s=new T.Sprite(m);s.scale.setScalar(.12+(i%3)*.045);s.renderOrder=8;scene.add(s);petals.push(s);}
- // Original layered 2D game art. No cropped photos or procedural 3D machine.
- // Three.js composites the illustrated machine with the existing mascot sprites and arena.
- const machine=group(scene,0,1.66,-1.25);machine.scale.setScalar(.84);
- const W=3.52,H=4.30,AW=520,AH=640,scale=1.5;
- function layer(){const cn=document.createElement('canvas');cn.width=AW*scale;cn.height=AH*scale;const g=cn.getContext('2d');g.scale(scale,scale);g.lineJoin='round';g.lineCap='round';return {cn,g}}
- const back=layer(),front=layer(),artLayer=layer(),g=artLayer.g;
- const outline='#393e63',goldEdge='#9b674d',sageEdge='#365d70';
- function path(g,d,fill,stroke=outline,width=4){const p=new Path2D(d);if(fill){g.fillStyle=fill;g.fill(p)}if(stroke&&width){g.strokeStyle=stroke;g.lineWidth=width;g.stroke(p)}return p}
- function linear(g,x0,y0,x1,y1,stops){const gr=g.createLinearGradient(x0,y0,x1,y1);stops.forEach(([x,v])=>gr.addColorStop(x,v));return gr}
- function radial(g,x,y,r,stops){const gr=g.createRadialGradient(x,y,0,x,y,r);stops.forEach(([x,v])=>gr.addColorStop(x,v));return gr}
- function oval(g,x,y,rx,ry,fill,stroke=null,w=3){g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke()}}
- function rr(g,x,y,w,h,r,fill,stroke=null,lw=4){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}}
- function paw2(g,x,y,s,color){g.save();g.translate(x,y);g.scale(s,s);path(g,'M-17 7 Q-17 -1 -8 -8 Q0 -17 8 -8 Q17 -1 17 7 Q16 17 7 14 Q0 11 -7 14 Q-16 17 -17 7Z',color,null);for(const [a,b,rx,ry] of [[-18,-9,5,7],[-7,-17,5,8],[7,-17,5,8],[18,-9,5,7]])oval(g,a,b,rx,ry,color);g.restore()}
- const globeD='M260 140 C151 140 90 185 81 265 C70 330 109 385 155 407 Q260 437 365 407 C411 385 450 330 439 265 C430 185 369 140 260 140Z';
- function gold(g,y0,y1){return linear(g,0,y0,0,y1,[[0,'#fff6d7'],[.35,'#f9d99a'],[.72,'#dba66b'],[1,'#b97761']])}
- function paintBack(g){
- oval(g,260,607,211,21,'#263b4729');
- // Sculpted arcade cabinet: a rich teal outer shell and ivory center panel.
- path(g,'M149 382 Q125 397 113 439 L72 562 Q60 604 107 608 H413 Q460 604 448 562 L407 439 Q395 397 371 382Z',linear(g,75,400,448,600,[[0,'#d4eee4'],[.30,'#83c4bd'],[.62,'#579baf'],[1,'#465c87']]),sageEdge,5);
- path(g,'M159 394 Q140 420 126 475 L105 555 Q100 576 124 578 H396 Q420 576 415 555 L394 475 Q380 420 361 394Z',linear(g,132,405,402,584,[[0,'#fffaf0'],[.54,'#f4e5dc'],[1,'#d8b8c3']]),'#8c6a55',3);
- path(g,'M105 561 Q260 581 415 561 L421 586 Q420 596 402 598 H118 Q100 596 99 586Z','#668caa',sageEdge,3);
- path(g,'M76 573 Q90 587 124 588 H396 Q430 587 444 573 L448 594 Q450 613 425 616 H95 Q70 613 72 594Z',gold(g,573,618),goldEdge,4);
- path(g,'M86 592 Q260 607 434 592',null,'#ffecae',3);
- // The globe is an intentionally empty painted chamber. Every ball is animated.
- path(g,globeD,radial(g,206,188,277,[[0,'#effdff'],[.36,'#d7e9f9'],[.70,'#a3b6d9'],[1,'#777eaf']]),'#456d89',5);
- oval(g,260,376,141,29,'#3c698b30');
- path(g,'M103 291 C104 226 151 185 218 171',null,'#e7faff',5);
- // Hinged decorative top: left floppy dog ear, right cat ear.
- path(g,'M137 141 Q99 105 109 62 Q119 29 165 47 L211 100Z',linear(g,100,45,208,147,[[0,'#f8e4d1'],[.55,'#d7ac99'],[1,'#ab8291']]),'#764c42',5);
- path(g,'M308 102 Q340 46 394 28 Q417 23 418 51 Q420 95 396 144Z',linear(g,325,38,412,148,[[0,'#fff5e8'],[1,'#d6b9c1']]),outline,5);
- path(g,'M337 98 Q362 61 395 47 Q406 70 389 116Z','#eaa9a8','#bd777b',3);
- path(g,'M135 143 Q140 97 184 78 Q260 48 336 78 Q380 97 385 143 Q260 160 135 143Z',linear(g,142,70,382,152,[[0,'#fff9e9'],[.5,'#f8dcd7'],[1,'#d8a6b4']]),outline,5);
- path(g,'M153 127 Q260 141 367 127',null,'#fff9e9',4);
- // Top medallion is small and clean, leaving the MONDO title legible.
- oval(g,260,64,31,29,gold(g,35,95),goldEdge,4);paw2(g,260,65,.82,'#95592b');
- g.save();g.fillStyle='#414267';g.textAlign='center';g.textBaseline='middle';g.font='900 42px system-ui,sans-serif';g.fillText('MONDO',260,111);g.restore();
- path(g,'M125 142 Q260 160 395 142 L399 157 Q260 178 121 157Z',gold(g,140,177),goldEdge,4);
- path(g,'M137 147 Q260 164 383 147',null,'#fff2b1',3);
- for(let i=0;i<7;i++){const x=140+i*40;path(g,'M'+(x-18)+' 153 L'+(x+18)+' 153 Q'+(x+19)+' 177 '+x+' 179 Q'+(x-19)+' 177 '+(x-18)+' 153Z',i%2?'#e9d7f5':'#8bc8bd','#8b7698',2)}
- for(const s of [-1,1]){g.save();g.translate(260+s*123,145);g.scale(s,1);path(g,'M0 0 Q51 -44 72 -10 Q81 12 29 16 L57 51 L26 37 L8 49Z','#d88dac','#805b87',3);path(g,'M11 3 Q42 -24 53 -12',null,'#ffe2eb',3);g.restore()}
- oval(g,260,64,21,20,'#d284ac','#8b658a',3);paw2(g,260,65,.65,'#fff1bd');
- // Reward opening with real hollow, dark well and a raised catch tray.
- path(g,'M182 579 V537 Q182 474 260 474 Q338 474 338 537 V579Z',gold(g,470,590),goldEdge,4);
- path(g,'M197 576 V539 Q197 489 260 489 Q323 489 323 539 V576Z',radial(g,260,568,100,[[0,'#a16a40'],[.55,'#63433e'],[1,'#382e3d']]),outline,3);
- oval(g,260,569,52,12,'#e5aa5655');
- // Small pet-themed embossed decorations.
- paw2(g,145,491,.70,'#ab839e');paw2(g,375,491,.70,'#ab839e');
- // Hand-painted sakura motifs and small festival enamel badges.
- for(const [x,y,s] of [[130,451,.75],[388,453,.75],[119,554,.48],[400,554,.48]]){g.save();g.translate(x,y);g.scale(s,s);for(let j=0;j<5;j++){g.save();g.rotate(j*Math.PI*2/5);oval(g,0,-9,6,10,'#eeb2c5','#c784a4',1.7);g.restore()}oval(g,0,0,3.5,3.5,'#fff1bc');g.restore();}
- path(g,'M115 552 Q133 529 159 537 M405 552 Q387 529 361 537',null,'#8daeb2',2.6);
- for(const x of [131,389]){oval(g,x,531,6,6,'#ffe7ab','#ac7746',2);path(g,'M'+x+' 515 l-9 16 9 16 9-16Z','#b0a1e2','#806c9b',2);}
+ // Anime illustration, cut along the actual silhouette and placed on the rear steps.
+ const illustration=await new T.TextureLoader().loadAsync('https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-anime-reference-art.png');
+ const source=illustration.image;
+ function cutArt(x,y,w,h,polygon){
+ const cn=document.createElement('canvas');cn.width=w*2;cn.height=h*2;const g=cn.getContext('2d');g.scale(2,2);g.translate(-x,-y);
+ g.beginPath();polygon.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));g.closePath();g.clip();g.drawImage(source,0,0,928,1648);return cn;
  }
- paintBack(back.g);
- function paintFront(g){
- // Transparent highlights deliberately sit above the moving capsule sprites.
- g.save();g.clip(new Path2D(globeD));path(g,'M105 263 C114 221 145 194 175 181 L197 193 C158 211 134 240 125 277 Q114 289 105 263Z','#ffffff96',null);path(g,'M144 304 Q132 331 149 350',null,'#ffffff70',7);path(g,'M385 198 Q430 233 430 278',null,'#eefbff76',4);g.restore();
- path(g,globeD,null,'#477a95',4);
- path(g,'M128 389 Q260 419 392 389 L391 410 Q260 443 129 410Z',gold(g,389,438),goldEdge,4);
- path(g,'M142 398 Q260 425 378 398',null,'#fff0b0',3);
- // Mount for the rotating crank, painted independently of the handle.
- oval(g,260,444,39,38,'#a96134',goldEdge,4);oval(g,260,441,34,34,gold(g,406,476),goldEdge,3);
- // Tray front lip remains in front of the exiting capsule.
- path(g,'M177 577 Q260 590 343 577 L340 598 Q260 612 180 598Z',gold(g,577,605),goldEdge,4);
- path(g,'M188 583 Q260 593 332 583',null,'#fff4bc',3);
- paw2(g,260,592,.40,'#98632f');
+ const machineArt=cutArt(321,327,288,405,[[359,414],[355,383],[359,353],[370,345],[393,351],[429,374],[433,365],[422,350],[432,339],[445,342],[461,327],[473,339],[491,338],[503,350],[492,372],[498,377],[530,353],[552,347],[563,349],[569,367],[568,401],[583,430],[595,464],[596,509],[588,535],[574,551],[597,548],[586,567],[591,580],[574,596],[578,610],[568,620],[574,637],[586,649],[586,676],[607,687],[603,700],[565,706],[554,713],[542,726],[388,731],[380,710],[328,701],[324,688],[343,680],[341,656],[349,637],[354,622],[339,604],[340,590],[326,575],[325,552],[340,558],[332,535],[329,499],[333,462],[345,435]]);
+ const machine=group(scene,0,.98,-1.25);
+ const W=2.65,H=W*405/288,artTex=new T.CanvasTexture(machineArt);artTex.colorSpace=T.SRGBColorSpace;artTex.minFilter=T.LinearFilter;artTex.magFilter=T.LinearFilter;
+ const plate=mesh(machine,new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:artTex,transparent:true,alphaTest:.02,depthWrite:false,toneMapped:false}),0,H/2,0);plate.castShadow=false;plate.receiveShadow=false;plate.renderOrder=1;
+ // Overlay only the glass chamber during the mix. No replacement of cabinet artwork.
+ const mixLayer=document.createElement('canvas');mixLayer.width=576;mixLayer.height=810;const g=mixLayer.getContext('2d');g.scale(2,2);
+ const mixTex=new T.CanvasTexture(mixLayer);mixTex.colorSpace=T.SRGBColorSpace;mixTex.generateMipmaps=false;mixTex.minFilter=T.LinearFilter;
+ const moving=mesh(machine,new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:mixTex,transparent:true,depthWrite:false,toneMapped:false}),0,H/2,.015);moving.renderOrder=2;moving.castShadow=false;moving.visible=false;
+ const colors=['#f5a8d6','#8cd8ff','#f6cc71','#bca5ed','#9edbb6','#ffbd9f'];
+ function orb(x,y,r,color,angle=0,half='both'){
+ g.save();g.translate(x,y);g.rotate(angle);
+ if(half!=='top'){const grad=g.createLinearGradient(-r,0,r,r);grad.addColorStop(0,'#fff4d9');grad.addColorStop(.22,color);grad.addColorStop(1,'#7865ad');g.beginPath();g.arc(0,0,r,0,Math.PI);g.closePath();g.fillStyle=grad;g.fill();g.strokeStyle='#fff0cf';g.lineWidth=1.6;g.stroke();}
+ if(half!=='bottom'){const grad=g.createRadialGradient(-r*.35,-r*.65,0,0,0,r);grad.addColorStop(0,'#ffffffed');grad.addColorStop(.45,'#dbeeff42');grad.addColorStop(1,'#a4c9f0ba');g.beginPath();g.arc(0,0,r,Math.PI,Math.PI*2);g.closePath();g.fillStyle=grad;g.fill();g.strokeStyle='#fff1e9';g.lineWidth=1.6;g.stroke();g.beginPath();g.ellipse(-r*.35,-r*.48,r*.24,r*.10,-.5,0,Math.PI*2);g.fillStyle='#fff';g.fill();}
+ g.beginPath();g.moveTo(-r,0);g.lineTo(r,0);g.strokeStyle='#ffe7a8';g.lineWidth=2;g.stroke();g.restore();
  }
- paintFront(front.g);
- // Transparent toy capsules: clear polycarbonate lid, tinted molded base and snap-fit rim.
- const paletteColors=[['#fff0ae','#f2bd62','#b48254'],['#c8edff','#78b9e1','#4c77b2'],['#d0f6d9','#79c4ad','#427e83'],['#ffe1e8','#e992b3','#b36b9c'],['#eee1ff','#b6a1e8','#7966ae'],['#ffe3c8','#eca182','#b77768']];
- function capHalf(g,x,y,r,color,upper,angle=0){
- g.save();g.translate(x,y);g.rotate(angle);g.scale(1,.92);const [light,mid,dark]=color;
- const d=upper?'M '+(-r)+' 0 A '+r+' '+r+' 0 0 1 '+r+' 0 Z':'M '+(-r)+' 0 A '+r+' '+r+' 0 0 0 '+r+' 0 Z';
- if(upper){
- // A folded surprise insert is visible through the clear shell, not the actual server reward.
- g.save();g.clip(new Path2D(d));
- g.save();g.translate(r*.08,-r*.27);g.rotate(-.23);path(g,'M0 '+(-r*.48)+' L'+r*.11+' '+(-r*.18)+' L'+r*.43+' '+(-r*.16)+' L'+r*.18+' '+r*.03+' L'+r*.27+' '+r*.31+' L0 '+r*.15+' L'+(-r*.27)+' '+r*.31+' L'+(-r*.18)+' '+r*.03+' L'+(-r*.43)+' '+(-r*.16)+' L'+(-r*.11)+' '+(-r*.18)+' Z','#fff1bdc9','#d4aa728a',Math.max(1,r*.04));g.restore();
- const glass=linear(g,-r,-r,r,0,[[0,'#ffffffb8'],[.30,'#e4f8ff32'],[.64,'#c4e7f52a'],[1,'#8bb8d77a']]);
- path(g,d,glass,null);g.restore();
- path(g,d,null,'#537c9d',Math.max(1.5,r*.055));
- path(g,'M '+(-r*.81)+' '+(-r*.25)+' Q '+(-r*.65)+' '+(-r*.78)+' '+(-r*.19)+' '+(-r*.84),null,'#ffffffe8',Math.max(2,r*.10));
- oval(g,r*.04,-r*.81,r*.10,r*.045,'#fffdf8db');
- path(g,'M '+r*.70+' '+(-r*.48)+' Q '+r*.88+' '+(-r*.26)+' '+r*.84+' '+(-r*.08),null,'#c9efff9e',Math.max(1,r*.04));
- }else{
- const gr=linear(g,-r,-r*.05,r*.8,r,[[0,light],[.20,mid],[.63,mid],[1,dark]]);
- path(g,d,gr,dark,Math.max(1.5,r*.06));
- path(g,'M '+(-r*.73)+' '+r*.39+' Q '+(-r*.38)+' '+r*.83+' '+r*.22+' '+r*.81,null,light,Math.max(1.4,r*.05));
- paw2(g,0,r*.47,r*.017,'#fff6dcde');
- }
- // Both halves have their own rim, so they still look finished when separated.
- rr(g,-r,-r*.055,r*2,r*.15,r*.065,upper?'#eaf9ffb8':light,upper?'#759ab4':dark,Math.max(1,r*.035));
- path(g,'M '+(-r*.84)+' '+(-r*.015)+' L '+r*.84+' '+(-r*.015),null,'#ffffffc9',Math.max(1,r*.035));
- g.restore();}
- function capsule2(g,x,y,r,color,angle=0){
- g.save();g.translate(x,y);g.rotate(angle);oval(g,r*.04,r*.11,r*.99,r*.95,'#21496220');g.restore();
- capHalf(g,x,y,r,color,true,angle);capHalf(g,x,y,r,color,false,angle);}
- const homes=[[155,335,38],[229,351,40],[306,348,40],[374,322,34],[187,267,37],[265,276,40],[345,254,38],[252,209,32]];
- const artTex=new T.CanvasTexture(artLayer.cn);artTex.colorSpace=T.SRGBColorSpace;artTex.minFilter=T.LinearFilter;artTex.magFilter=T.LinearFilter;artTex.generateMipmaps=false;
- const plate=mesh(machine,new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:artTex,transparent:true,alphaTest:.02,depthWrite:true,toneMapped:false}),0,H/2,0);plate.castShadow=false;plate.receiveShadow=false;plate.renderOrder=1;
- let paintedKey='';
  function drawMachine(mix,drop,opening,p,type,reduced){
- const key=mix||drop||opening?'moving':'idle';if(key==='idle'&&paintedKey==='idle')return;paintedKey=key;
- g.clearRect(0,0,AW,AH);g.drawImage(back.cn,0,0,AW,AH);
- g.save();g.clip(new Path2D(globeD));
- for(let i=0;i<homes.length;i++){const [hx,hy,r]=homes[i],a=i*2.39996+p*Math.PI*2.15,blend=mix&&!reduced?Math.sin(Math.PI*p):0,x=hx*(1-blend)+(260+Math.cos(a)*126)*blend,y=hy*(1-blend)+(282+Math.sin(a)*77)*blend;capsule2(g,x,y,r,paletteColors[i%6],(i%2?.28:-.22)+blend*a);}
- g.restore();
- // Handle rotates around its own center; the machine's art never changes shape.
- g.save();g.translate(260,441);g.rotate(mix&&!reduced?-p*Math.PI*2:0);rr(g,-10,-10,79,20,9,gold(g,-10,10),goldEdge,3);oval(g,68,0,15,15,radial(g,63,-6,22,[[0,'#d5f2bd'],[.5,'#71b79a'],[1,'#397d68']]),sageEdge,3);g.restore();
- // Collect and open a single capsule in the tray. Keep the tray lip above it.
- const color=paletteColors[({points:0,extra_spin:1,shield:2,voucher:3,steal:4,attack:5,gift:0})[type]??0];
- if(drop){const bounce=Math.sin(Math.PI*p)*26;capsule2(g,260,548-bounce,34,color,p*Math.PI*2);}
- if(opening){const a=reduced?1:p;capHalf(g,260-44*a,548-74*a,34,color,true,-a*.9);capHalf(g,260+37*a,548+15*a,34,color,false,a*.7);}
- g.drawImage(front.cn,0,0,AW,AH);oval(g,260,441,25,25,gold(g,417,466),goldEdge,3);paw2(g,260,441,.70,'#a3632c');artTex.needsUpdate=true;
+ moving.visible=mix||drop||opening;if(!moving.visible)return;g.clearRect(0,0,288,405);
+ if(mix){g.save();g.beginPath();g.ellipse(143,161,120,83,0,0,Math.PI*2);g.clip();
+ const glow=g.createRadialGradient(128,110,7,143,161,130);glow.addColorStop(0,'#cedaff');glow.addColorStop(.42,'#7b80b8');glow.addColorStop(1,'#423a78');g.fillStyle=glow;g.fillRect(15,73,257,183);
+ for(let i=0;i<8;i++){const a=i*2.39996+p*Math.PI*2*(reduced?0:1.3),rx=65+(i%3)*11,ry=36+(i%2)*12;orb(143+Math.cos(a)*rx,166+Math.sin(a)*ry,18+(i%3)*2,colors[i%6],a);}
+ g.beginPath();g.ellipse(143,161,120,83,0,0,Math.PI*2);g.strokeStyle='#fff3d4';g.lineWidth=2;g.stroke();g.restore();}
+ const color=colors[({points:2,extra_spin:1,shield:4,voucher:0,steal:3,attack:5,gift:2})[type]??0];
+ if(drop)orb(143,333-Math.sin(p*Math.PI)*17,17,color,p*Math.PI*2);
+ if(opening){orb(143-p*24,332-p*36,17,color,-p*.8,'top');orb(143+p*22,332+p*8,17,color,p*.7,'bottom');}
+ mixTex.needsUpdate=true;
  }
+ // The foreground fans are full-body figures from the reference, facing the fight.
+ const senArt=[
+ cutArt(0,955,205,374,[[0,1030],[31,1006],[47,986],[77,980],[90,972],[119,984],[132,1005],[143,999],[150,970],[158,959],[168,963],[168,975],[150,1022],[168,1039],[187,1019],[192,990],[200,989],[204,1000],[195,1034],[184,1058],[168,1068],[158,1099],[173,1134],[189,1168],[197,1185],[192,1203],[176,1226],[169,1248],[181,1260],[195,1274],[198,1294],[183,1309],[145,1311],[117,1303],[115,1287],[132,1255],[141,1226],[153,1194],[137,1184],[113,1197],[91,1226],[67,1256],[57,1277],[66,1294],[67,1309],[40,1323],[14,1321],[3,1314],[9,1297],[26,1273],[35,1241],[54,1205],[58,1189],[40,1182],[18,1175],[0,1156],[7,1128],[0,1106],[8,1089],[0,1071]]),
+ cutArt(680,985,248,353,[[728,1029],[735,1007],[744,1003],[750,1010],[745,1029],[742,1048],[758,1048],[769,1027],[784,1013],[809,1003],[829,1008],[841,997],[854,1012],[867,1011],[875,1026],[888,1031],[902,1037],[920,1018],[928,1015],[928,1115],[919,1135],[901,1148],[898,1170],[882,1180],[861,1176],[857,1194],[837,1208],[839,1228],[861,1250],[878,1259],[896,1278],[908,1296],[901,1316],[883,1330],[867,1327],[858,1314],[850,1297],[835,1286],[805,1260],[786,1239],[784,1213],[777,1220],[758,1244],[751,1277],[749,1300],[759,1320],[748,1335],[706,1335],[686,1327],[686,1313],[699,1294],[712,1260],[723,1225],[737,1193],[727,1178],[746,1154],[736,1138],[746,1109],[727,1096],[718,1081],[720,1061]])
+ ].map(cn=>cn.toDataURL('image/png'));
  // Real Three.js scene with illustrated, independent mascot animation frames.
  const atlas=await new T.TextureLoader().loadAsync('https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-boss-facing-anime.png');
  atlas.colorSpace=T.SRGBColorSpace;atlas.generateMipmaps=false;atlas.minFilter=T.LinearFilter;atlas.magFilter=T.LinearFilter;
@@ -190,7 +115,7 @@ async function boot(){
  const dog=pet('dog',-1.79,1.95),cat=pet('cat',1.79,1.95),pets={dog,cat};
  // Independent human fan sprites. A simulated audience, never a fake live-user count.
  const fans=document.createElement('div');fans.className='mp2-anime-fans';fans.setAttribute('aria-hidden','true');
- for(let team=0;team<2;team++){const stand=document.createElement('div');stand.className='mp2-anime-stand '+(team?'cat':'dog');for(let i=0;i<4;i++){const person=document.createElement('i');person.className='mp2-anime-sen';person.style.setProperty('--col',i*100/3+'%');person.style.setProperty('--row',team?'100%':'0%');person.style.setProperty('--delay',-(i*.19+team*.13)+'s');person.style.setProperty('--lean',(i%2?1:-1)*5+'deg');person.style.setProperty('--index',String(i));stand.append(person)}fans.append(stand)}
+ for(let team=0;team<2;team++){const stand=document.createElement('div');stand.className='mp2-anime-stand '+(team?'cat':'dog');for(let i=0;i<3;i++){const person=document.createElement('i');person.className='mp2-anime-sen fullbody';person.style.backgroundImage='url("'+senArt[team]+'")';person.style.setProperty('--delay',-(i*.19+team*.13)+'s');person.style.setProperty('--lean',(i%2?1:-1)*3+'deg');stand.append(person)}fans.append(stand)}
  host.prepend(fans);
  // Manga symbol layer uses vector typography rather than modifying the approved pet art.
  const skill=document.createElement('div');skill.className='mp2-team-skill';skill.setAttribute('aria-hidden','true');skill.innerHTML='<i></i><i></i><i></i><b></b>';host.append(skill);
@@ -222,7 +147,7 @@ async function boot(){
  document.addEventListener('mp2:3d',event);
  function resize(){
   const w=mount.clientWidth||host.clientWidth||320,h=mount.clientHeight||450;
-  renderer.setSize(w,h,false);const ratio=w/h,view=Math.max(7.4,6.05/ratio);
+  renderer.setSize(w,h,false);const ratio=w/h,view=Math.max(5.9,6.05/ratio);
   camera.left=-view*ratio/2;camera.right=view*ratio/2;camera.top=view/2;camera.bottom=-view/2;camera.updateProjectionMatrix();
  }
  function pose(p,t,progress,kind,actor,target,blocked){
@@ -275,7 +200,7 @@ async function boot(){
   for(let i=0;i<coins.length;i++){const c=coins[i],p=Math.max(0,Math.min(1,ap*1.4-i*.08));c.visible=kind==='steal'&&!action.blocked&&ap<.95;c.position.set(T.MathUtils.lerp(target.baseX,actor.baseX,p),1.1+Math.sin(p*Math.PI)*1.4+i*.07,2.0+i*.045);c.rotation.y=t*6+i}
   for(let i=0;i<petals.length;i++){const s=petals[i],u=(t*.075+i*.137)%1;s.visible=!reduced;s.position.set(-3.4+i*.81+Math.sin(t*.65+i)*.30,5.4-u*5.9,2.6);s.material.rotation=t*.8+i;s.material.opacity=.45+.25*Math.sin(u*Math.PI);}
   const visual=opening?'reveal':mix?'mix':teasing?'tease':kind;if(host.dataset.animeAction!==visual)host.dataset.animeAction=visual;
-  const shake=!reduced&&['attack','combo'].includes(kind)&&ap>.3&&ap<.65?Math.sin(t*42)*.060:0;camera.position.set(shake,4.0,14);camera.lookAt(0,2.65,.15);machine.quaternion.copy(camera.quaternion);renderer.render(scene,camera);
+  const shake=!reduced&&['attack','combo'].includes(kind)&&ap>.3&&ap<.65?Math.sin(t*42)*.060:0;camera.position.set(shake,4.0,14);camera.lookAt(0,2.25,.15);machine.quaternion.copy(camera.quaternion);renderer.render(scene,camera);
  }
  function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(document.hidden||now-last<(reduced?85:32))return;last=now;try{render(now)}catch(e){fallback()}}
  const ro=new ResizeObserver(resize);ro.observe(mount);
