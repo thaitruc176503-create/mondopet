@@ -2,10 +2,13 @@
 /**
  * Plugin Name: MondoPlay Core 2.0
  * Description: Isolated MondoPlay replacement screen; no live reward mutations.
- * Version: 2.0.6-rewards
+ * Version: 2.0.7-live14
  */
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/wheel.php';
+// Owner-authorized cutover; server health and transactional checks still fail closed.
+define('MONDOPLAY_LIVE14_REQUESTED',true);
+require_once __DIR__ . '/includes/live14-ledger.php';
 require_once __DIR__ . '/includes/missions-v2.php';
 require_once __DIR__ . '/includes/shared-missions.php';
 require_once __DIR__ . '/includes/screen-data.php';
