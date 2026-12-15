@@ -27,32 +27,47 @@ function choreo(team,a,p,phase,t,reduced=false){
 }
 if(host)boot().catch(()=>{host.querySelector('.mp2-3d-host')?.remove();host.classList.remove('mp2-rebuilt');document.documentElement.classList.remove('mp2-webgl')});
 async function boot(){
- const [bg,cab,pets,sen]=await Promise.all([load('mondoplay-anime-festival-arena-1024x1024.png'),load('mondoplay-fantasy-gacha-cabinet-768x1024.png'),load('mondoplay-balanced-boss-atlas.png'),load('mondoplay-anime-sen-1024x512.png').catch(()=>null)]);
+ const [bg,cab,pets,sen,caps]=await Promise.all([load('mondoplay-anime-festival-arena-1024x1024.png'),load('mondoplay-royal-gacha-empty-768x1024.png'),load('mondoplay-balanced-boss-atlas.png'),load('mondoplay-anime-sen-1024x512.png').catch(()=>null),load('mondoplay-royal-capsules.png')]);
  const mount=document.createElement('div'),cv=document.createElement('canvas'),g=cv.getContext('2d',{alpha:false});if(!g)throw Error('Canvas unavailable');mount.className='mp2-3d-host';cv.setAttribute('role','img');cv.setAttribute('aria-label','Laiky và Mơ đối diện nhau trong sân Gacha');mount.append(cv);host.prepend(mount);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let action={kind:'idle',team:'dog',start:0,ms:1},phase={kind:'idle',start:0,ms:1,type:'points'},raf=0,alive=true,lastFrame=0,nextTease=performance.now()+17000,teaseTeam='cat';
- const colors={dog:'#59b9f1',cat:'#ed80b9'},pal=[['#fff0bf','#efb34c','#b56e36'],['#c9ecff','#64b2e2','#5268ad'],['#ffd4e8','#e887bc','#a858a0'],['#dfd0ff','#a78be6','#6c62af'],['#cff5e1','#74c4a8','#3b9185']];
- const balls=[[174,151,15],[204,161,16],[237,151,15],[186,127,15],[220,129,15],[206,102,13]];
+ const colors={dog:'#59b9f1',cat:'#ed80b9'};
+ // Six original jewel illustrations, eighteen persistent decorative balls. Color is not a prize probability.
+ const balls=[[185,112,10],[210,105,11],[234,113,10],[171,131,11],[195,128,13],[220,128,13],[246,132,11],[159,150,11],[184,151,13],[210,151,14],[236,151,13],[258,150,10],[174,165,13],[198,168,14],[225,168,14],[248,165,12],[205,119,10],[235,142,10]];
+ const capsuleCell=caps.width/6;
  const frames={dog:{from:0,to:0,at:0},cat:{from:0,to:0,at:0}};
  function oval(x,y,rx,ry,fill){g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fillStyle=fill;g.fill()}
  function shade(x,y,rx,ry){g.save();g.translate(x,y);g.scale(1,ry/rx);const p=g.createRadialGradient(0,0,2,0,0,rx);p.addColorStop(0,'#47303b60');p.addColorStop(.6,'#47303b32');p.addColorStop(1,'#47303b00');oval(0,0,rx,rx,p);g.restore()}
  function round(x,y,w,h,r,fill,edge){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();if(edge){g.strokeStyle=edge;g.lineWidth=1.4;g.stroke()}}
  function label(text,x,y,color='#303956',size=13){g.font='800 '+size+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.fillText(text,x,y)}
  function cover(img){const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;g.drawImage(img,(W-w)/2,(H-h)/2,w,h)}
- function cap(x,y,r,col,rot=0,part='both'){
-  g.save();g.translate(x,y);g.rotate(rot);const [light,mid,dark]=col;
-  if(part!=='top'){const b=g.createLinearGradient(-r,0,r,r);b.addColorStop(0,light);b.addColorStop(.4,mid);b.addColorStop(1,dark);g.beginPath();g.arc(0,0,r,0,Math.PI);g.closePath();g.fillStyle=b;g.fill();g.strokeStyle=light;g.lineWidth=1.1;g.stroke()}
-  if(part!=='bottom'){const b=g.createRadialGradient(-r*.36,-r*.64,0,0,0,r);b.addColorStop(0,'#ffffffec');b.addColorStop(.37,'#d5eaff45');b.addColorStop(1,'#96b5e5c4');g.beginPath();g.arc(0,0,r,Math.PI,TAU);g.closePath();g.fillStyle=b;g.fill();g.strokeStyle='#e8f4ff';g.lineWidth=1.2;g.stroke();g.save();g.rotate(-.6);oval(0,-r*.62,r*.21,r*.075,'#fff');g.restore()}
-  g.strokeStyle='#ffe3a4';g.lineWidth=1.4;g.beginPath();g.moveTo(-r,0);g.lineTo(r,0);g.stroke();g.restore()
+ function cap(x,y,r,index,rot=0,part='both'){
+  g.save();g.translate(x,y);g.rotate(rot);const sourceX=(index%6)*capsuleCell,sh=caps.height,split=sh*.56,size=r*2;
+  if(part==='both'){g.drawImage(caps,sourceX,0,capsuleCell,sh,-r,-r,size,size);}
+  else if(part==='top'){g.drawImage(caps,sourceX,0,capsuleCell,split,-r,-r,size,size*.56);}
+  else{g.drawImage(caps,sourceX,split,capsuleCell,sh-split,-r,-r+size*.56,size,size*.44);}
+  g.restore();
+ }
+ function glass(){
+  g.beginPath();g.moveTo(168,91);g.quadraticCurveTo(210,80,251,91);g.bezierCurveTo(279,104,291,140,270,166);g.quadraticCurveTo(253,175,210,174);g.quadraticCurveTo(167,175,150,166);g.bezierCurveTo(129,140,140,104,168,91);g.closePath();
  }
  function machine(t,p,kind,type){
-  shade(210,269,77,8);g.drawImage(cab,123,44,174,232);
-  g.save();g.beginPath();g.ellipse(208,139,49,39,0,0,TAU);g.clip();
-  for(let i=0;i<balls.length;i++){const [x,y,r]=balls[i],ang=i*2.4+p*TAU,blend=kind==='mix'&&!reduced?bell(p):0;cap(x+(208+Math.cos(ang)*31-x)*blend,y+(138+Math.sin(ang)*22-y)*blend,r*.80,pal[i%pal.length],i*.17+blend*ang)}g.restore();
-  g.save();g.translate(176,113);g.rotate(.32);oval(0,0,3,12,'#ffffffa0');g.restore();
-  const col=pal[({points:0,extra_spin:1,shield:4,voucher:2,steal:3,attack:2,gift:0})[type]??0];
-  if(kind==='drop')cap(208,233-bell(p)*13,10,col,p*TAU);
-  if(kind==='open'){cap(208-15*p,233-22*p,10,col,-p,'top');cap(208+13*p,233+3*p,10,col,p*.7,'bottom')}
+  shade(210,291,91,8);g.drawImage(cab,107,20,206,275);
+  const moving=kind==='mix'&&!reduced,blend=moving?Math.sin(Math.PI*p):0;
+  const positions=balls.map(([x,y,r],i)=>{
+   const theta=i*2.399963+p*TAU*1.65,rx=32+(i%4)*6,ry=21+(i%3)*6;
+   const sway=reduced?0:Math.sin(t*1.5+i*1.9)*.65;
+   return {i,x:x+(210+Math.cos(theta)*rx-x)*blend,y:y+(138+Math.sin(theta)*ry-y)*blend+sway,r:r*1.12*(1+.06*blend*Math.sin(theta)),rot:.13*Math.sin(i*3.7)+blend*theta};
+  }).sort((a,b)=>a.y-b.y);
+  g.save();glass();g.clip();
+  for(const q of positions){cap(q.x,q.y,q.r,q.i,q.rot);}
+  // Keep glass reflections above the same capsule art in idle and motion.
+  g.save();g.globalAlpha=.30;g.strokeStyle='#fff9f5';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(153,117);g.quadraticCurveTo(158,101,169,98);g.stroke();g.beginPath();g.moveTo(273,119);g.quadraticCurveTo(278,136,271,150);g.stroke();g.restore();
+  g.restore();
+  // Decorative capsule color only. Reward comes from the existing server ledger.
+  const color=({points:3,extra_spin:1,shield:4,voucher:0,steal:2,attack:5,gift:3})[type]??0;
+  if(kind==='drop'){const q=clamp((p-.22)/.78);if(p>=.22)cap(207,233-12*Math.sin(Math.PI*q),13,color,reduced?0:q*TAU);}
+  if(kind==='open'){const q=reduced?1:ease(p);cap(207-14*q,236-26*q,13,color,-q*.45,'top');cap(207+13*q,236+4*q,13,color,q*.30,'bottom');}
  }
  function audience(t,mode,winner){
   if(!sen)return;
