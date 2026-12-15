@@ -24,6 +24,7 @@ jobs:
           php -l mondoplay-v2/includes/live14-ledger.php
           php -l mondoplay-v2/includes/reward-readiness.php
           php mondoplay-v2/tests/odds-exhaustive.php
+          php mondoplay-v2/tests/score-query-public-test.php
           php mondoplay-v2/tests/shared-missions-test.php
       - name: Validate browser JavaScript
         run: |
