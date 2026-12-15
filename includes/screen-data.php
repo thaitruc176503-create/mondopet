@@ -104,3 +104,20 @@ function mp2_screen_read(){
 }
 add_action('wp_ajax_mp2_screen_read','mp2_screen_read');
 add_action('wp_ajax_nopriv_mp2_screen_read','mp2_screen_read');
+
+/* Giftcode uses the existing Seller Center campaign, limit and reward ledger.
+ * Giftcodes are separate from daily and weekly mission caps. */
+function mp2_screen_giftcode_redeem(){
+ nocache_headers();
+ if(!is_user_logged_in()||!check_ajax_referer('mp2_screen','nonce',false))wp_send_json_error(['message'=>'Đăng nhập lại để nhập Giftcode.'],403);
+ try{
+  if(!function_exists('mpg_redeem')||!function_exists('mptr_lock'))throw new RuntimeException('Giftcode chưa sẵn sàng.');
+  $raw=wp_unslash($_POST['code']??'');
+  if(!is_string($raw)||strlen($raw)>64)throw new RuntimeException('Code không hợp lệ.');
+  $uid=get_current_user_id();
+  $result=mptr_lock(static function()use($uid,$raw){return mpg_redeem($uid,$raw);});
+  $out=['result'=>$result];try{$out['state']=mp2_screen_snapshot();}catch(Throwable $e){}
+  wp_send_json_success($out);
+ }catch(Throwable $e){wp_send_json_error(['message'=>$e instanceof RuntimeException?$e->getMessage():'Chưa xác nhận được Giftcode. Kiểm tra số lượt và thử lại.'],400);}
+}
+add_action('wp_ajax_mp2_giftcode','mp2_screen_giftcode_redeem');
