@@ -25,9 +25,16 @@ function choreo(team,a,p,phase,t,reduced=false){
  else if(['points','energy','gift'].includes(a.kind)){if(own){frame=p<.5?1:7;y-=b*(a.kind==='gift'?22:13)}else if(a.kind==='gift'&&p>.5)frame=1}
  return {x,y,frame,tilt,scale,alpha};
 }
-if(host)boot().catch(()=>{host.querySelector('.mp2-3d-host')?.remove();host.classList.remove('mp2-rebuilt');document.documentElement.classList.remove('mp2-webgl')});
+function rendererStatus(ready){
+ if(!host)return;
+ const status=document.querySelector('#mp2-render-status'),retry=document.querySelector('#mp2-render-retry');
+ if(ready){host.dataset.renderer='canvas2d-balanced';if(status)status.hidden=true}
+ else{delete host.dataset.renderer;if(status){status.hidden=false;status.querySelector('span').textContent='Sân đấu chưa tải được. Lượt và quà của bạn vẫn được giữ.'}if(retry)retry.hidden=false}
+ document.dispatchEvent(new CustomEvent('mp2:renderer',{detail:{ready}}));
+}
+if(host)boot().catch(()=>{host.querySelector('.mp2-3d-host')?.remove();host.classList.remove('mp2-rebuilt');document.documentElement.classList.remove('mp2-webgl');rendererStatus(false)});
 async function boot(){
- const [bg,cab,pets,sen,caps]=await Promise.all([load('mondoplay-anime-festival-arena-1024x1024.png'),load('mondoplay-royal-gacha-empty-768x1024.png'),load('mondoplay-balanced-boss-atlas.png'),load('mondoplay-sen-fullbody.png').catch(()=>null),load('mondoplay-royal-capsules.png')]);
+ const [bg,cab,pets,sen,caps]=await Promise.all([load('mondoplay-anime-festival-arena-1024x1024.png'),load('mondoplay-royal-gacha-empty-768x1024.png'),load('mondoplay-balanced-boss-atlas.png'),load('mondoplay-sen-fullbody.png'),load('mondoplay-royal-capsules.png')]);
  const mount=document.createElement('div'),cv=document.createElement('canvas'),g=cv.getContext('2d',{alpha:false});if(!g)throw Error('Canvas unavailable');mount.className='mp2-3d-host';cv.setAttribute('role','img');cv.setAttribute('aria-label','Laiky và Mơ đối diện nhau trong sân Gacha');mount.append(cv);host.prepend(mount);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const overlay=document.createElement('canvas');overlay.className='mp2-vfx-overlay';overlay.setAttribute('aria-hidden','true');mount.append(overlay);const vg=overlay.getContext('2d');if(!vg)throw Error('VFX canvas unavailable');
@@ -182,8 +189,8 @@ async function boot(){
  }
  function event(e){const d=e.detail||{},now=performance.now();nextTease=now+17000;if(d.phase){fxCrack=false;phase={kind:d.phase,start:now,ms:Math.max(1,Number(d.ms)||500),type:d.type||'points'};return}const team=d.team==='cat'?'cat':'dog',kind=d.kind||'idle',blocked=!!d.blocked;fxHit=false;fxWin=false;if(kind!=='idle'&&kind!=='tease'){cheerTeam=blocked?(team==='dog'?'cat':'dog'):team;cheerUntil=now+1500;}action={kind,team,blocked,rewardId:d.rewardId||'',amount:d.amount,attackAmount:d.attackAmount,stealAmount:d.stealAmount,start:now,ms:Math.max(1,Number(d.ms)||1000),skill:pick(blocked?(team==='dog'?'cat':'dog'):team,blocked?'shield':kind),attackSkill:blocked?pick(team,kind):null};if(['attack','steal','combo','shield','gift','points','energy'].includes(kind))window.MP2Audio?.cheer?.(kind==='gift'||kind==='combo')}
  function tap(e){if(reduced||performance.now()<action.start+action.ms||performance.now()<phase.start+phase.ms||document.querySelector('#mp2-panel[open]'))return;const rect=cv.getBoundingClientRect(),x=((e.clientX-rect.left)/rect.width*cv.width-viewX)/viewScale,y=((e.clientY-rect.top)/rect.height*cv.height-viewY)/viewScale;if(y<252||y>405||x>176&&x<244)return;const team=x<210?'dog':'cat';action={kind:'tease',team,start:performance.now(),ms:1800};nextTease=performance.now()+18000;window.MP2Audio?.play?.(team)}
- function stop(){if(!alive)return;alive=false;visibilityObserver?.disconnect();sizeObserver?.disconnect();cancelAnimationFrame(raf);document.removeEventListener('mp2:3d',event);cv.removeEventListener('click',tap);mount.remove();host.classList.remove('mp2-rebuilt');document.documentElement.classList.remove('mp2-webgl');delete host.dataset.renderer}
+ function stop(){if(!alive)return;alive=false;visibilityObserver?.disconnect();sizeObserver?.disconnect();cancelAnimationFrame(raf);document.removeEventListener('mp2:3d',event);cv.removeEventListener('click',tap);mount.remove();host.classList.remove('mp2-rebuilt');document.documentElement.classList.remove('mp2-webgl');rendererStatus(false)}
  let onScreen=true;const visibilityObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{onScreen=entries.some(e=>e.isIntersecting)},{rootMargin:'80px'}):null;visibilityObserver?.observe(mount);
  function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(document.hidden||!onScreen)return;const gap=now-lastFrame;if(gap<(reduced?100:quality<.8?30:14))return;if(lastFrame&&gap>25&&gap<120)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);if(slowFrames>35)quality=.65;lastFrame=now;try{render(now)}catch(e){stop()}}
- const sizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(alive)resize()}):null;sizeObserver?.observe(mount);document.addEventListener('mp2:3d',event);cv.addEventListener('click',tap);window.addEventListener('pagehide',e=>{if(!e.persisted)stop()},{once:true});host.classList.add('mp2-rebuilt');document.documentElement.classList.add('mp2-webgl');resize();host.dataset.renderer='canvas2d-balanced';raf=requestAnimationFrame(loop)
+ const sizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(alive)resize()}):null;sizeObserver?.observe(mount);document.addEventListener('mp2:3d',event);cv.addEventListener('click',tap);window.addEventListener('pagehide',e=>{if(!e.persisted)stop()},{once:true});host.classList.add('mp2-rebuilt');document.documentElement.classList.add('mp2-webgl');resize();rendererStatus(true);raf=requestAnimationFrame(loop)
 }
