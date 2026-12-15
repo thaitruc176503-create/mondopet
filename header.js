@@ -1,6 +1,20 @@
 (function(){'use strict';
 const cfg=window.MPFIX_CONFIG||{}, root=document.documentElement;
+function fitCat(){
+ for(const img of document.querySelectorAll('body.mp .launch .duo .pair > #mo.poster img[alt="Mơ"],body.mp .u231 .pair > #mo.poster img[alt="Mơ"]')){
+  const props={width:'42%',height:'86%',right:'2%',left:'auto',top:'auto',bottom:'0', 'object-fit':'contain','object-position':'center bottom'};
+  for(const [k,v] of Object.entries(props))if(img.style.getPropertyValue(k)!==v||img.style.getPropertyPriority(k)!=='important')img.style.setProperty(k,v,'important');
+ }
+ const a=document.querySelector('body.mp .launch .mpe-live-cta > a');
+ if(a){
+  const game=new URL(location.origin+'/');game.searchParams.set('mondoplay','1');
+  if(a.href!==game.href)a.href=game.href;
+  const label=a.querySelector(':scope > span');
+  if(label&&!/MondoPlay/.test(label.textContent)){label.textContent='🎡 Vào MondoPlay →';}
+ }
+}
 function compact(){
+ fitCat();
  const n=document.querySelector('.u447-setting');
  const h=document.querySelector('body.mp .launch > header.entrance, body.mpe-live .mpe-header, body.mp .top > .shell.row');
  if(!n||!h)return;
