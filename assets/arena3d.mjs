@@ -50,7 +50,7 @@ async function boot(){
  for(let i=0;i<9;i++){const m=new T.SpriteMaterial({map:petalTex,transparent:true,depthWrite:false,toneMapped:false,opacity:.68});const s=new T.Sprite(m);s.scale.setScalar(.12+(i%3)*.045);s.renderOrder=8;scene.add(s);petals.push(s);}
  // Original layered 2D game art. No cropped photos or procedural 3D machine.
  // Three.js composites the illustrated machine with the existing mascot sprites and arena.
- const machine=group(scene,0,.25,-.60);
+ const machine=group(scene,0,1.66,-1.25);machine.scale.setScalar(.84);
  const W=3.52,H=4.30,AW=520,AH=640,scale=1.5;
  function layer(){const cn=document.createElement('canvas');cn.width=AW*scale;cn.height=AH*scale;const g=cn.getContext('2d');g.scale(scale,scale);g.lineJoin='round';g.lineCap='round';return {cn,g}}
  const back=layer(),front=layer(),artLayer=layer(),g=artLayer.g;
@@ -86,6 +86,9 @@ async function boot(){
  g.save();g.fillStyle='#414267';g.textAlign='center';g.textBaseline='middle';g.font='900 42px system-ui,sans-serif';g.fillText('MONDO',260,111);g.restore();
  path(g,'M125 142 Q260 160 395 142 L399 157 Q260 178 121 157Z',gold(g,140,177),goldEdge,4);
  path(g,'M137 147 Q260 164 383 147',null,'#fff2b1',3);
+ for(let i=0;i<7;i++){const x=140+i*40;path(g,'M'+(x-18)+' 153 L'+(x+18)+' 153 Q'+(x+19)+' 177 '+x+' 179 Q'+(x-19)+' 177 '+(x-18)+' 153Z',i%2?'#e9d7f5':'#8bc8bd','#8b7698',2)}
+ for(const s of [-1,1]){g.save();g.translate(260+s*123,145);g.scale(s,1);path(g,'M0 0 Q51 -44 72 -10 Q81 12 29 16 L57 51 L26 37 L8 49Z','#d88dac','#805b87',3);path(g,'M11 3 Q42 -24 53 -12',null,'#ffe2eb',3);g.restore()}
+ oval(g,260,64,21,20,'#d284ac','#8b658a',3);paw2(g,260,65,.65,'#fff1bd');
  // Reward opening with real hollow, dark well and a raised catch tray.
  path(g,'M182 579 V537 Q182 474 260 474 Q338 474 338 537 V579Z',gold(g,470,590),goldEdge,4);
  path(g,'M197 576 V539 Q197 489 260 489 Q323 489 323 539 V576Z',radial(g,260,568,100,[[0,'#a16a40'],[.55,'#63433e'],[1,'#382e3d']]),outline,3);
@@ -95,7 +98,7 @@ async function boot(){
  // Hand-painted sakura motifs and small festival enamel badges.
  for(const [x,y,s] of [[130,451,.75],[388,453,.75],[119,554,.48],[400,554,.48]]){g.save();g.translate(x,y);g.scale(s,s);for(let j=0;j<5;j++){g.save();g.rotate(j*Math.PI*2/5);oval(g,0,-9,6,10,'#eeb2c5','#c784a4',1.7);g.restore()}oval(g,0,0,3.5,3.5,'#fff1bc');g.restore();}
  path(g,'M115 552 Q133 529 159 537 M405 552 Q387 529 361 537',null,'#8daeb2',2.6);
- for(const x of [131,389]){oval(g,x,531,6,6,'#ffe7ab','#ac7746',2);}
+ for(const x of [131,389]){oval(g,x,531,6,6,'#ffe7ab','#ac7746',2);path(g,'M'+x+' 515 l-9 16 9 16 9-16Z','#b0a1e2','#806c9b',2);}
  }
  paintBack(back.g);
  function paintFront(g){
@@ -159,57 +162,40 @@ async function boot(){
  g.drawImage(front.cn,0,0,AW,AH);oval(g,260,441,25,25,gold(g,417,466),goldEdge,3);paw2(g,260,441,.70,'#a3632c');artTex.needsUpdate=true;
  }
  // Real Three.js scene with illustrated, independent mascot animation frames.
- const atlas=await new T.TextureLoader().loadAsync('https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-mascots-2d-1024x512.png');
+ const atlas=await new T.TextureLoader().loadAsync('https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-boss-facing-anime.png');
  atlas.colorSpace=T.SRGBColorSpace;atlas.generateMipmaps=false;atlas.minFilter=T.LinearFilter;atlas.magFilter=T.LinearFilter;
- const frames=Array.from({length:2},(_,row)=>Array.from({length:4},(_,col)=>{const t=atlas.clone();t.repeat.set(.25-.002,.5-.004);t.offset.set(col*.25+.001,(1-row)*.5+.002);t.needsUpdate=true;return t}));
- // Pre-render small local tail and eyelid variations from the approved idle art.
- // No replacement of face, color, costume or silhouette for the reward poses.
- function idleVariants(row){
- const size=384,base=document.createElement('canvas');base.width=base.height=size;const b=base.getContext('2d');
- const im=atlas.image,w=im.width,h=im.height;
- b.drawImage(im,w*.001,h*(row*.5+.002),w*.248,h*.496,0,0,size,size);
- const make=(wag,blink)=>{
- const cn=document.createElement('canvas');cn.width=cn.height=size;const g=cn.getContext('2d');g.drawImage(base,0,0);
- // Only displace the tail region; leave the face and torso completely unchanged.
- if(wag)try{const src=b.getImageData(0,0,size,size),dst=g.getImageData(0,0,size,size);
- for(let y=173;y<354;y++)for(let x=0;x<122;x++){
- const k=Math.max(0,1-x/122)*Math.max(0,Math.sin((y-173)/181*Math.PI));const sx=Math.max(0,Math.min(size-1,Math.round(x-wag*6*k))),sy=Math.max(0,Math.min(size-1,Math.round(y+wag*4*k)));
- const p=(y*size+x)*4,q=(sy*size+sx)*4;for(let j=0;j<4;j++)dst.data[p+j]=src.data[q+j];}
- g.putImageData(dst,0,0);}catch(e){}
- if(blink){
- const paintEye=(d,curve,color,stroke)=>{const sh=new Path2D(d);g.fillStyle=color;g.fill(sh);g.lineCap='round';g.lineJoin='round';g.strokeStyle=stroke;g.lineWidth=4;g.stroke(new Path2D(curve));};
- if(row===0){paintEye('M163 99 Q188 101 215 112 L211 130 Q183 138 166 120Z','M166 105 Q188 113 211 117','#f2dfd6','#513b3d');paintEye('M248 116 Q269 114 288 122 L285 140 Q265 145 248 134Z','M250 121 Q267 128 285 126','#f4e5dc','#513b3d');}
- else{paintEye('M128 118 Q162 117 196 124 L193 150 Q165 159 137 146Z','M135 125 Q162 137 191 128','#b78e67','#533f36');paintEye('M230 119 Q260 120 286 117 L281 145 Q258 157 234 148Z','M235 127 Q259 137 281 124','#b78e67','#533f36');}
- }
- const tex=new T.CanvasTexture(cn);tex.colorSpace=T.SRGBColorSpace;tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;tex.magFilter=T.LinearFilter;return tex;
- };
- return {tail:[make(-1,false),frames[row][0],make(1,false),frames[row][0]],blink:make(0,true)};
- }
- const idleDog=idleVariants(0),idleCat=idleVariants(1);
+ // Normalize each illustrated frame, preserving the original silhouette and transparency.
+ const frames=Array.from({length:2},(_,row)=>Array.from({length:4},(_,col)=>{
+ const cn=document.createElement('canvas');cn.width=cn.height=384;const g=cn.getContext('2d'),im=atlas.image;
+ const sw=im.width/4,sh=im.height/2,ratio=Math.min(368/sw,368/sh),dw=sw*ratio,dh=sh*ratio;
+ g.drawImage(im,col*sw,row*sh,sw,sh,(384-dw)/2,384-dh,dw,dh);
+ const t=new T.CanvasTexture(cn);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.magFilter=T.LinearFilter;return t;
+ }));
  function pet(team,x,z){
  const dog=team==='dog',root=group(scene,x,.12,z),material=new T.SpriteMaterial({map:frames[dog?0:1][0],transparent:true,depthWrite:false,alphaTest:.02,toneMapped:false}),sprite=new T.Sprite(material);
- sprite.center.set(.5,0);sprite.scale.set(2.02,2.02,1);sprite.renderOrder=6;root.add(sprite);shadow(scene,x,.03,z,.70,.49);
- return {root,sprite,material,frames:frames[dog?0:1],idle:dog?idleDog:idleCat,baseX:x,z,dog};
+ sprite.center.set(.5,0);sprite.scale.set(3.10,3.10,1);sprite.renderOrder=6;root.add(sprite);shadow(scene,x,.03,z,.70,.49);
+ return {root,sprite,material,frames:frames[dog?0:1],baseX:x,z,dog};
  }
- const dog=pet('dog',-2.05,1.43),cat=pet('cat',2.05,1.43),pets={dog,cat};
+ const dog=pet('dog',-1.79,1.95),cat=pet('cat',1.79,1.95),pets={dog,cat};
  // Independent human fan sprites. A simulated audience, never a fake live-user count.
  const fans=document.createElement('div');fans.className='mp2-anime-fans';fans.setAttribute('aria-hidden','true');
  for(let team=0;team<2;team++){const stand=document.createElement('div');stand.className='mp2-anime-stand '+(team?'cat':'dog');for(let i=0;i<4;i++){const person=document.createElement('i');person.className='mp2-anime-sen';person.style.setProperty('--col',i*100/3+'%');person.style.setProperty('--row',team?'100%':'0%');person.style.setProperty('--delay',-(i*.19+team*.13)+'s');person.style.setProperty('--lean',(i%2?1:-1)*5+'deg');person.style.setProperty('--index',String(i));stand.append(person)}fans.append(stand)}
  host.prepend(fans);
  // Manga symbol layer uses vector typography rather than modifying the approved pet art.
+ const skill=document.createElement('div');skill.className='mp2-team-skill';skill.setAttribute('aria-hidden','true');skill.innerHTML='<i></i><i></i><i></i><b></b>';host.append(skill);
  const manga=document.createElement('div');manga.className='mp2-manga-fx';manga.setAttribute('aria-hidden','true');host.append(manga);
  let lastVisual='',nextTease=performance.now()+14000,teaseSide='dog',teaseStart=0;
  const teaseBubble=document.createElement('div');teaseBubble.className='mp2-idle-banter';teaseBubble.setAttribute('aria-hidden','true');host.append(teaseBubble);
  function petTap(e){if(reduced||document.querySelector('#mp2-panel[open]')||host.classList.contains('is-mixing')||host.classList.contains('is-dispensing')||host.classList.contains('is-opening')||performance.now()<action.start+action.duration&&action.kind!=='idle')return;
  const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height;
- if(y<.48||y>.90||x>.36&&x<.64)return;
+ if(y<.48||y>.94||x>.36&&x<.64)return;
  teaseSide=x<.5?'dog':'cat';teaseStart=performance.now();nextTease=teaseStart+16000;window.MP2Audio?.play?.(teaseSide==='dog'?'dog':'cat');
  }
  canvas.addEventListener('click',petTap);
 
 
- function nameplate(name,color,x){const canvas=document.createElement('canvas');canvas.width=384;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(5,5,374,118,40);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#fff2d4';ctx.stroke();ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 65px sans-serif';ctx.fillText(name,192,67);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,transparent:true}));sprite.position.set(x,.29,2.1);sprite.scale.set(1.2,.4,1);sprite.renderOrder=10;scene.add(sprite)}
- nameplate('Laiky','#31935f',-2.0);nameplate('Mơ','#397fc5',2.0);
+ function nameplate(name,color,x){const canvas=document.createElement('canvas');canvas.width=384;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(5,5,374,118,40);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#fff2d4';ctx.stroke();ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 65px sans-serif';ctx.fillText(name,192,67);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,transparent:true}));sprite.position.set(x,.10,2.95);sprite.scale.set(1.2,.4,1);sprite.renderOrder=10;scene.add(sprite)}
+ nameplate('Laiky','#318a76',-1.79);nameplate('Mơ','#a25587',1.79);
  // Physical shield, star/coin particles and playful impact cloud.
  const shield=group(scene);shield.visible=false;const shieldMat=mat(0x67d7ff,.15,.12,{transparent:true,opacity:.34,depthWrite:false});ell(shield,shieldMat,0,0,0,.88,1.13,.57);const edge=ring(shield,C.gold,0,0,.44,.81);edge.scale.y=1.28;paw(shield,C.gold,0,0,.61,.9);
  const impact=group(scene);impact.visible=false;for(let i=0;i<9;i++){const a=i*2.4;ell(impact,C.cloud,Math.sin(a)*.35,Math.cos(a)*.35,Math.sin(a*2)*.20,.31,.30,.29)}
@@ -223,18 +209,18 @@ async function boot(){
  document.addEventListener('mp2:3d',event);
  function resize(){
   const w=mount.clientWidth||host.clientWidth||320,h=mount.clientHeight||450;
-  renderer.setSize(w,h,false);const ratio=w/h,view=Math.max(5.5,6.65/ratio);
+  renderer.setSize(w,h,false);const ratio=w/h,view=Math.max(7.4,6.05/ratio);
   camera.left=-view*ratio/2;camera.right=view*ratio/2;camera.top=view/2;camera.bottom=-view/2;camera.updateProjectionMatrix();
  }
  function pose(p,t,progress,kind,actor,target,blocked){
  const wave=reduced?0:Math.sin(t*3.2+(p.dog?0:1.7)),beat=reduced?0:Math.sin(Math.PI*progress),dir=p.dog?1:-1;
- p.root.position.set(p.baseX,.12+wave*.018,p.z);p.sprite.scale.set(2.02*(1+wave*.007),2.02*(1+wave*.014),1);p.material.rotation=0;
+ p.root.position.set(p.baseX,.12+wave*.018,p.z);p.sprite.scale.set(3.10*(1+wave*.007),3.10*(1+wave*.014),1);p.material.rotation=0;
  let frame=0;
  if(kind==='tease'){if(p===actor){frame=progress<.68?2:1;p.root.position.x+=dir*beat*.26;p.root.position.y+=beat*.08;p.material.rotation=-dir*beat*.08}else{frame=progress>.48?2:0;p.material.rotation=dir*beat*.05}}else if(['attack','steal','combo'].includes(kind)){
- if(p===actor){frame=blocked&&progress>.35?3:2;p.root.position.x+=dir*beat*(blocked&&progress>.35?-.65:.84);p.root.position.y+=beat*.18;p.material.rotation=-dir*beat*.10;}
- if(p===target){frame=blocked?1:(progress>.25?3:0);p.root.position.x-=dir*beat*.24;p.material.rotation=blocked?0:dir*Math.sin(progress*20)*beat*.14;}
+ if(p===actor){frame=blocked&&progress>.35?3:2;p.root.position.x+=dir*beat*(blocked&&progress>.35?-.65:1.12);p.root.position.y+=beat*.18;p.material.rotation=-dir*beat*.10;}
+ if(p===target){frame=blocked?1:(progress>.25?3:0);p.root.position.x-=dir*beat*.40;p.material.rotation=blocked?0:dir*Math.sin(progress*20)*beat*.14;}
  }else if(['shield','gift','energy','points'].includes(kind)){if(p===actor){frame=1;p.root.position.y+=beat*.24;p.material.rotation=dir*beat*.035;}else if(kind==='gift'){frame=progress>.35?1:0;p.root.position.y+=beat*.10;}}else if(kind==='anticipate'){frame=0;p.root.position.y+=reduced?0:Math.abs(Math.sin(t*12+(p.dog?0:1.4)))*.055;p.material.rotation=dir*.025;}
- const idlePhase=(t+(p.dog?0:1.9))%4.7;const texture=frame===0&&!reduced&&(kind==='idle'||kind==='anticipate')?(idlePhase>4.52?p.idle.blink:p.idle.tail[Math.floor(t*5+(p.dog?0:1))%4]):p.frames[frame];
+ const texture=p.frames[frame];
  if(p.material.map!==texture){p.material.map=texture;p.material.needsUpdate=true;}
  }
  function render(now){
@@ -252,7 +238,7 @@ async function boot(){
   const winning=action.blocked?(action.team==='dog'?'cat':'dog'):action.team;
   fans.dataset.mode=fanMode;fans.dataset.winner=winning;
   const mark=fanMode+'-'+winning+'-'+String(action.blocked)+'-'+action.rewardId;
-  if(mark!==lastVisual){lastVisual=mark;manga.dataset.mode=fanMode;manga.dataset.team=winning;manga.textContent=fanMode==='combo'?'COMBO!':fanMode==='attack'?(action.blocked?'CHẶN!':'BỐP!'):fanMode==='steal'?(action.blocked?'CHẶN!':'VỤT!'):fanMode==='shield'?'KHIÊN!':fanMode==='gift'?'YAY!':fanMode==='energy'?'NẠP!':fanMode==='points'&&/^p\d+$/.test(action.rewardId)?'+'+action.rewardId.slice(1):fanMode==='points'?'✦':fanMode==='reveal'?'✧':'';if(['gift','combo','points','shield','attack','steal','energy'].includes(fanMode))window.MP2Audio?.cheer?.(fanMode==='gift'||fanMode==='combo'||['p100','e5','a50'].includes(action.rewardId));}
+  if(mark!==lastVisual){lastVisual=mark;skill.dataset.team=winning;skill.dataset.kind=action.blocked&&['attack','steal','combo'].includes(fanMode)?'shield':fanMode;skill.querySelector('b').textContent=fanMode==='attack'?(action.blocked?'PHẢN ĐÒN':winning==='dog'?'PHONG NHA':'MIÊU TRẢO'):fanMode==='combo'?(winning==='dog'?'BÃO XƯƠNG':'TRĂNG MÈO'):fanMode==='shield'?(winning==='dog'?'KHIÊN XƯƠNG':'NGUYỆT KHIÊN'):fanMode==='steal'?(winning==='dog'?'CÚ VỒ':'MIÊU ẢNH'):'';manga.dataset.mode=fanMode;manga.dataset.team=winning;manga.textContent=fanMode==='combo'?'COMBO!':fanMode==='attack'?(action.blocked?'CHẶN!':'BỐP!'):fanMode==='steal'?(action.blocked?'CHẶN!':'VỤT!'):fanMode==='shield'?'KHIÊN!':fanMode==='gift'?'YAY!':fanMode==='energy'?'NẠP!':fanMode==='points'&&/^p\d+$/.test(action.rewardId)?'+'+action.rewardId.slice(1):fanMode==='points'?'✦':fanMode==='reveal'?'✧':'';if(['gift','combo','points','shield','attack','steal','energy'].includes(fanMode))window.MP2Audio?.cheer?.(fanMode==='gift'||fanMode==='combo'||['p100','e5','a50'].includes(action.rewardId));}
 
   drawMachine(mix,drop,opening,pp,phase.type,reduced);
   shield.visible=(kind==='shield'||action.blocked&&['attack','steal','combo'].includes(kind))&&ap<1;if(shield.visible){const q=action.blocked?target:actor;shield.position.set(q.root.position.x,1.15,q.z+.42);shield.scale.setScalar(.85+.12*Math.sin(t*8))}
@@ -262,11 +248,11 @@ async function boot(){
   for(let i=0;i<coins.length;i++){const c=coins[i],p=Math.max(0,Math.min(1,ap*1.4-i*.08));c.visible=kind==='steal'&&!action.blocked&&ap<.95;c.position.set(T.MathUtils.lerp(target.baseX,actor.baseX,p),1.1+Math.sin(p*Math.PI)*1.4+i*.07,2.0+i*.045);c.rotation.y=t*6+i}
   for(let i=0;i<petals.length;i++){const s=petals[i],u=(t*.075+i*.137)%1;s.visible=!reduced;s.position.set(-3.4+i*.81+Math.sin(t*.65+i)*.30,5.4-u*5.9,2.6);s.material.rotation=t*.8+i;s.material.opacity=.45+.25*Math.sin(u*Math.PI);}
   const visual=opening?'reveal':mix?'mix':teasing?'tease':kind;if(host.dataset.animeAction!==visual)host.dataset.animeAction=visual;
-  const shake=!reduced&&['attack','combo'].includes(kind)&&ap>.3&&ap<.65?Math.sin(t*42)*.060:0;camera.position.set(shake,4.25,13);camera.lookAt(0,1.94,.15);machine.quaternion.copy(camera.quaternion);renderer.render(scene,camera);
+  const shake=!reduced&&['attack','combo'].includes(kind)&&ap>.3&&ap<.65?Math.sin(t*42)*.060:0;camera.position.set(shake,4.0,14);camera.lookAt(0,2.65,.15);machine.quaternion.copy(camera.quaternion);renderer.render(scene,camera);
  }
  function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(document.hidden||now-last<(reduced?85:32))return;last=now;try{render(now)}catch(e){fallback()}}
  const ro=new ResizeObserver(resize);ro.observe(mount);
- function fallback(){if(!alive)return;alive=false;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('mp2:3d',event);document.documentElement.classList.remove('mp2-webgl');canvas.removeEventListener('click',petTap);mount.remove();fans.remove();manga.remove();teaseBubble.remove();delete host.dataset.renderer;delete host.dataset.animeAction;try{env.dispose();renderer.dispose()}catch(e){}}
+ function fallback(){if(!alive)return;alive=false;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('mp2:3d',event);document.documentElement.classList.remove('mp2-webgl');canvas.removeEventListener('click',petTap);mount.remove();fans.remove();skill.remove();manga.remove();teaseBubble.remove();delete host.dataset.renderer;delete host.dataset.animeAction;try{env.dispose();renderer.dispose()}catch(e){}}
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true});
  window.addEventListener('pagehide',e=>{if(!e.persisted)fallback()},{once:true});
  // Reveal only after successful first render; failed imports and WebGL keep the prior playable UI.
