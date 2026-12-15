@@ -19,3 +19,22 @@ body.mp2-recovery{background:linear-gradient(160deg,#d7efdf,#edf8ee 44%,#eaf3f7)
 .mp2-crowd i::after{left:auto;right:0;transform:rotate(20deg)}
 .mp2-crowd.right i{background:radial-gradient(circle at 40% 25%,#fff1c8,#ddaa65)}
 .mp2-crowd.right i::before,.mp2-crowd.right i::after{border-radius:0;clip-path:polygon(0 100%,50% 0,100% 100%)}
+
+/* Legibility pass: concise radial labels, stronger contrast and more usable wheel diameter. */
+.mp2-wheel-panel .mp2-wheel-stage{width:min(85vw,37svh,340px);container-type:inline-size}
+.mp2-wheel-panel .mp2-wheel-disc{border-width:5px;background:conic-gradient(from -12.857142857deg,#d3ecd5 0deg 25.714285714deg,#b5dcbf 25.714285714deg 51.428571429deg,#d3ecd5 51.428571429deg 77.142857143deg,#b5dcbf 77.142857143deg 102.857142857deg,#cceaff 102.857142857deg 128.571428571deg,#a7d6f6 128.571428571deg 154.285714286deg,#cceaff 154.285714286deg 180deg,#ffd4af 180deg 205.714285714deg,#f5bdaa 205.714285714deg 231.428571429deg,#e1cef5 231.428571429deg 257.142857143deg,#b9e4df 257.142857143deg 282.857142857deg,#ffedb0 282.857142857deg 308.571428571deg,#f9d481 308.571428571deg 334.285714286deg,#ffdf8d 334.285714286deg 360deg)}
+.mp2-wheel-panel .mp2-wheel-disc::after{background:repeating-conic-gradient(from -12.857142857deg,#58462b65 0deg .5deg,transparent .5deg 25.714285714deg)}
+.mp2-wheel-slot .mp2-slot-copy{top:5%;width:19%;gap:1px;line-height:1;display:flex;align-items:center;justify-content:center;flex-direction:column;white-space:nowrap;text-shadow:none;color:#153c2d}
+.mp2-wheel-slot.mp2-flip .mp2-slot-copy{transform:translateX(-50%) rotate(180deg);flex-direction:column-reverse}
+.mp2-wheel-slot .mp2-slot-icon{font:800 clamp(14px,6.2cqw,21px)/1 system-ui,sans-serif}
+.mp2-wheel-slot .mp2-slot-number{font:950 clamp(13px,6cqw,20px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.07em}
+.mp2-wheel-slot .mp2-slot-kind{font:800 clamp(8px,3cqw,10px)/1.05 system-ui,sans-serif;letter-spacing:-.015em}
+.mp2-wheel-slot[data-type=extra_spin] .mp2-slot-copy{color:#084769}
+.mp2-wheel-slot[data-type=attack] .mp2-slot-copy{color:#802f20}
+.mp2-wheel-slot[data-type=steal] .mp2-slot-copy{color:#50306d}
+.mp2-wheel-slot[data-type=shield] .mp2-slot-copy{color:#125c58}
+.mp2-wheel-slot[data-type=voucher] .mp2-slot-copy,.mp2-wheel-slot[data-type=gift] .mp2-slot-copy{color:#674007}
+.mp2-wheel-slot[data-type=shield] .mp2-slot-icon,.mp2-wheel-slot[data-type=gift] .mp2-slot-icon{font-size:clamp(21px,9cqw,30px)}
+.mp2-wheel-slot[data-type=shield] .mp2-slot-kind,.mp2-wheel-slot[data-type=gift] .mp2-slot-kind{font-size:clamp(10px,3.8cqw,13px)}
+.mp2-wheel-panel .mp2-wheel-hub{width:24%;border-width:4px}
+@media(max-height:700px){.mp2-wheel-panel .mp2-wheel-stage{width:min(83vw,36svh,310px)}}
