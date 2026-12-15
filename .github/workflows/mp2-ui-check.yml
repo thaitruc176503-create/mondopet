@@ -1,0 +1,22 @@
+name: MondoPlay UI syntax check
+on:
+  push:
+    branches: [mondoplay-v2-rebuild]
+    paths:
+      - 'mondoplay-v2/**'
+      - '.github/workflows/mp2-ui-check.yml'
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate game PHP
+        run: |
+          php -v
+          php -l mondoplay-v2/mondoplay-v2.php
+          php -l mondoplay-v2/includes/recovery-game.php
+          php -l mondoplay-v2/includes/screen-data.php
+      - name: Validate browser JavaScript
+        run: node --check mondoplay-v2/assets/screen-v3.js
