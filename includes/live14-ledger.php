@@ -95,12 +95,22 @@ function mp2_live14_shields($team){
  if($wpdb->last_error)throw new RuntimeException('Chưa đọc được khiên.');
  return max(0,(int)$n);
 }
-function mp2_live14_play($uid,$week,$count,$request){
+// Persist a terminal cancellation under the same ledger lock. A delayed duplicate
+// with this request ID must never start a new draw after the client is released.
+function mp2_live14_cancel($uid,$week,$count,$request,$message){
+ global $wpdb;$table=mp2_live14_table();
+ $engine=$wpdb->get_var($wpdb->prepare('SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s',$table));
+ if($wpdb->last_error||strcasecmp((string)$engine,'InnoDB')!==0)throw new RuntimeException('Chưa xác minh được giao dịch. Vui lòng kiểm tra lại.');
+ $payload=['cancelled'=>true,'count'=>$count,'message'=>$message];
+ $ok=$wpdb->insert($table,['user_id'=>$uid,'request_id'=>$request,'week'=>$week,'response'=>wp_json_encode($payload),'created_at'=>current_time('mysql',true)]);
+ if(!$ok||$wpdb->last_error)throw new RuntimeException('Chưa xác minh được giao dịch. Vui lòng kiểm tra lại.');
+ return ['not_committed'=>true,'message'=>$message];
+}
+function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
  global $wpdb;
  if(!in_array($count,[1,3,5],true)||!preg_match('/^[a-zA-Z0-9_-]{16,64}$/D',$request))throw new RuntimeException('Yêu cầu quay không hợp lệ.');
- return mptr_lock(function()use($uid,$week,$count,$request,$wpdb){
+ return mptr_lock(function()use($uid,$week,$count,$request,$reconcile,$wpdb){
   $btable=mp2_live14_table();$t=mptr_table();
-  if(!mp2_live14_enabled()||!mpw_customer($uid)||!mpp_verified($uid))throw new RuntimeException('Chưa đủ điều kiện quay.');
   $exists=$wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$wpdb->esc_like($btable)));
   if($wpdb->last_error)throw new RuntimeException('Chưa kiểm tra được sổ giao dịch.');
   $prior=null;
@@ -110,11 +120,16 @@ function mp2_live14_play($uid,$week,$count,$request){
   }
   if($prior){
    $out=json_decode($prior['response'],true);
+   if(is_array($out)&&!empty($out['cancelled'])&&$prior['week']===$week&&(int)($out['count']??0)===$count)return ['not_committed'=>true,'message'=>(string)($out['message']??'Lượt chưa sử dụng, bạn có thể quay lại.')];
    if(!is_array($out)||$prior['week']!==$week||count($out)!==$count)throw new RuntimeException('Mã giao dịch đã dùng.');
   }else{
+   // Create/verify only on an authenticated valid request, never on page render.
+   mp2_live14_install();
+   if($reconcile)return mp2_live14_cancel($uid,$week,$count,$request,'Lượt trước chưa sử dụng. Bạn có thể quay tiếp.');
+   try{
+   if(!mp2_live14_enabled()||!mpw_customer($uid)||!mpp_verified($uid))throw new RuntimeException('Chưa đủ điều kiện quay.');
    if(mp2_live14_health(false))throw new RuntimeException('Cấu hình quà chưa sẵn sàng. Lượt được giữ nguyên.');
    if(!in_array($week,mpe_live_weeks($uid),true))throw new RuntimeException('Tuần thưởng không hợp lệ.');
-   mp2_live14_install();
    if(mp2_live14_health())throw new RuntimeException('Sổ giao dịch chưa sẵn sàng. Lượt được giữ nguyên.');
    $s=mptr_settings();$cfg=mp2_live14_config();$limits=$cfg['legacy_limits'];
    if(empty($s['enabled'])||!mpw_customer($uid)||!mpp_verified($uid)||!in_array($week,mpe_live_weeks($uid),true))throw new RuntimeException('Chưa đủ điều kiện quay.');
@@ -139,6 +154,10 @@ function mp2_live14_play($uid,$week,$count,$request){
      if($item&&(int)$item->get_stock_managed_by_id()===(int)$stock->get_id()&&(!mptr_gift_expiry((array)$row)||mptr_gift_expiry((array)$row)>time()))$pending++;
     }
     if($wpdb->last_error||$stock->get_stock_quantity()===null||(int)$stock->get_stock_quantity()-$pending<$count)throw new RuntimeException('Kho quà chưa đủ số lượng.');
+   }
+   }catch(RuntimeException $err){
+    // No reward writes have started. Record a durable cancellation before returning.
+    return mp2_live14_cancel($uid,$week,$count,$request,$err->getMessage());
    }
    if($wpdb->query('START TRANSACTION')===false)throw new RuntimeException('Chưa mở được giao dịch.');
    try{
@@ -196,8 +215,10 @@ add_action('wp_ajax_mp2_live14_spin',function(){
  try{
   $week=sanitize_text_field(wp_unslash($_POST['week']??''));$request=sanitize_text_field(wp_unslash($_POST['request']??''));$count=filter_var($_POST['count']??null,FILTER_VALIDATE_INT);
   if(!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$week)||$count===false)throw new RuntimeException('Yêu cầu không hợp lệ.');
-  wp_send_json_success(mp2_live14_play(get_current_user_id(),$week,$count,$request));
- }catch(Throwable $e){global $wpdb;$prior=isset($request)&&preg_match('/^[a-zA-Z0-9_-]{16,64}$/D',$request)?$wpdb->get_var($wpdb->prepare('SELECT id FROM '.mp2_live14_table().' WHERE user_id=%d AND request_id=%s',get_current_user_id(),$request)):null;wp_send_json_error(['message'=>$e instanceof RuntimeException?$e->getMessage():'Chưa xử lý được lượt quay.','not_committed'=>false],400);}
+  $result=mp2_live14_play(get_current_user_id(),$week,$count,$request,($_POST['reconcile']??'')==='1');
+  if(!empty($result['not_committed']))wp_send_json_error($result,409);
+  wp_send_json_success($result);
+ }catch(Throwable $e){wp_send_json_error(['message'=>$e instanceof RuntimeException?$e->getMessage():'Chưa xử lý được lượt quay.','not_committed'=>false],400);}
 });
 
 add_action('admin_menu',function(){
