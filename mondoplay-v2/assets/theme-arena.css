@@ -13,7 +13,9 @@ body.mp2-recovery #mp2-sound[aria-pressed=true]{background:linear-gradient(#318b
 .mp2-recovery .mp2-quick button[data-dialog=check]{background:linear-gradient(135deg,#723b27,#342137);color:#fff1c5;border-color:#efa34d;box-shadow:0 0 7px #ff8c3440,inset 0 0 6px #ff95392c}
 .mp2-recovery #mp2-flame{position:relative;display:grid;place-items:center;width:25px;height:30px;flex-shrink:0;background:url("https://mondopet.shopping/wp-content/uploads/2026/12/mp2-checkin-flame.png") center/contain no-repeat;filter:drop-shadow(0 0 4px #f6ad35)}
 /* The authentic flame badge is retained inside the check-in panel and gallery. */
-.mp2-recovery #mp2-flame>*{opacity:0}
+.mp2-recovery #mp2-flame:has(.mpfl){background:none;filter:none}
+.mp2-recovery .mp2-quick button[data-dialog=check]::before{content:"";width:16px;height:23px;background:url("https://mondopet.shopping/wp-content/uploads/2026/12/mp2-checkin-flame.png") center/contain no-repeat;flex-shrink:0;filter:drop-shadow(0 0 3px #ffb144)}
+.mp2-recovery #mp2-flame:not(:has(.mpfl)){display:none}
 .mp2-recovery .mp2-balance{color:#d6f0ff;text-shadow:0 0 6px #75caff;font-size:14px}
 .mp2-recovery .mp2-wheel-panel{background:radial-gradient(ellipse at 50% 38%,#334872,#20294d 65%,#181f3f);border:1px solid #6b7bac;border-radius:17px;box-shadow:inset 0 0 24px #09122a70,0 5px 11px #0c112a80}
 .mp2-recovery .mp2-wheel-panel .mp2-wheel-stage{filter:drop-shadow(0 0 9px #e8af4944)}
