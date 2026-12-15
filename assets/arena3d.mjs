@@ -63,63 +63,45 @@ async function boot(){
   ell(g,shirt,0,.72,0,.28,.39,.22);ell(g,skin,0,1.22,.02,.27,.29,.25);ell(g,hair,0,1.37,-.06,.28,.18,.25);
   for(const d of [-1,1]){ball(g,C.black,d*.09,1.24,.25,.026);const arm=group(g,d*.25,.93,0);ell(arm,shirt,d*.09,.1,0,.085,.19,.08);ball(arm,skin,d*.12,.28,0,.075);arm.rotation.z=-d*.4;crowd.push({arm,side:d,phase:i*.61})}
  }
- // Signature MONDO machine: kraft-inspired ivory, sage enamel, brass and playful pet emblems.
- const machine=group(scene,0,.28,-.78);machine.scale.setScalar(1.08);
- const brass=mat(0xe6ac49,.25,.76),brassLight=mat(0xffdf95,.23,.57),kraft=mat(0xe5c39a,.72),ivory=mat(0xffe9c8,.44),sage=mat(0x83b6a4,.39),sageDark=mat(0x4e827b,.48),ink=mat(0x493b30,.8),rose=mat(0xe6a4a0,.55);
- const baseShape=new T.Shape();
- baseShape.moveTo(-1.05,-.63);baseShape.quadraticCurveTo(-1.32,-.63,-1.28,-.38);baseShape.lineTo(-.99,.52);baseShape.quadraticCurveTo(-.96,.67,-.72,.67);baseShape.lineTo(.72,.67);baseShape.quadraticCurveTo(.96,.67,.99,.52);baseShape.lineTo(1.28,-.38);baseShape.quadraticCurveTo(1.32,-.63,1.05,-.63);baseShape.closePath();
- const baseGeo=new T.ExtrudeGeometry(baseShape,{depth:1.18,bevelEnabled:true,bevelSegments:4,bevelSize:.10,bevelThickness:.10,steps:1,curveSegments:16});baseGeo.translate(0,0,-.59);
- mesh(machine,baseGeo,sage,0,.91,0);
- const front=mesh(machine,baseGeo,ivory,0,.91,.66,.79,.92,.055);
- rounded(machine,sageDark,0,.26,.02,2.52,.22,1.64,.17);
- rounded(machine,brass,0,.34,.05,2.56,.065,1.67,.13);
- for(const x of [-.91,.91])for(const z of [-.48,.48])ell(machine,brass,x,.14,z,.18,.14,.17);
- function plaque(p,txt,x,y,z,w,h){
- const cn=document.createElement('canvas');cn.width=768;cn.height=256;const g=cn.getContext('2d');
- const grad=g.createLinearGradient(0,0,0,256);grad.addColorStop(0,'#fff0d2');grad.addColorStop(1,'#dfbb85');g.fillStyle=grad;g.beginPath();g.roundRect(9,9,750,238,42);g.fill();g.strokeStyle='#a77539';g.lineWidth=11;g.stroke();g.strokeStyle='#fff1c6';g.lineWidth=5;g.beginPath();g.roundRect(21,21,726,214,34);g.stroke();
- g.fillStyle='#50392b';g.textAlign='center';g.font='900 112px system-ui,sans-serif';g.fillText(txt,384,165);g.strokeStyle='#8a6445';g.lineWidth=6;g.beginPath();g.moveTo(210,196);g.lineTo(558,196);g.stroke();
- const tx=new T.CanvasTexture(cn);tx.colorSpace=T.SRGBColorSpace;const m=new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,toneMapped:false});const pl=mesh(p,new T.PlaneGeometry(w,h),m,x,y,z);pl.renderOrder=3;return pl;
+ // Approved MONDO artwork, separated into presentation layers. Only animated pieces are 3D.
+ const machine=group(scene,0,.22,-.60);
+ const W=3.22,H=4.56,iw=660,ih=936;
+ const art=await new T.TextureLoader().loadAsync('https://mondopet.shopping/wp-content/uploads/2026/12/mondo-signature-machine-cutout.png');
+ art.colorSpace=T.SRGBColorSpace;art.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+ const source=art.image;
+ function texture(draw){const cn=document.createElement('canvas');cn.width=iw;cn.height=ih;const g=cn.getContext('2d');g.drawImage(source,0,0,iw,ih);draw(g);const tx=new T.CanvasTexture(cn);tx.colorSpace=T.SRGBColorSpace;return tx;}
+ function px(x){return (x/iw-.5)*W}function py(y){return (1-y/ih)*H}
+ function bay(g){
+ g.save();g.beginPath();g.moveTo(218,847);g.bezierCurveTo(209,812,219,788,252,777);g.bezierCurveTo(287,761,321,774,333,806);g.lineTo(346,850);g.closePath();g.clip();
+ const grad=g.createLinearGradient(0,770,0,855);grad.addColorStop(0,'#5a3416');grad.addColorStop(.8,'#966025');grad.addColorStop(1,'#b87c2d');g.fillStyle=grad;g.fillRect(194,764,173,94);g.restore();
  }
- plaque(machine,'MONDO',0,1.37,.79,1.40,.44);
- // Deep arched collection bay, raised brass frame and actual tray.
- function arch(w,h){const s=new T.Shape();s.moveTo(-w/2,-h/2);s.lineTo(-w/2,0);s.quadraticCurveTo(-w/2,h/2,0,h/2);s.quadraticCurveTo(w/2,h/2,w/2,0);s.lineTo(w/2,-h/2);s.closePath();return s}
- function archPart(m,w,h,z){const g=new T.ExtrudeGeometry(arch(w,h),{depth:.075,bevelEnabled:true,bevelSegments:3,bevelSize:.045,bevelThickness:.045,steps:1,curveSegments:12});return mesh(machine,g,m,0,.55,z)}
- archPart(brass,1.14,.60,.79);archPart(ink,.96,.46,.89);
- rounded(machine,brass,0,.30,1.04,1.20,.13,.52,.09);rounded(machine,kraft,0,.37,1.05,1.04,.045,.36,.06);
- rounded(machine,brassLight,0,.38,1.31,1.17,.13,.12,.06);paw(machine,ink,0,.39,1.39,.18);
- // Brass lever with spinning paw medallion and rounded grip.
- const handle=group(machine,0,.99,.84);const dial=mesh(handle,cyl,brass,0,0,0,.28,.14,.28);dial.rotation.x=Math.PI/2;
- const disk=mesh(handle,cyl,brassLight,0,0,.10,.20,.08,.20);disk.rotation.x=Math.PI/2;
- const lever=group(handle,0,0,.15);lever.rotation.z=.38;rounded(lever,brass,.27,0,0,.55,.095,.10,.045);ball(lever,brassLight,.56,0,0,.115);paw(handle,ink,0,0,.17,.40);
- // Little decorative treat jar and charm recall the real MONDO kraft pouch.
- const jar=group(machine,-1.02,.79,.67);jar.rotation.z=-.10;
- tube(jar,brass,0,-.24,0,.21,.10);tube(jar,brassLight,0,.24,0,.22,.10);tube(jar,mat(0xcbe5db,.12,.06,{transparent:true,opacity:.23,depthWrite:false}),0,0,0,.19,.48);
- const treats=[mat(0xb08755,.8),mat(0x8fa177,.8),mat(0xd4b87e,.8)];
- for(let i=0;i<9;i++){const a=i*2.4;const p=rounded(jar,treats[i%3],Math.cos(a)*.09,-.16+(i%4)*.10,Math.sin(a)*.09,.105,.075,.10,.04);p.rotation.z=a;}
- const charm=group(machine,1.05,1.16,.76);const hoop=ring(charm,brassLight,0,0,0,.105);hoop.scale.z=.65;ell(charm,kraft,0,-.27,0,.20,.22,.13);rounded(charm,kraft,0,-.09,0,.24,.10,.15,.05);paw(charm,ink,0,-.26,.14,.38);
- // The clear globe and its moving capsules are actual Three.js geometry.
- tube(machine,brass,0,1.64,0,1.19,.16);tube(machine,brassLight,0,1.72,0,1.16,.055);
+ const emptyBay=texture(bay);
+ const mixingArt=texture(g=>{
+ // Preserve the original glass rim, metalwork, charm and reflected highlights.
+ g.save();g.beginPath();g.moveTo(177,228);g.bezierCurveTo(261,195,407,191,473,228);g.lineTo(486,268);g.lineTo(510,312);g.lineTo(561,323);g.bezierCurveTo(604,372,575,444,534,471);g.lineTo(135,468);g.bezierCurveTo(88,419,91,359,119,301);g.bezierCurveTo(133,271,153,245,177,228);g.closePath();g.clip();
+ const grad=g.createRadialGradient(320,300,15,329,350,270);grad.addColorStop(0,'#c4e7ef');grad.addColorStop(.48,'#83b5c9');grad.addColorStop(1,'#577f9d');g.fillStyle=grad;g.fillRect(80,190,530,300);
+ g.fillStyle='#fff6';g.beginPath();g.moveTo(145,275);g.quadraticCurveTo(161,245,196,230);g.lineTo(215,221);g.lineTo(184,263);g.lineTo(154,290);g.closePath();g.fill();g.restore();
+ // Cover the fixed lever only while the matching cutout rotates.
+ g.save();g.beginPath();g.moveTo(236,665);g.bezierCurveTo(237,620,268,600,303,602);g.bezierCurveTo(328,601,343,615,352,625);g.lineTo(392,609);g.bezierCurveTo(404,593,438,594,449,615);g.bezierCurveTo(462,642,443,660,422,662);g.lineTo(361,681);g.bezierCurveTo(349,719,329,732,302,732);g.bezierCurveTo(262,733,236,706,236,665);g.closePath();g.clip();
+ const cream=g.createLinearGradient(240,600,450,730);cream.addColorStop(0,'#f5d9a9');cream.addColorStop(.65,'#f1d09c');cream.addColorStop(1,'#dfbc87');g.fillStyle=cream;g.fillRect(225,590,240,155);g.restore();bay(g);
+ });
+ const machineMat=new T.MeshBasicMaterial({map:art,transparent:true,alphaTest:.025,depthWrite:true,toneMapped:false});
+ const plate=mesh(machine,new T.PlaneGeometry(W,H),machineMat,0,H/2,0);plate.castShadow=false;plate.receiveShadow=false;plate.renderOrder=1;
+ const leverCanvas=document.createElement('canvas');leverCanvas.width=230;leverCanvas.height=150;
+ const lg=leverCanvas.getContext('2d');lg.save();lg.translate(-230,-590);lg.beginPath();lg.moveTo(236,665);lg.bezierCurveTo(237,620,268,600,303,602);lg.bezierCurveTo(328,601,343,615,352,625);lg.lineTo(392,609);lg.bezierCurveTo(404,593,438,594,449,615);lg.bezierCurveTo(462,642,443,660,422,662);lg.lineTo(361,681);lg.bezierCurveTo(349,719,329,732,302,732);lg.bezierCurveTo(262,733,236,706,236,665);lg.closePath();lg.clip();lg.drawImage(source,0,0,iw,ih);lg.restore();
+ const leverTex=new T.CanvasTexture(leverCanvas);leverTex.colorSpace=T.SRGBColorSpace;
+ const handle=group(machine,px(302),py(667),.10);
+ const leverArt=mesh(handle,new T.PlaneGeometry(230/iw*W,150/ih*H),new T.MeshBasicMaterial({map:leverTex,transparent:true,alphaTest:.02,depthWrite:false,toneMapped:false}),px(345)-px(302),py(665)-py(667),0);leverArt.renderOrder=4;handle.visible=false;
+ const brassLight=mat(0xffdf95,.23,.57),ink=mat(0x493b30,.8);
  const capsuleMats=[mat(0xf3c76c,.24,.10),mat(0x80b9da,.24,.10),mat(0x84c3a5,.24,.10),mat(0xeaa7ae,.24,.10),mat(0xc5b0df,.24,.10),mat(0xe7c8a0,.24,.10)];
  const capTop=new T.MeshPhysicalMaterial({color:0xe8f7ff,roughness:.09,clearcoat:1,transparent:true,opacity:.34,depthWrite:false});
  const topGeo=new T.SphereGeometry(1,24,16,0,Math.PI*2,0,Math.PI/2),bottomGeo=new T.SphereGeometry(1,24,16,0,Math.PI*2,Math.PI/2,Math.PI/2);
  function capsule(p,r,color){const g=group(p);const lid=mesh(g,topGeo,capTop,0,0,0,r,r,r);lid.renderOrder=2;const bottom=mesh(g,bottomGeo,color,0,0,0,r,r,r);const seam=ring(g,brassLight,0,0,0,r*.94);seam.rotation.x=Math.PI/2;seam.scale.z=.42;const badge=paw(g,ink,0,-r*.38,r*.88,r*.53);badge.scale.z*=.55;return {g,bottom,seam,badge}}
+
  const balls=[];
- for(let i=0;i<11;i++){
- const angle=i*2.39996,rad=i<6?.72:.46,y=i<6?2.03:i<10?2.53:2.99;const cap=capsule(machine,.25,capsuleMats[i%capsuleMats.length]);const home=new T.Vector3(Math.cos(angle)*rad,y,Math.sin(angle)*rad);cap.g.position.copy(home);cap.g.rotation.set(i*.12,i*.43,i*.24);balls.push({...cap,home,phase:angle});
- }
- const globe=ell(machine,new T.MeshPhysicalMaterial({color:0xd9f1ef,roughness:.08,metalness:.03,clearcoat:1,transparent:true,opacity:.17,depthWrite:false}),0,2.54,0,1.25,1.12,1.11);globe.renderOrder=4;
- const lip=ring(machine,brass,0,1.76,0,1.14);lip.rotation.x=Math.PI/2;lip.scale.z=.55;
- // A dog ear and a cat ear make the machine itself a recognizable MONDO character.
- tube(machine,brass,0,3.46,0,.88,.14);ell(machine,ivory,0,3.56,0,.91,.24,.75);
- const dogEar=ell(machine,kraft,-.71,3.65,.06,.28,.49,.17);dogEar.rotation.z=-.60;paw(machine,ivory,-.84,3.60,.22,.36);
- const earShape=new T.Shape();earShape.moveTo(-.27,-.17);earShape.quadraticCurveTo(-.21,.24,.07,.40);earShape.quadraticCurveTo(.22,.46,.25,.22);earShape.lineTo(.30,-.17);earShape.closePath();
- const earGeo=new T.ExtrudeGeometry(earShape,{depth:.13,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:3,steps:1,curveSegments:12});
- const ear=group(machine,.61,3.63,-.02);ear.rotation.z=-.17;mesh(ear,earGeo,ivory,0,0,0);mesh(ear,earGeo,rose,.015,.015,.12,.65,.65,.24);
- plaque(machine,'MondoPlay',0,3.56,.71,1.40,.35);paw(machine,brassLight,0,3.94,.30,.65);
- const bow=group(machine,.76,3.42,.70);for(const d of [-1,1]){ell(bow,sage,d*.17,0,0,.22,.10,.085).rotation.z=d*.35;rounded(bow,sage,d*.12,-.16,0,.11,.26,.06,.04).rotation.z=d*.35;}ball(bow,brassLight,0,0,.07,.09);
- const glint=ell(machine,C.shine,-.75,2.82,.85,.065,.35,.025);glint.rotation.z=-.45;glint.renderOrder=5;const glint2=ell(machine,C.shine,-.53,3.13,.80,.047,.10,.025);glint2.rotation.z=-.65;glint2.renderOrder=5;
- const out=capsule(scene,.30,capsuleMats[0]);out.g.visible=false;
- const openedTop=mesh(out.g,topGeo,capTop,0,0,0,.30,.30,.30);out.g.children[0].visible=false;
+ for(let i=0;i<9;i++){const a=i*2.39996;const cap=capsule(machine,.20,capsuleMats[i%capsuleMats.length]);cap.g.visible=false;balls.push({...cap,phase:a})}
+ const out=capsule(machine,.24,capsuleMats[0]);out.g.visible=false;
+ const openedTop=mesh(out.g,topGeo,capTop,0,0,0,.24,.24,.24);out.g.children[0].visible=false;
  // Real Three.js scene with illustrated, independent mascot animation frames.
  const atlas=await new T.TextureLoader().loadAsync('https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-mascots-2d-1024x512.png');
  atlas.colorSpace=T.SRGBColorSpace;atlas.generateMipmaps=false;atlas.minFilter=T.LinearFilter;atlas.magFilter=T.LinearFilter;
@@ -163,17 +145,19 @@ async function boot(){
   const actor=pets[action.team],target=pets[action.team==='dog'?'cat':'dog'];
   pose(dog,t,ap,kind,actor,target,action.blocked);pose(cat,t,ap,kind,actor,target,action.blocked);
   const mix=phase.kind==='mix'&&pp<1,drop=phase.kind==='drop'&&pp<1,opening=phase.kind==='open'&&pp<1;
-  machine.rotation.z=mix?Math.sin(t*32)*.018:Math.sin(t*1.4)*.003;handle.rotation.z=mix?-pp*Math.PI*2:0;
-  for(const b of balls){b.g.position.copy(b.home);if(mix){b.g.position.x=b.home.x*Math.cos(pp*8)-b.home.z*Math.sin(pp*8);b.g.position.z=b.home.x*Math.sin(pp*8)+b.home.z*Math.cos(pp*8);b.g.position.y+=Math.abs(Math.sin(t*13+b.phase))*.22;b.g.rotation.z=t*3+b.phase}else b.g.position.y+=Math.sin(t*1.6+b.phase)*.016}
-  out.g.visible=drop||opening;out.g.position.set(0,drop?1.00-.32*pp+Math.sin(pp*Math.PI)*.18:.68,drop?.40+.62*pp:1.02);out.g.rotation.z=drop?pp*2*Math.PI:0;
-  openedTop.position.set(opening?-pp*.7:0,opening?pp*.72:0,0);openedTop.rotation.z=opening?-pp*1.2:0;out.bottom.position.x=opening?pp*.45:0;out.bottom.rotation.z=opening?pp*.6:0;out.badge.position.x=opening?pp*.45:0;out.badge.rotation.z=opening?pp*.6:0;out.seam.position.x=opening?pp*.45:0;
+  // Preserve approved illustration at idle; swap only the moving interior during the animation.
+  const currentArt=mix?mixingArt:(drop||opening?emptyBay:art);if(machineMat.map!==currentArt){machineMat.map=currentArt;machineMat.needsUpdate=true;}
+  handle.visible=mix;handle.rotation.z=mix?-pp*Math.PI*2:0;
+  for(let i=0;i<balls.length;i++){const b=balls[i];b.g.visible=mix;if(mix){const a=b.phase+pp*Math.PI*2*(1+i%2*.2),rx=.78+(i%3)*.08,ry=.41+(i%2)*.10;b.g.position.set(px(330)+Math.cos(a)*rx,py(345)+Math.sin(a)*ry,.19+.045*(i%3));b.g.rotation.set(a*.34,a*.5,a);}}
+  out.g.visible=drop||opening;out.g.position.set(px(274),drop?py(815)+Math.sin(pp*Math.PI)*.46:py(815),.28);out.g.rotation.z=drop?pp*Math.PI*2:0;
+  openedTop.position.set(opening?-pp*.55:0,opening?pp*.64:0,0);openedTop.rotation.z=opening?-pp*1.2:0;out.bottom.position.x=opening?pp*.37:0;out.bottom.rotation.z=opening?pp*.6:0;out.badge.position.x=opening?pp*.37:0;out.badge.rotation.z=opening?pp*.6:0;out.seam.position.x=opening?pp*.37:0;
   shield.visible=(kind==='shield'||action.blocked&&['attack','steal','combo'].includes(kind))&&ap<1;if(shield.visible){const q=action.blocked?target:actor;shield.position.set(q.root.position.x,1.15,q.z+.42);shield.scale.setScalar(.85+.12*Math.sin(t*8))}
   impact.visible=['attack','combo'].includes(kind)&&!action.blocked&&ap>.28&&ap<.85;if(impact.visible){impact.position.set(kind==='combo'?0:target.root.position.x-.2*Math.sign(target.baseX),.91,1.65);impact.rotation.y=t*3;impact.scale.setScalar(.6+Math.sin(ap*Math.PI)*.72)}
   const celebrate=kind==='gift'||kind==='energy'||kind==='points'||kind==='combo'||kind==='shield';
   for(let i=0;i<sparkles.length;i++){const s=sparkles[i],a=i*2.4;s.visible=(celebrate||opening)&&ap<1||opening;if(s.visible){const q=opening?0:actor.root.position.x;s.position.set(q+Math.cos(a)*(opening?.65:1.1)*Math.sin((opening?pp:ap)*Math.PI),.6+(opening?pp:ap)*2.6+Math.sin(a)*.45,1.8+Math.sin(a)*.4);s.rotation.set(t*3,t*4+a,t*2);s.scale.setScalar(.7+Math.sin(t*7+a)*.3)}}
   for(let i=0;i<coins.length;i++){const c=coins[i],p=Math.max(0,Math.min(1,ap*1.4-i*.08));c.visible=kind==='steal'&&!action.blocked&&ap<.95;c.position.set(T.MathUtils.lerp(target.baseX,actor.baseX,p),1.1+Math.sin(p*Math.PI)*1.4+i*.07,2.0+i*.045);c.rotation.y=t*6+i}
   for(const c of crowd)c.arm.rotation.z=-c.side*(.4+Math.sin(t*(kind==='idle'?3:7)+c.phase)*.32);for(let i=0;i<flags.length;i++)flags[i].rotation.y=reduced?0:Math.sin(t*2+i)*.15;
-  const shake=!reduced&&['attack','combo'].includes(kind)&&ap>.3&&ap<.65?Math.sin(t*42)*.060:0;camera.position.set(shake,4.25,13);camera.lookAt(0,1.94,.15);renderer.render(scene,camera);
+  const shake=!reduced&&['attack','combo'].includes(kind)&&ap>.3&&ap<.65?Math.sin(t*42)*.060:0;camera.position.set(shake,4.25,13);camera.lookAt(0,1.94,.15);machine.quaternion.copy(camera.quaternion);renderer.render(scene,camera);
  }
  function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(document.hidden||now-last<(reduced?85:32))return;last=now;try{render(now)}catch(e){fallback()}}
  const ro=new ResizeObserver(resize);ro.observe(mount);
