@@ -581,3 +581,12 @@ body.mp2-anime #mp2-panel .mp2-giftcode-submit{flex:none;min-height:44px;padding
 .mp2-giftcode-input:focus-visible,.mp2-giftcode-submit:focus-visible{outline:2px solid #75659e;outline-offset:2px}
 .mp2-giftcode-submit:disabled{opacity:.6}
 body.mp2-anime .mp2-result-log[hidden],body.mp2-anime .mp2-gacha-reveal[hidden]{display:none!important}
+
+/* Shared shield stock, shown in the existing score HUD without separate cards. */
+.mp2-shield-hud{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:2px 8px 3px;font:700 10px/1.15 system-ui,sans-serif;color:#e2e5ef}
+.mp2-shield-hud>span{display:inline-flex;align-items:center;gap:3px;opacity:.65}
+.mp2-shield-hud>span.has-shield{opacity:1}
+.mp2-shield-hud [data-shield-side=dog].has-shield{color:#b7f9d2}
+.mp2-shield-hud [data-shield-side=cat].has-shield{color:#ffd0ec}
+.mp2-shield-hud b,.mp2-shield-hud small{font-size:10px;font-variant-numeric:tabular-nums}
+.mp2-shield-hud svg{display:block;flex:none}
