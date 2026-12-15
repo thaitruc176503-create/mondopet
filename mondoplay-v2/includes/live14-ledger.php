@@ -72,22 +72,24 @@ function mp2_live14_play($uid,$week,$count,$request){
  return mptr_lock(function()use($uid,$week,$count,$request,$wpdb){
   $btable=mp2_live14_table();$t=mptr_table();
   if(!mp2_live14_enabled()||!mpw_customer($uid)||!mpp_verified($uid))throw new RuntimeException('Chưa đủ điều kiện quay.');
-  if(mp2_live14_health(false))throw new RuntimeException('Cấu hình quà chưa sẵn sàng. Lượt được giữ nguyên.');
-  // Only an authenticated, eligible spin request can initialize the isolated idempotency table.
-  // DDL runs under the existing lock, before any reward transaction.
-  if(!in_array($week,mpe_live_weeks($uid),true))throw new RuntimeException('Tuần thưởng không hợp lệ.');
-  mp2_live14_install();
-  if(mp2_live14_health())throw new RuntimeException('Sổ giao dịch chưa sẵn sàng. Lượt được giữ nguyên.');
-  $prior=$wpdb->get_row($wpdb->prepare("SELECT week,response FROM $btable WHERE user_id=%d AND request_id=%s",$uid,$request),ARRAY_A);
-  if($wpdb->last_error)throw new RuntimeException('Chưa đọc được giao dịch trước.');
+  $exists=$wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$wpdb->esc_like($btable)));
+  if($wpdb->last_error)throw new RuntimeException('Chưa kiểm tra được sổ giao dịch.');
+  $prior=null;
+  if($exists===$btable){
+   $prior=$wpdb->get_row($wpdb->prepare("SELECT week,response FROM $btable WHERE user_id=%d AND request_id=%s",$uid,$request),ARRAY_A);
+   if($wpdb->last_error)throw new RuntimeException('Chưa đọc được giao dịch trước.');
+  }
   if($prior){
    $out=json_decode($prior['response'],true);
    if(!is_array($out)||$prior['week']!==$week||count($out)!==$count)throw new RuntimeException('Mã giao dịch đã dùng.');
   }else{
-   
+   if(mp2_live14_health(false))throw new RuntimeException('Cấu hình quà chưa sẵn sàng. Lượt được giữ nguyên.');
+   if(!in_array($week,mpe_live_weeks($uid),true))throw new RuntimeException('Tuần thưởng không hợp lệ.');
+   mp2_live14_install();
+   if(mp2_live14_health())throw new RuntimeException('Sổ giao dịch chưa sẵn sàng. Lượt được giữ nguyên.');
    $s=mptr_settings();$cfg=mp2_live14_config();$limits=$cfg['legacy_limits'];
    if(empty($s['enabled'])||!mpw_customer($uid)||!mpp_verified($uid)||!in_array($week,mpe_live_weeks($uid),true))throw new RuntimeException('Chưa đủ điều kiện quay.');
-   $e=mptr_eligible($uid,$week,$s);
+   $e=mptr_eligible($uid,$week,$s);if($wpdb->last_error)throw new RuntimeException('Chưa đọc được số lượt.');
    $team=(string)$wpdb->get_var($wpdb->prepare('SELECT team FROM '.mpts_tables()[0].' WHERE user_id=%d',$uid));
    if($wpdb->last_error||!in_array($team,['dog','cat'],true)||$e['remaining']<$count)throw new RuntimeException('Chưa đủ lượt hoặc chưa chọn đội.');
    $other=$team==='dog'?'cat':'dog';
@@ -97,7 +99,7 @@ function mp2_live14_play($uid,$week,$count,$request){
    if($wpdb->last_error||$left<20000*$count)throw new RuntimeException('Ngân sách quà chưa đủ cho lượt này. Lượt của Sen vẫn được giữ.');
    $giftcap=min((int)$s['snack_cap'],(int)$limits['weekly_gift_cap']);
    $snacks=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE week=%s AND prize='snack'",$week));
-   if($wpdb->last_error||$snacks+$count>$giftcap||!mptr_snack_available((int)$s['snack_product_id']))throw new RuntimeException('Kho quà chưa đủ. Lượt của Sen vẫn được giữ.');
+   if($wpdb->last_error||$snacks+$count>$giftcap||!mptr_snack_available((int)$s['snack_product_id'])||$wpdb->last_error)throw new RuntimeException('Kho quà chưa đủ. Lượt của Sen vẫn được giữ.');
    // Conservative stock check for the entire batch, accounting for existing reservations.
    $product=mptr_snack_product((int)$s['snack_product_id']);$stock=$product?wc_get_product($product->get_stock_managed_by_id()):null;
    if(!$product||!$stock)throw new RuntimeException('Quà đặc biệt chưa sẵn sàng.');
@@ -139,7 +141,8 @@ function mp2_live14_play($uid,$week,$count,$request){
      $id=mptr_award($uid,$week,'spin',$slot,$prize,$value,$cost);
      $out[]=['id'=>$p['id'],'type'=>$kind,'amount'=>$actual,'blocked'=>$blocked,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
     }
-    $ok=$wpdb->insert($btable,['user_id'=>$uid,'request_id'=>$request,'week'=>$week,'response'=>wp_json_encode($out),'created_at'=>current_time('mysql',true)]);
+    if(mptr_week()!==$spinDay)throw new RuntimeException('Tuần vừa thay đổi. Lượt được giữ nguyên.');
+   $ok=$wpdb->insert($btable,['user_id'=>$uid,'request_id'=>$request,'week'=>$week,'response'=>wp_json_encode($out),'created_at'=>current_time('mysql',true)]);
     if(!$ok||$wpdb->query('COMMIT')===false)throw new RuntimeException('Chưa xác nhận được giao dịch.');
    }catch(Throwable $err){$wpdb->query('ROLLBACK');throw $err;}
   }
@@ -148,7 +151,7 @@ function mp2_live14_play($uid,$week,$count,$request){
    if($r['type']==='voucher')mptr_coupon((int)$r['reward_id'],mptr_settings());
    $row=$wpdb->get_row($wpdb->prepare("SELECT prize,value,status,code FROM $t WHERE id=%d AND user_id=%d",(int)$r['reward_id'],$uid),ARRAY_A);
    if(!$row||$wpdb->last_error)throw new RuntimeException('Giao dịch đã ghi nhận; chưa đọc được phần thưởng.');
-   $r['reward']=$row;
+   $r['reward']=$row;if($r['type']==='gift')$r['label']=mptr_snack_name((int)$row['value']);
   }unset($r);
   return ['results'=>$out,'state'=>mptr_state(),'scores'=>mptr_results(mptr_week())['scores'],'shields'=>['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')]];
  });
