@@ -24,7 +24,7 @@ add_action('template_redirect',function(){
     if(!$shown)$feed.='<p>Chưa có kết quả được công bố.</p>';
     $feed.='<a href="'.esc_url(home_url('/?mondo_boss_winners=1')).'">Xem tất cả ›</a></section>';
     $insert='<template id="mp2-live-feed">'.$feed.'</template><link rel="stylesheet" href="'.esc_url($base.'live-shell.css?v=1').'"><script src="'.esc_url($base.'live-shell.js?v=1').'"></script>';
-    if(strpos($html,'mpa145-assets')!==false)$insert.='<link rel="stylesheet" href="'.esc_url($base.'home-supporters.css?v=3').'"><script src="'.esc_url($base.'home-supporters.js?v=3').'"></script>';
+    if(strpos($html,'mpa145-assets')!==false)$insert.='<link id="mp2-home-supporters" rel="stylesheet" href="'.esc_url($base.'home-supporters.css?v=3').'"><script src="'.esc_url($base.'home-supporters.js?v=3').'"></script>';
     $insert.='<link rel="stylesheet" href="'.esc_url($base.'compact-live.css?v=1').'"><script src="'.esc_url($base.'compact-live.js?v=1').'"></script>';
     nocache_headers();echo substr_replace($html,$insert,strripos($html,'</body>'),0);exit;
-},-99990);
+},-10001);
