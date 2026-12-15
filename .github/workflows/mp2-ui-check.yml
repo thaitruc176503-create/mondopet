@@ -19,5 +19,7 @@ jobs:
           php -l mondoplay-v2/includes/recovery-game.php
           php -l mondoplay-v2/includes/screen-data.php
           php -l mondoplay-v2/includes/missions-v2.php
+          php -l mondoplay-v2/includes/shared-missions.php
+          php mondoplay-v2/tests/shared-missions-test.php
       - name: Validate browser JavaScript
         run: node --check mondoplay-v2/assets/screen-v3.js
