@@ -162,10 +162,34 @@ async function boot(){
  const atlas=await new T.TextureLoader().loadAsync('https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-mascots-2d-1024x512.png');
  atlas.colorSpace=T.SRGBColorSpace;atlas.generateMipmaps=false;atlas.minFilter=T.LinearFilter;atlas.magFilter=T.LinearFilter;
  const frames=Array.from({length:2},(_,row)=>Array.from({length:4},(_,col)=>{const t=atlas.clone();t.repeat.set(.25-.002,.5-.004);t.offset.set(col*.25+.001,(1-row)*.5+.002);t.needsUpdate=true;return t}));
+ // Pre-render small local tail and eyelid variations from the approved idle art.
+ // No replacement of face, color, costume or silhouette for the reward poses.
+ function idleVariants(row){
+ const size=384,base=document.createElement('canvas');base.width=base.height=size;const b=base.getContext('2d');
+ const im=atlas.image,w=im.width,h=im.height;
+ b.drawImage(im,w*.001,h*(row*.5+.002),w*.248,h*.496,0,0,size,size);
+ const make=(wag,blink)=>{
+ const cn=document.createElement('canvas');cn.width=cn.height=size;const g=cn.getContext('2d');g.drawImage(base,0,0);
+ // Only displace the tail region; leave the face and torso completely unchanged.
+ if(wag)try{const src=b.getImageData(0,0,size,size),dst=g.getImageData(0,0,size,size);
+ for(let y=173;y<354;y++)for(let x=0;x<122;x++){
+ const k=Math.max(0,1-x/122)*Math.max(0,Math.sin((y-173)/181*Math.PI));const sx=Math.max(0,Math.min(size-1,Math.round(x-wag*6*k))),sy=Math.max(0,Math.min(size-1,Math.round(y+wag*4*k)));
+ const p=(y*size+x)*4,q=(sy*size+sx)*4;for(let j=0;j<4;j++)dst.data[p+j]=src.data[q+j];}
+ g.putImageData(dst,0,0);}catch(e){}
+ if(blink){
+ const paintEye=(d,curve,color,stroke)=>{const sh=new Path2D(d);g.fillStyle=color;g.fill(sh);g.lineCap='round';g.lineJoin='round';g.strokeStyle=stroke;g.lineWidth=4;g.stroke(new Path2D(curve));};
+ if(row===0){paintEye('M163 99 Q188 101 215 112 L211 130 Q183 138 166 120Z','M166 105 Q188 113 211 117','#f2dfd6','#513b3d');paintEye('M248 116 Q269 114 288 122 L285 140 Q265 145 248 134Z','M250 121 Q267 128 285 126','#f4e5dc','#513b3d');}
+ else{paintEye('M128 118 Q162 117 196 124 L193 150 Q165 159 137 146Z','M135 125 Q162 137 191 128','#b78e67','#533f36');paintEye('M230 119 Q260 120 286 117 L281 145 Q258 157 234 148Z','M235 127 Q259 137 281 124','#b78e67','#533f36');}
+ }
+ const tex=new T.CanvasTexture(cn);tex.colorSpace=T.SRGBColorSpace;tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;tex.magFilter=T.LinearFilter;return tex;
+ };
+ return {tail:[make(-1,false),frames[row][0],make(1,false),frames[row][0]],blink:make(0,true)};
+ }
+ const idleDog=idleVariants(0),idleCat=idleVariants(1);
  function pet(team,x,z){
  const dog=team==='dog',root=group(scene,x,.12,z),material=new T.SpriteMaterial({map:frames[dog?0:1][0],transparent:true,depthWrite:false,alphaTest:.02,toneMapped:false}),sprite=new T.Sprite(material);
  sprite.center.set(.5,0);sprite.scale.set(2.02,2.02,1);sprite.renderOrder=6;root.add(sprite);shadow(scene,x,.03,z,.70,.49);
- return {root,sprite,material,frames:frames[dog?0:1],baseX:x,z,dog};
+ return {root,sprite,material,frames:frames[dog?0:1],idle:dog?idleDog:idleCat,baseX:x,z,dog};
  }
  const dog=pet('dog',-2.05,1.43),cat=pet('cat',2.05,1.43),pets={dog,cat};
  // Independent human fan sprites. A simulated audience, never a fake live-user count.
@@ -176,6 +200,13 @@ async function boot(){
  const manga=document.createElement('div');manga.className='mp2-manga-fx';manga.setAttribute('aria-hidden','true');host.append(manga);
  let lastVisual='',nextTease=performance.now()+14000,teaseSide='dog',teaseStart=0;
  const teaseBubble=document.createElement('div');teaseBubble.className='mp2-idle-banter';teaseBubble.setAttribute('aria-hidden','true');host.append(teaseBubble);
+ function petTap(e){if(reduced||document.querySelector('#mp2-panel[open]')||host.classList.contains('is-mixing')||host.classList.contains('is-dispensing')||host.classList.contains('is-opening')||performance.now()<action.start+action.duration&&action.kind!=='idle')return;
+ const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height;
+ if(y<.48||y>.90||x>.36&&x<.64)return;
+ teaseSide=x<.5?'dog':'cat';teaseStart=performance.now();nextTease=teaseStart+16000;window.MP2Audio?.play?.(teaseSide==='dog'?'dog':'cat');
+ }
+ canvas.addEventListener('click',petTap);
+
 
  function nameplate(name,color,x){const canvas=document.createElement('canvas');canvas.width=384;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(5,5,374,118,40);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#fff2d4';ctx.stroke();ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 65px sans-serif';ctx.fillText(name,192,67);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,transparent:true}));sprite.position.set(x,.29,2.1);sprite.scale.set(1.2,.4,1);sprite.renderOrder=10;scene.add(sprite)}
  nameplate('Laiky','#31935f',-2.0);nameplate('Mơ','#397fc5',2.0);
@@ -185,10 +216,10 @@ async function boot(){
  const sparkles=[];for(let i=0;i<18;i++){const s=mesh(scene,new T.OctahedronGeometry(.12),i%3===0?C.gold:i%3===1?C.cream:C.blue);s.visible=false;sparkles.push(s)}
  const coins=[];for(let i=0;i<5;i++){const coin=group(scene);const disk=mesh(coin,cyl,C.gold,0,0,0,.18,.055,.18);disk.rotation.x=Math.PI/2;paw(coin,C.cream,0,0,.04,.28);coin.visible=false;coins.push(coin)}
  // The renderer is a presentation observer only. No API requests, writes or random prize generation.
- let action={kind:'idle',start:performance.now(),duration:1,team:'dog',blocked:false},phase={kind:'idle',start:0,duration:1,type:'points'},alive=true,raf=0,last=0;
+ let action={kind:'idle',start:performance.now(),duration:1,team:'dog',blocked:false,rewardId:''},phase={kind:'idle',start:0,duration:1,type:'points'},alive=true,raf=0,last=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  
- function event(e){const d=e.detail||{};teaseStart=0;nextTease=performance.now()+14000;if(d.phase){phase={kind:d.phase,start:performance.now(),duration:Math.max(1,Number(d.ms)||500),type:d.type||'points'};return}action={kind:d.kind||'idle',start:performance.now(),duration:Math.max(1,Number(d.ms)||1100),team:d.team==='cat'?'cat':'dog',blocked:!!d.blocked}}
+ function event(e){const d=e.detail||{};teaseStart=0;nextTease=performance.now()+14000;if(d.phase){phase={kind:d.phase,start:performance.now(),duration:Math.max(1,Number(d.ms)||500),type:d.type||'points'};return}action={kind:d.kind||'idle',start:performance.now(),duration:Math.max(1,Number(d.ms)||1100),team:d.team==='cat'?'cat':'dog',blocked:!!d.blocked,rewardId:String(d.rewardId||'')}}
  document.addEventListener('mp2:3d',event);
  function resize(){
   const w=mount.clientWidth||host.clientWidth||320,h=mount.clientHeight||450;
@@ -203,14 +234,15 @@ async function boot(){
  if(p===actor){frame=blocked&&progress>.35?3:2;p.root.position.x+=dir*beat*(blocked&&progress>.35?-.65:.84);p.root.position.y+=beat*.18;p.material.rotation=-dir*beat*.10;}
  if(p===target){frame=blocked?1:(progress>.25?3:0);p.root.position.x-=dir*beat*.24;p.material.rotation=blocked?0:dir*Math.sin(progress*20)*beat*.14;}
  }else if(['shield','gift','energy','points'].includes(kind)){if(p===actor){frame=1;p.root.position.y+=beat*.24;p.material.rotation=dir*beat*.035;}else if(kind==='gift'){frame=progress>.35?1:0;p.root.position.y+=beat*.10;}}else if(kind==='anticipate'){frame=0;p.root.position.y+=reduced?0:Math.abs(Math.sin(t*12+(p.dog?0:1.4)))*.055;p.material.rotation=dir*.025;}
- if(p.material.map!==p.frames[frame]){p.material.map=p.frames[frame];p.material.needsUpdate=true;}
+ const idlePhase=(t+(p.dog?0:1.9))%4.7;const texture=frame===0&&!reduced&&(kind==='idle'||kind==='anticipate')?(idlePhase>4.52?p.idle.blink:p.idle.tail[Math.floor(t*5+(p.dog?0:1))%4]):p.frames[frame];
+ if(p.material.map!==texture){p.material.map=texture;p.material.needsUpdate=true;}
  }
  function render(now){
   const t=now/1000,ap=Math.min(1,Math.max(0,(now-action.start)/action.duration)),pp=Math.min(1,Math.max(0,(now-phase.start)/phase.duration)),kind=ap>=1?'idle':action.kind;
   const mix=phase.kind==='mix'&&pp<1,drop=phase.kind==='drop'&&pp<1,opening=phase.kind==='open'&&pp<1;
   const occupied=mix||drop||opening||kind!=='idle'||!!document.querySelector('#mp2-panel[open]');
   if(occupied){teaseStart=0;nextTease=now+14000}
-  else if(!reduced&&now>=nextTease){teaseStart=now;teaseSide=teaseSide==='dog'?'cat':'dog';nextTease=now+16000}
+  else if(!reduced&&now>=nextTease){teaseStart=now;teaseSide=teaseSide==='dog'?'cat':'dog';nextTease=now+16000;window.MP2Audio?.play?.(teaseSide==='dog'?'dog':'cat')}
   const teasing=!!teaseStart&&now-teaseStart<1900&&!occupied;
   const activeTeam=teasing?teaseSide:action.team,actor=pets[activeTeam],target=pets[activeTeam==='dog'?'cat':'dog'];
   const petKind=teasing?'tease':mix||drop?'anticipate':kind,petProgress=teasing?(now-teaseStart)/1900:ap;
@@ -219,8 +251,8 @@ async function boot(){
   const fanMode=mix||drop?'anticipate':opening?'reveal':teasing?'tease':kind;
   const winning=action.blocked?(action.team==='dog'?'cat':'dog'):action.team;
   fans.dataset.mode=fanMode;fans.dataset.winner=winning;
-  const mark=fanMode+'-'+winning+'-'+String(action.blocked);
-  if(mark!==lastVisual){lastVisual=mark;manga.dataset.mode=fanMode;manga.dataset.team=winning;manga.textContent=fanMode==='combo'?'COMBO!':fanMode==='attack'?(action.blocked?'CHẶN!':'BỐP!'):fanMode==='steal'?(action.blocked?'CHẶN!':'VỤT!'):fanMode==='shield'?'KHIÊN!':fanMode==='gift'?'YAY!':fanMode==='energy'?'NẠP!':fanMode==='points'?'✦':fanMode==='reveal'?'✧':'';if(['gift','combo','points','shield','attack','steal','energy'].includes(fanMode))window.MP2Audio?.cheer?.(fanMode==='gift'||fanMode==='combo');}
+  const mark=fanMode+'-'+winning+'-'+String(action.blocked)+'-'+action.rewardId;
+  if(mark!==lastVisual){lastVisual=mark;manga.dataset.mode=fanMode;manga.dataset.team=winning;manga.textContent=fanMode==='combo'?'COMBO!':fanMode==='attack'?(action.blocked?'CHẶN!':'BỐP!'):fanMode==='steal'?(action.blocked?'CHẶN!':'VỤT!'):fanMode==='shield'?'KHIÊN!':fanMode==='gift'?'YAY!':fanMode==='energy'?'NẠP!':fanMode==='points'&&/^p\d+$/.test(action.rewardId)?'+'+action.rewardId.slice(1):fanMode==='points'?'✦':fanMode==='reveal'?'✧':'';if(['gift','combo','points','shield','attack','steal','energy'].includes(fanMode))window.MP2Audio?.cheer?.(fanMode==='gift'||fanMode==='combo'||['p100','e5','a50'].includes(action.rewardId));}
 
   drawMachine(mix,drop,opening,pp,phase.type,reduced);
   shield.visible=(kind==='shield'||action.blocked&&['attack','steal','combo'].includes(kind))&&ap<1;if(shield.visible){const q=action.blocked?target:actor;shield.position.set(q.root.position.x,1.15,q.z+.42);shield.scale.setScalar(.85+.12*Math.sin(t*8))}
@@ -234,7 +266,7 @@ async function boot(){
  }
  function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(document.hidden||now-last<(reduced?85:32))return;last=now;try{render(now)}catch(e){fallback()}}
  const ro=new ResizeObserver(resize);ro.observe(mount);
- function fallback(){if(!alive)return;alive=false;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('mp2:3d',event);document.documentElement.classList.remove('mp2-webgl');mount.remove();fans.remove();manga.remove();teaseBubble.remove();delete host.dataset.renderer;delete host.dataset.animeAction;try{env.dispose();renderer.dispose()}catch(e){}}
+ function fallback(){if(!alive)return;alive=false;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('mp2:3d',event);document.documentElement.classList.remove('mp2-webgl');canvas.removeEventListener('click',petTap);mount.remove();fans.remove();manga.remove();teaseBubble.remove();delete host.dataset.renderer;delete host.dataset.animeAction;try{env.dispose();renderer.dispose()}catch(e){}}
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true});
  window.addEventListener('pagehide',e=>{if(!e.persisted)fallback()},{once:true});
  // Reveal only after successful first render; failed imports and WebGL keep the prior playable UI.
