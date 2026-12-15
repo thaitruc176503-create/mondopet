@@ -1,0 +1,35 @@
+<?php
+defined('ABSPATH') || exit;
+require_once __DIR__.'/legacy-read.php';
+// Private preview only. No legacy HTML/CSS/JS and no game mutation.
+add_action('template_redirect',function(){
+    if (($_GET['mondoplay_v2_preview']??'')!=='1') return;
+    if (!current_user_can('manage_options')) { status_header(403); exit; }
+    nocache_headers();
+    header('X-Robots-Tag: noindex, nofollow');
+    $state=null;
+    try { $state=MondoPlay_V2_Legacy::current(); } catch (Throwable $e) {}
+    $asset=plugins_url('../assets/',__FILE__);
+    ?><!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MondoPlay 2.0 — Kiểm tra riêng</title><link rel="stylesheet" href="<?php echo esc_url($asset.'game.css');?>"></head><body>
+    <main class="mp2-shell">
+    <header class="mp2-top"><a href="<?php echo esc_url(home_url('/'));?>">‹ MondoPet</a><b>Mondo<span>Play</span></b><small>Kiểm tra riêng</small></header>
+    <section class="mp2-arena" aria-label="Đấu điểm hai đội">
+      <div class="mp2-beam"></div>
+      <div class="mp2-character"><div class="mp2-art" aria-label="Vị trí ảnh Laiky"></div><strong>Laiky</strong><span>Team Chó</span><b><?php echo $state?esc_html(number_format_i18n($state['scores']['dog'])):'—';?></b></div>
+      <div class="mp2-versus">VS</div>
+      <div class="mp2-character mp2-cat"><div class="mp2-art" aria-label="Vị trí ảnh Mơ"></div><strong>Mơ</strong><span>Team Mèo</span><b><?php echo $state?esc_html(number_format_i18n($state['scores']['cat'])):'—';?></b></div>
+    </section>
+    <div class="mp2-track" role="img" aria-label="Tỷ lệ điểm đội"><?php if($state&&array_sum($state['scores'])>0):?><i style="width:<?php echo esc_attr(100*$state['scores']['dog']/array_sum($state['scores']));?>%"></i><?php endif;?></div>
+    <nav class="mp2-menu" aria-label="Danh mục trò chơi">
+    <?php foreach(['Quay','BXH','Kho quà','Voucher','Luật chơi'] as $i=>$label):?><button type="button" data-tab="<?php echo $i;?>" aria-selected="<?php echo $i===0?'true':'false';?>"><span class="mp2-icon-slot" aria-hidden="true"></span><?php echo esc_html($label);?></button><?php endforeach;?>
+    </nav>
+    <section class="mp2-panel" data-panel="0">
+      <div class="mp2-wheel" aria-label="Vị trí vòng quay, chưa có luật được duyệt"><div class="mp2-hub">MONDO</div></div>
+      <div class="mp2-info"><span>Chuỗi lửa <b><?php echo isset($state['streak'])?esc_html($state['streak']):'—';?></b></span><span>Lượt quay <b><?php echo isset($state['remaining'])?esc_html($state['remaining']):'—';?></b></span></div>
+      <button class="mp2-spin" disabled>QUAY NGAY</button>
+      <p class="mp2-note">Chưa mở quay. Đang đối chiếu dữ liệu và luật thưởng.</p>
+    </section>
+    <?php foreach(['BXH','Kho quà','Voucher','Luật chơi'] as $i=>$label):?><section class="mp2-panel" data-panel="<?php echo $i+1;?>" hidden><h2><?php echo esc_html($label);?></h2><p class="mp2-note">Chưa kết nối chức năng này.</p></section><?php endforeach;?>
+    <p class="mp2-note"><?php echo $state?'Điểm đội đọc từ hệ thống hiện tại. Không phát thưởng.':'Chưa đọc được dữ liệu gốc. Không dùng số liệu giả.';?> Hình minh họa và icon AI chưa được gắn.</p>
+    </main><script src="<?php echo esc_url($asset.'game.js');?>"></script></body></html><?php exit;
+},-100000);
