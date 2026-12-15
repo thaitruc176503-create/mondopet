@@ -75,10 +75,11 @@ async function boot(){
    for(let i=0;i<4;i++){const sz=i<2?52:61,x=row?(i%2?308:352):(i%2?60:10),y=(i<2?151:191)-(reduced?0:Math.abs(Math.sin(t*(strong?12:3)+i*1.7+row))*(strong?7:1.8));g.save();g.translate(x+sz/2,y+sz/2);g.rotate(reduced?0:Math.sin(t*(strong?8:2)+i)*.026);if(row)g.scale(-1,1);g.drawImage(sen,i*sen.width/4,row*sen.height/2,sen.width/4,sen.height/2,-sz/2,-sz/2,sz,sz);g.restore()}
   }
  }
- function actor(team,pose,now){const state=frames[team];if(state.to!==pose.frame){state.from=state.to;state.to=pose.frame;state.at=now}const mix=reduced?1:clamp((now-state.at)/75),sz=174,row=team==='dog'?0:1;
+ function actor(team,pose,now){const state=frames[team];if(state.to!==pose.frame){state.from=state.to;state.to=pose.frame;state.at=now}const sz=174,row=team==='dog'?0:1;
   shade(pose.x,400,58,8);g.save();g.translate(pose.x,pose.y);g.rotate(pose.tilt);g.scale(pose.scale,pose.scale);
   function sprite(index,alpha){g.globalAlpha=alpha*pose.alpha;g.drawImage(pets,index*pets.width/8,row*pets.height/2,pets.width/8,pets.height/2,-sz/2,-sz*310/320,sz,sz)}
-  if(mix<1&&state.from!==state.to)sprite(state.from,1-mix);sprite(state.to,mix);g.restore()
+  // Never blend two overlapping character silhouettes; movement remains interpolated by choreo.
+  sprite(state.to,1);g.restore()
  }
  function fx(a,p,t){if(a.kind==='idle'||a.kind==='tease')return;const team=a.blocked?(a.team==='dog'?'cat':'dog'):a.team,dir=team==='dog'?1:-1,x=team==='dog'?105:315,color=colors[team],v=a.skill?.[0],amp=bell(p);if(reduced||amp<.04)return;
   g.save();g.globalAlpha=amp*.85;g.strokeStyle=color;g.lineWidth=2.7;g.shadowColor=color;g.shadowBlur=7;
