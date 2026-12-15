@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MondoPlay Core 2.0
  * Description: MondoPlay Gacha with real WebGL presentation and existing reward ledger.
- * Version: 2.0.9-webgl
+ * Version: 2.0.10-practice
  */
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/wheel.php';
