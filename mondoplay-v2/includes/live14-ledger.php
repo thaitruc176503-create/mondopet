@@ -27,6 +27,7 @@ function mp2_live14_install(){
 add_action('init','mp2_live14_install',20);
 function mp2_live14_health(){
  global $wpdb;$errors=[];
+ if(!function_exists('mp2_live14_markup')||!is_readable(__DIR__.'/../assets/live14.js')||!class_exists('WC_Coupon'))$errors[]='Thiếu giao diện hoặc WooCommerce.';
  foreach(['mptr_award','mptr_coupon','mptr_eligible','mptr_lock','mptr_results','mptr_race_bonus','mptr_settings','mptr_snack_available','mptr_snack_product','mptr_gift_expiry','mpw_week_bounds','mptr_budget_left','mpts_state','mpe_live_weeks','mpw_customer','mpp_verified'] as $fn)if(!function_exists($fn))$errors[]='Thiếu '.$fn;
  if($errors)return $errors;
  $file=(new ReflectionFunction('mptr_race_bonus'))->getFileName();
@@ -147,7 +148,7 @@ add_action('wp_ajax_mp2_live14_spin',function(){
   $week=sanitize_text_field(wp_unslash($_POST['week']??''));$request=sanitize_text_field(wp_unslash($_POST['request']??''));$count=filter_var($_POST['count']??null,FILTER_VALIDATE_INT);
   if(!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$week)||$count===false)throw new RuntimeException('Yêu cầu không hợp lệ.');
   wp_send_json_success(mp2_live14_play(get_current_user_id(),$week,$count,$request));
- }catch(Throwable $e){wp_send_json_error(['message'=>$e instanceof RuntimeException?$e->getMessage():'Chưa xử lý được lượt quay.'],400);}
+ }catch(Throwable $e){global $wpdb;$prior=isset($request)&&preg_match('/^[a-zA-Z0-9_-]{16,64}$/D',$request)?$wpdb->get_var($wpdb->prepare('SELECT id FROM '.mp2_live14_table().' WHERE user_id=%d AND request_id=%s',get_current_user_id(),$request)):null;wp_send_json_error(['message'=>$e instanceof RuntimeException?$e->getMessage():'Chưa xử lý được lượt quay.','not_committed'=>!$prior&&!$wpdb->last_error],400);}
 });
 
 add_action('admin_menu',function(){
@@ -164,7 +165,8 @@ add_action('admin_menu',function(){
 add_action('init',function(){
  if(get_option('mp2_live14_activation_attempted')==='yes')return;
  $errors=mp2_live14_health();
- if($errors)return;
+ if($errors){update_option('mp2_live14_last_errors',$errors,false);return;}
+ delete_option('mp2_live14_last_errors');
  update_option('mp2_live14_enabled','yes',false);
  update_option('mp2_live14_activation_attempted','yes',false);
 },99);
