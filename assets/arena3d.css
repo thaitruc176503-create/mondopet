@@ -494,3 +494,32 @@ html:not(.mp2-webgl) body.mp2-anime #mp2-gacha-stage{min-height:600px}
 html:not(.mp2-webgl) body.mp2-anime #mp2-gacha-stage .mp2-gacha-machine{max-height:calc(100% - var(--deck) - 125px)}
 @media(max-width:350px){body.mp2-anime .mp2-floating-score .mp2-score{padding:3px 6px}body.mp2-anime .mp2-floating-score .mp2-score>span:before{width:20px;height:20px}body.mp2-anime .mp2-floating-score .mp2-score b{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.mp2-score-delta.pop,.mp2-floating-score [data-side].mp2-score-pulse b,#mp2-battle-text.mp2-battle-scroll{animation:none!important}.mp2-score-delta{display:none}}
+
+/* Immersive mode: native fullscreen when available, viewport layout otherwise.
+   Do not recreate the canvas, controls, audio or active reward transaction. */
+body.mp2-anime #mp2-fullscreen{display:inline-grid;place-items:center;padding:0;flex:none}
+body.mp2-anime #mp2-fullscreen svg{display:block;pointer-events:none}
+#mp2-fullscreen .mp2-fs-exit,#mp2-fullscreen[aria-pressed=true] .mp2-fs-enter{display:none}
+#mp2-fullscreen[aria-pressed=true] .mp2-fs-exit{display:inline}
+body.mp2-anime #mp2-fullscreen[aria-pressed=true]{color:#234b50;background:#d3f0e3;border-color:#9bbfae}
+body.mp2-anime #mp2-fullscreen:focus-visible{outline:2px solid #f9d88c;outline-offset:2px}
+html.mp2-focus-mode,html.mp2-focus-mode body.mp2-anime{background:#212b42!important;min-height:100%;overscroll-behavior-y:contain}
+html.mp2-focus-mode body.mp2-anime main{width:100%;max-width:560px;min-height:var(--mp2-focus-height,100dvh);margin:0 auto;padding:env(safe-area-inset-top,0px) max(4px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));overflow:visible;box-sizing:border-box}
+html.mp2-focus-mode body.mp2-anime header.mp2-compact-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:#293853;margin:0;height:44px;padding:3px 5px;box-sizing:border-box}
+html.mp2-focus-mode body.mp2-anime header.mp2-compact-head strong{color:#fff0cd;font-size:19px;text-shadow:none}
+html.mp2-focus-mode body.mp2-anime .mp2-quick-new,html.mp2-focus-mode body.mp2-anime .mp2-score-relocated,html.mp2-focus-mode body.mp2-anime .mp2-gacha-title{display:none!important}
+html.mp2-focus-mode body.mp2-anime .mp2-identity-strip{margin:3px 0;gap:5px}
+html.mp2-focus-mode body.mp2-anime .mp2-my-team{min-height:34px;padding:2px 6px}
+html.mp2-focus-mode body.mp2-anime .mp2-my-team img{width:23px;height:23px}
+html.mp2-focus-mode body.mp2-anime .mp2-identity-strip .mp2-balance{padding:3px 7px;min-height:34px}
+html.mp2-focus-mode body.mp2-anime .mp2-gacha-panel{padding:2px 0 5px;border-radius:10px}
+html.mp2-focus-mode.mp2-webgl body.mp2-anime #mp2-gacha-stage.mp2-rebuilt{height:auto;min-height:0;border-radius:10px}
+html.mp2-focus-mode.mp2-webgl body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-3d-host{width:min(100%,calc(var(--mp2-focus-scene,340px)*.875));height:auto;max-width:100%;aspect-ratio:420/480;align-self:center;flex:none}
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage .mp2-arena-hud{padding:4px;gap:3px}
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-controls{padding:5px 8px 8px;gap:4px}
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-controls .mp2-primary{min-height:44px;margin:1px 0}
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-multipliers{margin:0}
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-controls .mp2-multipliers span{min-height:36px}
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-secondary button,html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-shortcuts button{min-height:36px}
+html.mp2-focus-mode body.mp2-anime .mp2-gacha-prizes,html.mp2-focus-mode body.mp2-anime .mp2-ranking{scroll-margin-top:60px}
+@media(max-width:350px){body.mp2-anime header.mp2-compact-head strong{font-size:17px}body.mp2-anime header.mp2-compact-head .mp2-head-tools{gap:3px}body.mp2-anime header.mp2-compact-head #mp2-fullscreen{width:32px}}
