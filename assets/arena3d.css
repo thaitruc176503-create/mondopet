@@ -445,3 +445,17 @@ body.mp2-anime #mp2-panel .mp2-care-action,body.mp2-anime .mp2-task .mp2-care-ac
 body.mp2-anime .mp2-care-action:is(:disabled,[aria-disabled=true]){opacity:.65;pointer-events:none}
 .mp2-care-link{width:100%;box-sizing:border-box}
 @media(prefers-reduced-motion:reduce){#mp2-battle-text.mp2-battle-scroll,.mp2-comeback{animation:none!important}.mp2-battle-window{overflow-x:auto;mask-image:none}}
+
+/* Compact score HUD: retain both team totals, portraits and own-team marker. */
+body.mp2-anime .mp2-recovery-poster,
+html.mp2-webgl body.mp2-anime .mp2-recovery-poster{border-width:1px;border-radius:11px;box-shadow:0 1px #18263f;margin-bottom:4px}
+body.mp2-anime .mp2-recovery-poster .mp2-score,
+html.mp2-webgl body.mp2-anime .mp2-recovery-poster .mp2-score{box-sizing:border-box;height:auto;min-height:0;padding:3px 7px;line-height:1.15;font-size:12px;gap:6px;align-items:center}
+body.mp2-anime .mp2-recovery-poster .mp2-score>span{min-height:0;line-height:1.15;gap:4px;padding:0;white-space:nowrap}
+body.mp2-anime .mp2-recovery-poster .mp2-score>span:before{box-sizing:border-box;width:21px;height:21px;border-width:1px}
+body.mp2-anime .mp2-recovery-poster .mp2-score b{font-size:13px;line-height:1.15;font-variant-numeric:tabular-nums}
+body.mp2-anime .mp2-recovery-poster .mp2-scorebar{height:4px;min-height:0}
+body.mp2-anime .mp2-recovery-poster .mp2-scorebar i{height:100%}
+body.mp2-anime[data-my-team=dog] .mp2-recovery-poster .mp2-score>span:first-child,
+body.mp2-anime[data-my-team=cat] .mp2-recovery-poster .mp2-score>span:last-child{outline-offset:1px;border-radius:5px}
+@media(max-width:350px){body.mp2-anime .mp2-recovery-poster .mp2-score>span:before{width:19px;height:19px}body.mp2-anime .mp2-recovery-poster .mp2-score b{font-size:12px}}
