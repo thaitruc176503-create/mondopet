@@ -90,7 +90,7 @@ document.addEventListener('click',e=>{
  if(muted||e.target.closest('#mp2-sound'))return;
  window.MP2Audio?.set(true);
  const control=e.target.closest('button,a[href],summary,label,[role=button],select');
- if(!control||control.disabled||control.getAttribute('aria-disabled')==='true')return;
+ if(!control||control.disabled||control.getAttribute('aria-disabled')==='true'||control.matches('select,[data-close]')||control.matches('label')&&control.querySelector('input[type=radio]'))return;
  play(control.matches('summary,[data-dialog],#mp2-menu')?'menu':control.matches('[data-close]')?'close':'tap');
 },true);
 document.addEventListener('change',e=>{if(!muted&&e.target.matches('select,input[type=radio]'))play('tap')});
@@ -120,7 +120,7 @@ async function spinTo(id,ms,turns){
  reveal.querySelector('i').dataset.type=type;reveal.querySelector('strong').textContent=labels[id];reveal.querySelector('small').textContent=rare?'Quà đặc biệt':'Phần thưởng đã xác nhận';reveal.hidden=false;play('open');await wait(opening);capsule.hidden=true;stage.classList.remove('is-opening');
 }
 async function sequence(results,team,preview=false){if(motion||!Array.isArray(results)||![1,3,5].includes(results.length)||results.some(x=>!slots.includes(x.id)))return;motion=true;clearCapsule();log.hidden=false;log.replaceChildren();if(preview)log.append(node('small','','Kiểm tra hiệu ứng · không nhận thưởng'));const count=results.length;try{let i=0;while(i<count){const x=results[i];let n=1;while(i+n<count&&['attack','steal'].includes(x.type)&&['attack','steal'].includes(results[i+n].type)&&!x.blocked&&!results[i+n].blocked)n++;
- if(n>1){for(let j=0;j<n;j++){await spinTo(results[i+j].id,count===5?430:650,j===0?2:1);showResult(results[i+j])}reaction('combo',team);await wait(count===5?1250:1500);i+=n;continue}
+ if(n>1){for(let j=0;j<n;j++){await spinTo(results[i+j].id,count===5?430:650,j===0?2:1);showResult(results[i+j]);reveal.querySelector('strong').textContent=actualLabel(results[i+j])}reaction('combo',team);await wait(count===5?1250:1500);i+=n;continue}
  await spinTo(x.id,count===1?2000:count===3?850:650,count===1?5:2);showResult(x);reveal.querySelector('strong').textContent=actualLabel(x);const type=x.type==='extra_spin'?'energy':x.type==='voucher'||x.type==='gift'?'gift':x.type;reaction(type,team,!!x.blocked);await wait(type==='gift'?1300:count===1?1000:count===3?650:450);i++}}finally{reset();motion=false;stage.classList.remove('is-mixing','is-dispensing','is-opening');capsule.hidden=true}}
 
 
