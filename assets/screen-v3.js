@@ -135,7 +135,8 @@ try{const p=JSON.parse(localStorage.getItem(pendingKey)||'null');if(p&&/^[a-zA-Z
 function selectedCount(){return Number(counts.find(n=>n.checked)?.value)||1}
 function updateLiveSpin(){
  const practice=$('#mp2-practice-spin');if(practice)practice.disabled=spinning||practicing||busy||!!pending;
- if(!spinButton)return;
+ const hint=$('#mp2-arena-hint');
+ if(!spinButton){if(hint)hint.textContent=practicing?'Đang chơi thử · không cấp thưởng.':'Chơi thử miễn phí hoặc đăng nhập để nhận thưởng thật.';return;}
  const prior=weekSelect.value,weeks=Array.isArray(state.weeks)?state.weeks:[];
  weekSelect.replaceChildren();
  for(const w of weeks){const opt=node('option','',w.week+' · '+fmt(w.remaining)+' lượt');opt.value=w.week;weekSelect.append(opt)}
@@ -145,6 +146,7 @@ function updateLiveSpin(){
  spinButton.disabled=spinning||practicing||busy||!state.logged||(!pending&&(!cfg.liveReady||!state.enabled||!state.daily?.verified||!['dog','cat'].includes(state.team)||!e||Number(e.remaining)<selectedCount()));
  weekSelect.disabled=spinning||practicing||!!pending;counts.forEach(n=>n.disabled=spinning||practicing||!!pending);
  spinButton.textContent=spinning?'ĐANG XÁC NHẬN…':pending?'ĐỐI CHIẾU LƯỢT':'MỞ GACHA';
+ if(hint)hint.textContent=practicing?'Đang chơi thử · không trừ lượt.':spinning?'Đang xác nhận phần thưởng…':pending?'Cần đối chiếu lượt trước khi chơi tiếp.':busy?'Đang xử lý…':!state.logged?'Đăng nhập để nhận thưởng thật.':!cfg.liveReady||!state.enabled?'Tạm dừng nhận thưởng thật · lượt vẫn được giữ.':!state.daily?.verified?'Chưa xác minh được lượt · hãy thử lại.':!['dog','cat'].includes(state.team)?'Chọn team trước khi chơi.':!e||Number(e.remaining)<selectedCount()?'Chưa đủ lượt · nhận thêm lượt hoặc chơi thử.':'Dùng '+selectedCount()+' lượt · tuần này còn '+fmt(e.remaining)+'.';
 }
 weekSelect?.addEventListener('change',updateLiveSpin);counts.forEach(n=>n.addEventListener('change',updateLiveSpin));
 spinButton?.addEventListener('click',async()=>{
@@ -186,5 +188,5 @@ practiceButton?.addEventListener('click',async()=>{
 });
 
 $('#mp2-history')?.closest('details')?.addEventListener('toggle',e=>{if(e.currentTarget.open&&!giftInventory&&!giftLoading)loadGiftInventory(false)});
-renderState();if(!state.logged){renderTasks('daily',$('#mp2-daily'));renderTasks('weekly',$('#mp2-weekly'));renderHistory($('#mp2-history'))}refresh();setInterval(refresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+renderState();updateLiveSpin();if(!state.logged){renderTasks('daily',$('#mp2-daily'));renderTasks('weekly',$('#mp2-weekly'));renderHistory($('#mp2-history'))}refresh();setInterval(refresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 })();
