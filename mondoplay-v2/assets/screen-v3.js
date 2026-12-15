@@ -34,14 +34,50 @@ function renderTicker(){const latest=feed[0];$('#mp2-ticker').textContent=latest
 async function refresh(){if(refreshing||document.hidden||busy)return;refreshing=true;try{const r=await post('mp2_screen_read',{private:state.logged?'1':'0',nonce:cfg.nonce});if(r.state){state=r.state;renderState()}scores(r.scores);if(r.rank){ranks=r.rank.rows||[];me=r.rank.self||null;renderRanks();$('#mp2-ranks').removeAttribute('data-stale')}else{$('#mp2-ranks').dataset.stale='1';if(!ranks.length)$('#mp2-ranks').textContent='Chưa tải được xếp hạng.'}if(Array.isArray(r.feed)){feed=r.feed;renderTicker()}else if(!feed.length)$('#mp2-ticker').textContent='Thế giới quà · Chưa kết nối'}catch(e){$('#mp2-ranks').dataset.stale='1';if(!ranks.length)$('#mp2-ranks').textContent='Chưa tải được xếp hạng. Đang thử lại.';if(!feed.length)$('#mp2-ticker').textContent='Thế giới quà · Chưa kết nối'}finally{refreshing=false}}
 function login(target){target.append(node('p','','Đăng nhập để xem dữ liệu và tham gia.'));const a=node('a','','Đăng nhập');a.href=cfg.login;target.append(a)}
 function renderTasks(which,target){target.replaceChildren();if(!state.logged){login(target);return}const d=state[which]||{},tasks=Array.isArray(d.tasks)?d.tasks:[];const count=$('#mp2-'+which+'-count');if(count)count.textContent=tasks.filter(t=>t.claimed).length+'/'+tasks.length;if(!tasks.length){target.append(node('p','','Chưa có nhiệm vụ.'));return}for(const t of tasks){const row=node('div','mp2-task'),copy=node('div');copy.append(node('strong','',t.label),node('small','',which==='daily'?'+'+fmt(t.value)+' lượt quay':t.repeatable?'+'+fmt(t.per_friend)+' lượt/bạn · '+fmt(t.available)+' lượt có thể nhận':fmt(t.progress)+'/'+fmt(t.target)+' · +'+fmt(t.value)+' lượt quay'));const done=!!t.claimed;let disabled=done||!d.verified||!state.enabled||busy;if(t.repeatable)disabled=disabled||!t.available;if(which==='daily'&&t.id===5)disabled=disabled||d.done<4;if(which==='weekly')disabled=disabled||Number(t.progress)<Number(t.target);if(which==='daily'&&t.id!==1)disabled=disabled||!tasks.some(x=>x.id===1&&x.claimed);const b=button(done?'Đã nhận':which==='daily'&&t.id===3?'Trả lời':which==='daily'&&t.id===4?'Lấy link':'Nhận',async()=>{if(which==='daily'&&t.id===3){openQuiz(d);return}if(which==='daily'&&t.id===4){if(!d.referral){message('Chưa có link mời.');return}try{await navigator.clipboard.writeText(d.referral)}catch(e){open('daily');const i=node('input');i.value=d.referral;i.readOnly=true;body.prepend(i);i.select();message('Sao chép link rồi bấm nhận nhiệm vụ.');return}}await claim(which,t.id)},disabled);row.append(copy,b);target.append(row)}}
-function renderHistory(target){target.replaceChildren();if(!state.logged){login(target);return}const rows=(state.history||[]).filter(x=>['voucher','winner_voucher','snack','top_gift'].includes(x.prize));if(!rows.length){target.append(node('p','','Chưa có voucher hoặc quà trong lịch sử gần đây.'));return}for(const r of rows){const row=node('div','mp2-task'),c=node('div');c.append(node('strong','',r.prize==='snack'?(r.snack_name||'Quà'):r.prize==='top_gift'?'Quà top':r.prize==='winner_voucher'?'Voucher '+r.value+'%':'Voucher '+fmt(r.value)+'đ'),node('small','',r.status==='issued'?'Đã cấp':r.status==='pending'?'Chờ nhận':r.status||''));if(r.code&&r.status==='issued'&&r.prize.includes('voucher')){c.append(node('small','',r.code));row.append(c,button('Sao chép',async()=>{try{await navigator.clipboard.writeText(r.code);message('Đã sao chép mã.')}catch(e){message('Chọn mã để sao chép.')}}))}else row.append(c);target.append(row)}}
+let giftInventory=null,giftLoading=false,giftError='';
+async function loadGiftInventory(more=false){
+ if(giftLoading||!state.logged)return;
+ giftLoading=true;giftError='';updateGiftViews();
+ try{
+  const previous=more?giftInventory:null;
+  const data=await post('mp2_reward_inventory',{nonce:cfg.nonce,before:String(previous?.next||0)});
+  if(!Array.isArray(data.rows))throw Error('Chưa tải được kho quà.');
+  const rows=previous?[...previous.rows,...data.rows]:data.rows;
+  giftInventory={rows:Array.from(new Map(rows.map(r=>[r.id,r])).values()),next:Number(data.next)||0};
+ }catch(e){giftError=e.message||'Chưa tải được kho quà.'}
+ finally{giftLoading=false;updateGiftViews()}
+}
+function updateGiftViews(){
+ const inline=$('#mp2-history');if(inline)renderHistory(inline);
+ if(dlg.open&&panel==='history')renderHistory(body);
+}
+function renderHistory(target){
+ target.replaceChildren();if(!state.logged){login(target);return}
+ const title=node('p','','Voucher và quà thật trong tài khoản');target.append(title);
+ if(giftInventory){
+  if(!giftInventory.rows.length)target.append(node('p','','Chưa có voucher hoặc quà.'));
+  for(const r of giftInventory.rows){
+   const row=node('div','mp2-task'),copy=node('div');
+   copy.append(node('strong','',r.label||'Quà'),node('small','',r.state_label||r.status||''));
+   if(r.expiry)copy.append(node('small','','Hạn: '+r.expiry));
+   if(r.code&&r.state_label==='Có thể sử dụng'){
+    copy.append(node('small','',r.code));
+    row.append(copy,button('Sao chép',async()=>{try{await navigator.clipboard.writeText(r.code);feedback.textContent='Đã sao chép mã.'}catch(e){message('Chọn mã để sao chép.')}}));
+   }else row.append(copy);
+   target.append(row);
+  }
+  if(giftInventory.next)target.append(button('Xem thêm quà',()=>loadGiftInventory(true),giftLoading));
+ }
+ if(giftError)target.append(node('p','',giftError));
+ target.append(button(giftLoading?'Đang tải…':giftInventory?'Cập nhật kho quà':'Xem kho quà',()=>loadGiftInventory(false),giftLoading));
+}
 function message(t){if(!dlg.open){open('menu')}feedback.textContent=t}
 function openQuiz(d){open('quiz');body.replaceChildren(node('p','',d.quiz?.question||'Câu đố'));(d.quiz?.choices||[]).forEach((q,i)=>body.append(button(q,()=>claim('daily',3,String(i)))));}
 async function claim(which,id,answer=''){if(busy)return;busy=true;feedback.textContent='Đang xác nhận…';try{const d=state[which]||{};const r=await post('mp2_mission_claim',{nonce:cfg.nonce,which,mission:String(id),period:which==='daily'?d.date:d.week,answer});feedback.textContent=r.result?.message||'Đã xác nhận.';play('energy');if(which==='daily'&&id===3)panel='daily'}catch(e){message(e.message)}finally{busy=false;await refresh();if(dlg.open&&panel!=='quiz')renderPanel()}}
 async function choose(team){if(busy)return;busy=true;try{await post('mpts_action',{nonce:state.nonce,op:'choose',team});feedback.textContent='Đã chọn đội.'}catch(e){message(e.message)}finally{busy=false;await refresh()}}
 function renderCheck(){if(!state.logged){login(body);return}const f=node('div','mp2-check-flame');f.append(badge(),node('strong','',fmt(state.streak)+' ngày giữ lửa'));body.append(f);if(state.can_choose||!state.team){const x=node('div','');x.append(button('🐶 Team Laiky',()=>choose('dog'),busy),button('🐱 Team Mơ',()=>choose('cat'),busy));body.append(x)}const grid=node('div','mp2-daygrid'),start=new Date(state.week+'T00:00:00Z');for(let i=0;i<7;i++){const date=new Date(start.getTime()+i*86400000);const iso=Number.isFinite(date.getTime())?date.toISOString().slice(0,10):'';const marked=(state.days||[]).includes(iso);const day=node('span',marked?'done':'',marked?'✓ '+['T2','T3','T4','T5','T6','T7','CN'][i]:['T2','T3','T4','T5','T6','T7','CN'][i]);grid.append(day)}body.append(grid);const task=state.daily?.tasks?.find(t=>t.id===1);body.append(button(task?.claimed?'Đã điểm danh':state.checked?'Nhận +10 lượt':'Điểm danh +10 lượt',()=>claim('daily',1),!!task?.claimed||!state.daily?.verified||!state.team||!state.enabled||busy));if(!state.daily?.verified)body.append(node('p','','Cần xác minh tài khoản trước khi nhận thưởng.'));if(window.MPFL?.galleryButton){const b=window.MPFL.galleryButton(state,'Hành trình lửa ›');b.addEventListener('click',()=>{if(dlg.open)dlg.close()},{capture:true});body.append(b)}}
 function renderPanel(){body.replaceChildren();const title=$('#mp2-panel-title');title.textContent=({menu:'MondoPlay',check:'Điểm danh giữ lửa',world:'Thế giới quà',daily:'Nhiệm vụ ngày',weekly:'Nhiệm vụ tuần',history:'Kho quà & voucher',quiz:'Câu đố thú cưng'})[panel]||'MondoPlay';if(panel==='menu')body.append($('#mp2-menu-template').content.cloneNode(true));if(panel==='check')renderCheck();if(panel==='world')renderWorld(body);if(panel==='daily'||panel==='weekly')renderTasks(panel,body);if(panel==='history')renderHistory(body)}
-function open(which){panel=which;feedback.textContent='';renderPanel();if(!dlg.open)dlg.showModal()}
+function open(which){panel=which;feedback.textContent='';renderPanel();if(!dlg.open)dlg.showModal();if(which==='history'&&!giftInventory&&!giftLoading)loadGiftInventory(false)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dialog]');if(b){open(b.dataset.dialog);return}if(e.target.closest('[data-close]'))dlg.close()});
 $('#mp2-menu').addEventListener('click',()=>open('menu'));dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
 let audio=null,muted=true;try{muted=localStorage.getItem('mp2-sound')!=='on'}catch(e){}
@@ -102,9 +138,10 @@ spinButton?.addEventListener('click',async()=>{
   spinStatus.textContent=label+(same?'':' · Cấu hình đã thay đổi, tải lại trang trước lượt tiếp theo.');
   if(!same)uncertain=true;
   state={...state,weeks:next.weeks||state.weeks,history:next.history||state.history,rewardNonce:next.nonce||state.rewardNonce,balance:(next.weeks||state.weeks||[]).reduce((n,w)=>n+Math.max(0,Number(w.remaining)||0),0)};
-  renderState();
+  giftInventory=null;renderState();
  }catch(e){uncertain=true;spinStatus.textContent='Kết nối gián đoạn. Kiểm tra kho quà và số lượt, tải lại trang trước khi quay tiếp. Không tự gửi lại lượt.'}
  finally{busy=false;spinning=false;reset();await refresh();updateLiveSpin()}
 });
+$('#mp2-history')?.closest('details')?.addEventListener('toggle',e=>{if(e.currentTarget.open&&!giftInventory&&!giftLoading)loadGiftInventory(false)});
 renderState();if(!state.logged){renderTasks('daily',$('#mp2-daily'));renderTasks('weekly',$('#mp2-weekly'));renderHistory($('#mp2-history'))}refresh();setInterval(refresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 })();
