@@ -71,9 +71,14 @@ add_action('template_redirect','mp2_recovery_game_route',-31000);
 function mp2_recovery_trim_lobby($html,$phase){
  if(!($phase&PHP_OUTPUT_HANDLER_FINAL)||!is_string($html)||http_response_code()>=300||stripos($html,'</body>')===false)return $html;
  if(preg_match('~<main\b[^>]*class=["\x27][^"\x27]*\blaunch\b~i',$html))return $html;
- if(strpos($html,'mpg148-bridge')===false&&strpos($html,'mpvip-assets')===false)return $html;
+ if(strpos($html,'mpg148-bridge')===false&&strpos($html,'mpvip-assets')===false&&!(function_exists('mpp_account_route')&&mpp_account_route()))return $html;
  $html=str_replace('✦ Vào sảnh MondoPlay','✦ Vào MondoPlay',$html);
  $insert='<style id="mp2-retire-old-lobby">#mpvip-lobby{display:none!important}</style>';
+ if(function_exists('mpp_account_route')&&mpp_account_route()){
+  $insert.='<style id="mp2-account-navigation">.mp2-account-game-link{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:44px!important;box-sizing:border-box!important;padding:9px 16px!important;border-radius:13px!important;border:1px solid #b4a0cd!important;background:linear-gradient(135deg,#4a5d85,#574267)!important;color:#fff4d8!important;text-decoration:none!important;font-weight:850!important;box-shadow:0 2px 0 #30364d!important}.mp2-account-game-link::before{content:"✦";font-size:17px;color:#ffda8d}.mp2-account-game-link:active{translate:0 1px}.mp2-account-game-link:focus-visible{outline:2px solid #6b9bd0;outline-offset:3px}.mp2-account-nav-control{border-radius:12px!important;min-height:40px!important;box-sizing:border-box!important}.mp2-account-nav-control:focus-visible{outline:2px solid #6b9bd0;outline-offset:2px}</style>';
+  $insert.='<script id="mp2-account-nav-script">(function(){function polish(){document.querySelectorAll("a[href],button").forEach(function(el){if(el.closest("dialog,[role=dialog],#mpvip-lobby"))return;var txt=(el.textContent||"").trim(),u;try{u=new URL(el.getAttribute("href")||"",location.href)}catch(e){}var game=(u&&u.origin===location.origin&&(u.searchParams.get("mondoplay")==="1"||u.searchParams.get("mpgame")==="1"))||/^(?:[✦🎮]\\s*)?(?:Vào (?:sảnh )?)?MondoPlay$/i.test(txt);if(game)el.classList.add("mp2-account-game-link");else if(el.closest("nav,[role=navigation]")&&txt)el.classList.add("mp2-account-nav-control")})}polish();document.addEventListener("DOMContentLoaded",polish,{once:true});var root=document.querySelector("main")||document.body;if(root&&window.MutationObserver){var obs=new MutationObserver(polish);obs.observe(root,{childList:true,subtree:true});window.addEventListener("pagehide",function(){obs.disconnect()},{once:true})}})();</script>';
+ }
+
  return substr_replace($html,$insert,strripos($html,'</body>'),0);
 }
 add_action('template_redirect',function(){
