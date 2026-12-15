@@ -246,6 +246,29 @@ practiceButton?.addEventListener('click',async()=>{
  finally{practicing=false;busy=false;practiceEffect.disabled=false;if($('#mp2-practice-team'))$('#mp2-practice-team').disabled=false;practiceButton.textContent='CHƠI THỬ MIỄN PHÍ';counts.forEach(n=>n.disabled=!!pending);unlockBatch()}
 });
 
+// Fullscreen keeps the same DOM, reward transaction and animation sequence.
+function initFullscreen(){
+ const btn=$('#mp2-fullscreen'),root=document.documentElement,main=$('main');if(!btn||!main)return;
+ let active=false,busyToggle=false,nativeEntered=false,savedY=0;
+ const nativeElement=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+ function fit(){if(!active)return;const viewport=window.visualViewport?.height||window.innerHeight||root.clientHeight;root.style.setProperty('--mp2-focus-height',Math.round(viewport)+'px');
+ const stage=$('#mp2-gacha-stage'),controls=stage?.querySelector('.mp2-arena-controls'),hud=stage?.querySelector('.mp2-arena-hud'),head=$('.mp2-compact-head'),identity=$('.mp2-identity-strip');
+ if(stage&&controls&&hud&&head){const avail=viewport-head.offsetHeight-(identity?.offsetHeight||0)-controls.offsetHeight-hud.offsetHeight-38;root.style.setProperty('--mp2-focus-scene',Math.round(Math.max(235,avail))+'px')}}
+ function mode(on){active=on;root.classList.toggle('mp2-focus-mode',on);btn.setAttribute('aria-pressed',String(on));const label=on?'Thoát toàn màn hình':'Mở toàn màn hình';btn.setAttribute('aria-label',label);btn.title=label;if(on){fit();window.scrollTo(0,0)}else{root.style.removeProperty('--mp2-focus-height');root.style.removeProperty('--mp2-focus-scene');window.scrollTo(0,savedY)}}
+ async function toggle(){if(busyToggle)return;busyToggle=true;
+ try{if(active){if(nativeElement()){const exit=document.exitFullscreen||document.webkitExitFullscreen;try{if(exit)await exit.call(document)}catch(e){if(nativeElement())return}}nativeEntered=false;mode(false);return}
+ savedY=window.scrollY||0;const request=root.requestFullscreen||root.webkitRequestFullscreen;
+ // Call synchronously within the tap before awaiting. iPhone browsers may reject it.
+ if(request){try{const result=request.call(root);if(result&&typeof result.then==='function')await result;nativeEntered=!!nativeElement()}catch(e){nativeEntered=false}}
+ mode(true);
+ }finally{busyToggle=false}}
+ function changed(){if(nativeElement()){nativeEntered=true;if(!active){savedY=window.scrollY||0;mode(true)}else fit()}else if(nativeEntered){nativeEntered=false;if(active)mode(false)}}
+ btn.addEventListener('click',toggle);document.addEventListener('fullscreenchange',changed);document.addEventListener('webkitfullscreenchange',changed);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&!nativeElement()&&!dlg?.open){e.preventDefault();mode(false)}});
+ window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
+ if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(fit);for(const el of [$('.mp2-arena-controls'),$('.mp2-arena-hud'),$('.mp2-compact-head'),$('.mp2-identity-strip')])if(el)ro.observe(el)}
+}
+initFullscreen();
 $('#mp2-history')?.closest('details')?.addEventListener('toggle',e=>{if(e.currentTarget.open&&!giftInventory&&!giftLoading)loadGiftInventory(false)});
 $('#mp2-battle-pause')?.addEventListener('click',()=>{battlePaused=!battlePaused;const b=$('#mp2-battle-pause');b.setAttribute('aria-pressed',String(battlePaused));b.textContent=battlePaused?'▶':'Ⅱ';$('#mp2-battle-text').style.animationPlayState=battlePaused?'paused':'running';if(!battlePaused)battleNext()});battleTimer=setInterval(battleNext,6500);setInterval(renderEvents,1000);window.addEventListener('storage',e=>{if(e.key==='mp2-care-done')refresh()});window.addEventListener('focus',refresh);const arenaHud=$('.mp2-arena-hud'),arenaStage=$('#mp2-gacha-stage');function syncHudSize(){if(arenaHud&&arenaStage)arenaStage.style.setProperty('--mp2-hud-height',arenaHud.offsetHeight+'px')}syncHudSize();if(arenaHud&&typeof ResizeObserver==='function'){const hudObserver=new ResizeObserver(syncHudSize);hudObserver.observe(arenaHud)}else window.addEventListener('resize',syncHudSize);renderEvents();renderState();updateLiveSpin();if(!state.logged){renderTasks('daily',$('#mp2-daily'));renderTasks('weekly',$('#mp2-weekly'));renderHistory($('#mp2-history'))}refresh();setInterval(refresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 })();
