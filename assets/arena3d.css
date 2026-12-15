@@ -459,3 +459,38 @@ body.mp2-anime .mp2-recovery-poster .mp2-scorebar i{height:100%}
 body.mp2-anime[data-my-team=dog] .mp2-recovery-poster .mp2-score>span:first-child,
 body.mp2-anime[data-my-team=cat] .mp2-recovery-poster .mp2-score>span:last-child{outline-offset:1px;border-radius:5px}
 @media(max-width:350px){body.mp2-anime .mp2-recovery-poster .mp2-score>span:before{width:19px;height:19px}body.mp2-anime .mp2-recovery-poster .mp2-score b{font-size:12px}}
+
+/* Arena HUD: glass-style integrated score and event strip, never covers artwork. */
+html.mp2-webgl body.mp2-anime .mp2-score-relocated{display:none!important}
+body.mp2-anime #mp2-gacha-stage .mp2-arena-hud{box-sizing:border-box;min-width:0;width:100%;position:relative;z-index:5;display:grid;gap:4px;padding:6px 6px 4px;background:linear-gradient(170deg,#253e61,#3b385b);border-bottom:1px solid #e6c98e66}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-hud{order:-1;flex:none}
+body.mp2-anime .mp2-floating-score{position:relative;overflow:hidden;border:1px solid #e4c792;border-radius:10px;background:linear-gradient(105deg,#23766b88,#26354eec 49%,#914b768c);box-shadow:inset 0 1px #fff3,0 2px 5px #14192a55}
+body.mp2-anime .mp2-floating-score .mp2-score{box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;min-height:0;height:auto;padding:4px 8px;font:800 12px/1.15 system-ui,sans-serif}
+body.mp2-anime .mp2-floating-score .mp2-score>span{position:relative;display:flex;align-items:center;gap:4px;padding:0;white-space:nowrap;min-width:0;border-radius:6px}
+body.mp2-anime .mp2-floating-score .mp2-score>span:before{box-sizing:border-box;width:23px;height:23px;border-width:1px}
+body.mp2-anime .mp2-floating-score .mp2-score b{font-size:14px;font-variant-numeric:tabular-nums}
+body.mp2-anime .mp2-floating-score .mp2-score[data-leading=dog]>span[data-side=dog] b{color:#caffbc;text-shadow:0 0 7px #83ffb6aa}
+body.mp2-anime .mp2-floating-score .mp2-score[data-leading=cat]>span[data-side=cat] b{color:#ffdaef;text-shadow:0 0 7px #ff9fd6aa}
+body.mp2-anime .mp2-floating-score .mp2-scorebar{height:4px;min-height:0;background:linear-gradient(90deg,#b66ac4,#f4a5d5)}
+body.mp2-anime .mp2-floating-score .mp2-scorebar i{height:100%;background:linear-gradient(90deg,#4bb9ae,#a9f2ae);position:relative}
+body.mp2-anime .mp2-floating-score .mp2-scorebar i:after{content:"";position:absolute;right:0;top:0;width:3px;height:100%;background:#fff5d4}
+body.mp2-anime[data-my-team=dog] .mp2-floating-score [data-side=dog],body.mp2-anime[data-my-team=cat] .mp2-floating-score [data-side=cat]{outline:1px solid #fff9;outline-offset:1px}
+.mp2-score-delta{position:absolute;z-index:2;top:0;left:50%;pointer-events:none;font:950 12px/1 system-ui,sans-serif;color:#caffc4;text-shadow:0 1px 2px #17203b;opacity:0;font-style:normal}
+.mp2-score-delta.loss{color:#ffb2ae}
+.mp2-score-delta.pop{animation:mp2-score-delta .85s ease-out both}
+@keyframes mp2-score-delta{0%{opacity:0;transform:translate3d(-50%,9px,0) scale(.7)}20%{opacity:1;transform:translate3d(-50%,0,0) scale(1.13)}75%{opacity:1}100%{opacity:0;transform:translate3d(-50%,-6px,0) scale(.96)}}
+.mp2-floating-score [data-side].mp2-score-pulse b{animation:mp2-score-pop .48s ease-out both}
+@keyframes mp2-score-pop{0%,100%{transform:scale(1)}35%{transform:scale(1.17)}}
+body.mp2-anime #mp2-gacha-stage .mp2-arena-hud .mp2-fever{margin:0;min-height:20px;padding:3px 6px;border-radius:7px;font-size:10px;box-sizing:border-box;background-color:#242d49cc}
+body.mp2-anime #mp2-gacha-stage .mp2-arena-hud .mp2-battle-ticker{margin:0;padding:2px 4px;min-height:25px;gap:5px;border-radius:7px}
+body.mp2-anime #mp2-gacha-stage .mp2-arena-hud .mp2-battle-ticker>b{width:58px;font-size:9px}
+body.mp2-anime #mp2-gacha-stage .mp2-arena-hud #mp2-battle-pause{width:25px;height:25px;min-height:0;padding:0}
+body.mp2-anime #mp2-gacha-stage .mp2-arena-hud .mp2-battle-window{font-size:10px;mask-image:none}
+#mp2-battle-text{min-width:0;max-width:none}
+#mp2-battle-text.mp2-battle-scroll{animation:mp2-battle-pan 6.5s linear both}
+@keyframes mp2-battle-pan{0%,18%{transform:translate3d(0,0,0)}88%,100%{transform:translate3d(var(--mp2-ticker-shift,0px),0,0)}}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-gacha-reveal{top:calc(var(--mp2-hud-height,100px) + 4px)}
+html:not(.mp2-webgl) body.mp2-anime #mp2-gacha-stage{min-height:600px}
+html:not(.mp2-webgl) body.mp2-anime #mp2-gacha-stage .mp2-gacha-machine{max-height:calc(100% - var(--deck) - 125px)}
+@media(max-width:350px){body.mp2-anime .mp2-floating-score .mp2-score{padding:3px 6px}body.mp2-anime .mp2-floating-score .mp2-score>span:before{width:20px;height:20px}body.mp2-anime .mp2-floating-score .mp2-score b{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.mp2-score-delta.pop,.mp2-floating-score [data-side].mp2-score-pulse b,#mp2-battle-text.mp2-battle-scroll{animation:none!important}.mp2-score-delta{display:none}}
