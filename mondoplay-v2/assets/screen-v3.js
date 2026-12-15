@@ -75,7 +75,9 @@ function updateLiveSpin(){
  for(const w of weeks){const opt=node('option','',w.week+' · '+fmt(w.remaining)+' lượt');opt.value=w.week;weekSelect.append(opt)}
  if(weeks.some(w=>w.week===prior))weekSelect.value=prior;else if(weeks.some(w=>w.week===state.week&&w.remaining>0))weekSelect.value=state.week;else if(weeks.some(w=>w.remaining>0))weekSelect.value=weeks.find(w=>w.remaining>0).week;
  const e=weeks.find(w=>w.week===weekSelect.value);
- spinButton.disabled=spinning||uncertain||!state.enabled||!state.rewardNonce||!state.logged||!['dog','cat'].includes(state.team)||!e||Number(e.remaining)<1;
+ const sameConfig=Array.isArray(state.prizes)&&state.prizes.length===cfg.wheelPrizes.length&&state.prizes.every((p,i)=>p.key===cfg.wheelPrizes[i].key&&Number(p.value)===Number(cfg.wheelPrizes[i].value));
+ if(!sameConfig&&state.logged&&!spinning&&!uncertain)spinStatus.textContent='Cấu hình hoặc dữ liệu chưa đồng bộ. Tải lại trang trước khi quay.';
+ spinButton.disabled=!sameConfig||spinning||uncertain||!state.enabled||!state.rewardNonce||!state.logged||!['dog','cat'].includes(state.team)||!e||Number(e.remaining)<1;
  weekSelect.disabled=spinning||uncertain;
  spinButton.textContent=spinning?'ĐANG QUAY…':'QUAY NGAY';
 }
@@ -86,7 +88,7 @@ spinButton?.addEventListener('click',async()=>{
  try{
   const response=await fetch(cfg.ajax,{method:'POST',credentials:'same-origin',cache:'no-store',body:new URLSearchParams({action:'mptr_action',op:'spin',nonce:state.rewardNonce,week})});
   const payload=await response.json();
-  if(!payload.success){spinStatus.textContent=payload.data?.message||'Chưa nhận được kết quả. Kiểm tra kho quà trước khi quay lại.';return}
+  if(!payload.success){uncertain=true;spinStatus.textContent=(payload.data?.message||'Chưa nhận được kết quả.')+' Kiểm tra số lượt và kho quà, tải lại trước khi quay tiếp.';return}
   const result=payload.data?.result, next=payload.data?.state;
   if(!result?.reward||!Number.isInteger(result.index)||!next)throw Error('Chưa xác nhận được kết quả.');
   const expected=cfg.wheelPrizes?.[result.index], actual=next.prizes?.[result.index];
