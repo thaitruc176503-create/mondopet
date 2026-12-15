@@ -120,7 +120,7 @@ async function boot(){
  }
  function pose(p,t,progress,kind,actor,target,blocked){
   const wave=reduced?0:Math.sin(t*3.2+(p.dog?0:1.7));const beat=Math.sin(Math.PI*progress);
-  p.root.position.set(p.baseX,.12+wave*.025,p.z);p.root.rotation.set(0,p.dog?.10:-.10,0);p.body.scale.set(1,1+wave*.014,1);p.head.rotation.set(wave*.025,wave*.07,wave*.025);p.tail.rotation.y=wave*.18;p.arms[0].rotation.z=-.09;p.arms[1].rotation.z=.09;p.mouth.scale.setScalar(1+wave*.07);
+  p.root.position.set(p.baseX,.12+wave*.025,p.z);p.root.rotation.set(0,p.dog?.10:-.10,0);p.body.scale.set(1,1+wave*.014,1);p.head.rotation.set(wave*.025,wave*.07,wave*.025);p.tail.rotation.y=wave*.18;p.arms[0].rotation.set(0,0,-.09);p.arms[1].rotation.set(0,0,.09);p.mouth.scale.setScalar(1+wave*.07);
   const blink=(t+(p.dog?0:1.8))%4.4;for(const eye of p.eyes)eye.scale.y=blink<.11?.12:1;
   if(kind==='attack'||kind==='steal'||kind==='combo'){
    if(actor===p){p.root.position.x+=-Math.sign(p.baseX)*beat*(kind==='combo'?1.36:.98);p.root.position.y+=beat*(kind==='attack'?.32:.12);p.root.rotation.y=-Math.sign(p.baseX)*beat*.8;p.arms[p.dog?1:0].rotation.x=-beat*1.8;p.head.rotation.z=beat*-.15*Math.sign(p.baseX)}
@@ -145,9 +145,9 @@ async function boot(){
   for(const c of crowd)c.arm.rotation.z=-c.side*(.4+Math.sin(t*(kind==='idle'?3:7)+c.phase)*.32);
   const shake=!reduced&&kind==='attack'&&ap>.3&&ap<.65?Math.sin(t*42)*.045:0;camera.position.set(shake,4.1,13);camera.lookAt(0,1.73,-.25);renderer.render(scene,camera);
  }
- function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(document.hidden||now-last<(reduced?85:32))return;last=now;render(now)}
+ function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(document.hidden||now-last<(reduced?85:32))return;last=now;try{render(now)}catch(e){fallback()}}
  const ro=new ResizeObserver(resize);ro.observe(mount);
- function fallback(){if(!alive)return;alive=false;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('mp2:3d',event);document.documentElement.classList.remove('mp2-webgl');mount.remove();try{renderer.dispose()}catch(e){}}
+ function fallback(){if(!alive)return;alive=false;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('mp2:3d',event);document.documentElement.classList.remove('mp2-webgl');mount.remove();delete host.dataset.renderer;try{renderer.dispose()}catch(e){}}
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true});
  window.addEventListener('pagehide',e=>{if(!e.persisted)fallback()},{once:true});
  // Reveal only after successful first render; failed imports and WebGL keep the prior playable UI.
