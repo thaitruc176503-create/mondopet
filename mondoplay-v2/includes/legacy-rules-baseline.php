@@ -1,0 +1,26 @@
+<?php
+// Exact baseline from Boss Đại Chiến 0.9.9 qa.php defaults.
+// Weights in millionths; not evidence of live Seller Center overrides.
+// Do not activate until voucher/gift fulfillment and eligibility are implemented.
+return [
+ 'version'=>'legacy-14-review',
+ 'approved_for_live'=>false,
+ 'welcome_signup'=>50,
+ 'outcomes'=>[
+ ['id'=>'p10','type'=>'points','amount'=>10,'weight'=>190000],
+ ['id'=>'p25','type'=>'points','amount'=>25,'weight'=>120000],
+ ['id'=>'p50','type'=>'points','amount'=>50,'weight'=>60000],
+ ['id'=>'p100','type'=>'points','amount'=>100,'weight'=>20000],
+ ['id'=>'e2','type'=>'extra_spin','amount'=>2,'weight'=>197450],
+ ['id'=>'e3','type'=>'extra_spin','amount'=>3,'weight'=>70000],
+ ['id'=>'e5','type'=>'extra_spin','amount'=>5,'weight'=>20000],
+ ['id'=>'a20','type'=>'attack','amount'=>20,'weight'=>120000],
+ ['id'=>'a50','type'=>'attack','amount'=>50,'weight'=>50000],
+ ['id'=>'s20','type'=>'steal','amount'=>20,'weight'=>50000],
+ ['id'=>'shield','type'=>'shield','amount'=>1,'weight'=>100000],
+ ['id'=>'v5','type'=>'voucher','amount'=>5000,'weight'=>2000],
+ ['id'=>'v20','type'=>'voucher','amount'=>20000,'weight'=>50],
+ ['id'=>'gift','type'=>'gift','amount'=>0,'weight'=>500],
+ ],
+ 'legacy_limits'=>['weekly_gift_cap'=>7,'shield_cap'=>3,'budget'=>1000000],
+];
