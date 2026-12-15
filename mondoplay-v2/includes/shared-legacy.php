@@ -4,7 +4,7 @@ defined('ABSPATH') || exit;
  * No replacement of customer records or historical rewards.
  */
 add_filter('option_mptr_settings',function($s){
- if(!is_array($s))return $s;
+ if(!is_array($s)||!function_exists('mpe_sales_closed')||!mpe_sales_closed())return $s;
  $s['welcome_signup']=50;
  return $s;
 },20);
