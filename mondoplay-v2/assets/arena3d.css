@@ -27,3 +27,39 @@ html.mp2-webgl .mp2-recovery .mp2-gacha-title{color:#fff;text-shadow:0 2px #276e
 .mp2-practice button:disabled{opacity:.6}
 .mp2-practice select{min-width:0;max-width:100%;background:#fff;color:#24536c;border:1px solid #83bdcb;border-radius:7px;padding:5px}
 .mp2-practice small{grid-column:1/-1;color:#31576b;font-size:10px}
+
+/* Warm, tactile casual-game finish. No emissive neon borders. */
+body.mp2-recovery{background:linear-gradient(#75c4ef 0%,#d9eef5 43%,#eef4e5 100%);color:#253d43}
+body.mp2-recovery header strong{color:#fff;text-shadow:0 2px #3478a0;letter-spacing:.3px}
+html.mp2-webgl .mp2-recovery .mp2-gacha-panel{background:#e6f4eb;border:1px solid #fff;box-shadow:0 3px 0 #89b9ab,0 8px 16px #315b6830}
+html.mp2-webgl .mp2-recovery .mp2-gacha-title{color:#315764;text-shadow:none}
+.mp2-recovery .mp2-quick button,.mp2-recovery .mp2-ticker button{background:linear-gradient(#fff,#e8f1ea);color:#315362;border:1px solid #bacfc7;box-shadow:0 2px 0 #9ab6aa}
+.mp2-recovery .mp2-quick button[data-dialog=check]{background:linear-gradient(#fff6e4,#f6ddbb);color:#674b2e;border-color:#dfbd8c;box-shadow:0 2px 0 #c5a57f}
+.mp2-recovery .mp2-score{background:#345c73;color:#fff;text-shadow:none}
+.mp2-recovery .mp2-scorebar,.mp2-recovery .mp2-scorebar i{box-shadow:none}
+.mp2-recovery .mp2-folds,.mp2-recovery .mp2-ranking,.mp2-recovery dialog{background:#f7faf2;color:#324e54;border:1px solid #c5d4c7;box-shadow:0 3px 0 #b5c7ba}
+.mp2-recovery dialog .mp2-dialog-head{background:#e1eee6;color:#324e54}
+.mp2-recovery dialog a,.mp2-recovery dialog details{color:#316c88}
+.mp2-recovery .mp2-task small,.mp2-recovery .mp2-folds small,.mp2-recovery .mp2-rank-head,.mp2-recovery #mp2-feedback{color:#536e6c}
+.mp2-recovery .mp2-rank-sub{background:#e3edf0;border-color:#c5d5dc;color:#355a6b}
+.mp2-recovery .mp2-rank-sub small{color:#536c7c}
+.mp2-recovery .mp2-rank-row{background:#e6edf0;border-color:#c1d4d8;box-shadow:none}
+.mp2-recovery .mp2-rank-row.medal-1{background:linear-gradient(#fff4cf,#ead3a1);border-color:#ceb36f;box-shadow:none}
+.mp2-recovery .mp2-rank-row.medal-2{background:linear-gradient(#edf3f6,#cbd9e4);border-color:#afc1d0;box-shadow:none}
+.mp2-recovery .mp2-rank-row.medal-3{background:linear-gradient(#f5e4d5,#ddbca4);border-color:#c7a084;box-shadow:none}
+.mp2-recovery .mp2-rank-row .mp2-rank-name,.mp2-recovery .mp2-rank-row .mp2-rank-score b,.mp2-recovery .mp2-rank-row .mp2-rank-score small{color:#334b55}
+.mp2-recovery .mp2-ranking #mp2-self,.mp2-recovery #mp2-self .mp2-rank-row{background:#e7e5f0;box-shadow:none;border-color:#b5b4c9}
+.mp2-recovery .mp2-rank-self-label,.mp2-recovery .mp2-rank-prizes{color:#4e5e70}
+.mp2-recovery .mp2-rank-prizes a{color:#316c88}
+.mp2-recovery .mp2-rank-art{background:none!important;aspect-ratio:auto!important;padding:10px;margin:0!important;text-align:center;color:#345b69}
+.mp2-recovery .mp2-rank-art>span{position:static;width:auto;height:auto;clip-path:none;white-space:normal}
+.mp2-recovery .mp2-rank-row.self{outline-color:#9da8bd}
+.mp2-recovery .mp2-gift-row.big{background:#fff0c7;color:#684c28;border-color:#d6bd7f}
+.mp2-recovery .mp2-gift-row small{color:#5a7477}
+.mp2-recovery .mp2-gacha-reveal,.mp2-recovery .mp2-gacha-stage.is-rare .mp2-gacha-reveal{box-shadow:0 3px 0 #ba9c64,0 4px 12px #5f4f3e35;background:linear-gradient(#fffaf0,#f6e1b6);border-color:#d8b773}
+.mp2-comic-bubble{position:absolute;z-index:6;top:54%;max-width:44%;padding:7px 9px;border:2px solid #57777e;border-radius:15px;background:#fffdf3;color:#314e56;font-size:12px;font-weight:900;line-height:1.1;box-shadow:0 3px 0 #0002;pointer-events:none;animation:mp2-comic-in .25s cubic-bezier(.2,.9,.3,1.3) both}
+.mp2-comic-bubble.side-dog{left:2%;transform-origin:bottom left}.mp2-comic-bubble.side-cat{right:2%;transform-origin:bottom right}
+.mp2-comic-bubble::after{content:"";position:absolute;bottom:-7px;left:18px;width:11px;height:11px;background:#fffdf3;border-right:2px solid #57777e;border-bottom:2px solid #57777e;transform:rotate(45deg)}
+.mp2-comic-bubble.side-cat::after{left:auto;right:18px}
+@keyframes mp2-comic-in{0%{transform:scale(.3) translateY(10px);opacity:0}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.mp2-comic-bubble{animation:none}}
