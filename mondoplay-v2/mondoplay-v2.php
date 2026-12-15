@@ -2,9 +2,10 @@
 /**
  * Plugin Name: MondoPlay Core 2.0
  * Description: Isolated MondoPlay replacement screen; no live reward mutations.
- * Version: 2.0.2-screen
+ * Version: 2.0.3-missions
  */
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/wheel.php';
+require_once __DIR__ . '/includes/missions-v2.php';
 require_once __DIR__ . '/includes/screen-data.php';
 require_once __DIR__ . '/includes/recovery-game.php';
