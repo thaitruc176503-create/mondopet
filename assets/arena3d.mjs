@@ -164,13 +164,24 @@ async function boot(){
  // Real Three.js scene with illustrated, independent mascot animation frames.
  const atlas=await new T.TextureLoader().loadAsync('https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-boss-facing-anime.png');
  atlas.colorSpace=T.SRGBColorSpace;atlas.generateMipmaps=false;atlas.minFilter=T.LinearFilter;atlas.magFilter=T.LinearFilter;
- // Normalize each illustrated frame, preserving the original silhouette and transparency.
- const frames=Array.from({length:2},(_,row)=>Array.from({length:4},(_,col)=>{
- const cn=document.createElement('canvas');cn.width=cn.height=384;const g=cn.getContext('2d'),im=atlas.image;
- const sw=im.width/4,sh=im.height/2,ratio=Math.min(368/sw,368/sh),dw=sw*ratio,dh=sh*ratio;
- g.drawImage(im,col*sw,row*sh,sw,sh,(384-dw)/2,384-dh,dw,dh);
+ // Eight independent illustrated poses per boss; second sheet faces right, mirror cat only.
+ function makeFrames(image,row,mirror=false){
+ return Array.from({length:4},(_,col)=>{
+ const cn=document.createElement('canvas');cn.width=cn.height=384;const g=cn.getContext('2d');
+ const sw=image.width/4,sh=image.height/2,ratio=Math.min(368/sw,368/sh),dw=sw*ratio,dh=sh*ratio;
+ if(mirror){g.translate(384,0);g.scale(-1,1)}
+ g.drawImage(image,col*sw,row*sh,sw,sh,(384-dw)/2,384-dh,dw,dh);
  const t=new T.CanvasTexture(cn);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.magFilter=T.LinearFilter;return t;
- }));
+ });
+ }
+ const frames=[makeFrames(atlas.image,0),makeFrames(atlas.image,1)];
+ try{const extra=await new T.TextureLoader().loadAsync('https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-boss-skill-poses-1024x512.png');for(let row=0;row<2;row++)frames[row].push(...makeFrames(extra.image,row,row===1));extra.dispose();}catch(e){for(const row of frames)row.push(row[2],row[1],row[2],row[1]);}
+ // Skill variants are presentation-only. A shuffle bag avoids consecutive repeats.
+ const skillBook={
+ dog:{attack:[['dash','Phong Nha'],['wave','Gâu Chấn'],['slam','Cước Dấu Chân'],['orbit','Xương Lốc']],shield:[['guard','Khiên Xương'],['dome','Phong Hộ'],['parry','Phản Phong']],steal:[['sneak','Lén Tha Túi'],['hook','Xương Hút'],['blink','Chớp Vồ']],combo:[['dash','Bão Xương'],['slam','Liên Hoàn Cước'],['orbit','Lốc Samoyed']]},
+ cat:{attack:[['dash','Miêu Trảo'],['wave','Chuông Chấn'],['slam','Miêu Vồ'],['orbit','Nguyệt Ngư']],shield:[['guard','Nguyệt Khiên'],['dome','Màn Hoa'],['parry','Miêu Phản']],steal:[['sneak','Trộm Cá'],['hook','Đuôi Móc'],['blink','Miêu Ảnh']],combo:[['dash','Liên Trảo'],['slam','Vũ Điệu Mèo'],['orbit','Bão Trăng']]}}
+ const bags=new Map(),lastSkills=new Map();
+ function pickSkill(team,kind){const list=skillBook[team]?.[kind];if(!list)return null;const key=team+':'+kind;let bag=bags.get(key);if(!bag?.length){bag=list.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}if(bag.length>1&&bag[bag.length-1][0]===lastSkills.get(key)){[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];}bags.set(key,bag);}const next=bag.pop();lastSkills.set(key,next[0]);return next;}
  function pet(team,x,z){
  const dog=team==='dog',root=group(scene,x,.12,z),material=new T.SpriteMaterial({map:frames[dog?0:1][0],transparent:true,depthWrite:false,alphaTest:.02,toneMapped:false}),sprite=new T.Sprite(material);
  sprite.center.set(.5,0);sprite.scale.set(3.10,3.10,1);sprite.renderOrder=6;root.add(sprite);shadow(scene,x,.03,z,.70,.49);
@@ -205,7 +216,9 @@ async function boot(){
  let action={kind:'idle',start:performance.now(),duration:1,team:'dog',blocked:false,rewardId:''},phase={kind:'idle',start:0,duration:1,type:'points'},alive=true,raf=0,last=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  
- function event(e){const d=e.detail||{};teaseStart=0;nextTease=performance.now()+14000;if(d.phase){phase={kind:d.phase,start:performance.now(),duration:Math.max(1,Number(d.ms)||500),type:d.type||'points'};return}action={kind:d.kind||'idle',start:performance.now(),duration:Math.max(1,Number(d.ms)||1100),team:d.team==='cat'?'cat':'dog',blocked:!!d.blocked,rewardId:String(d.rewardId||'')}}
+ function event(e){const d=e.detail||{};teaseStart=0;nextTease=performance.now()+14000;if(d.phase){phase={kind:d.phase,start:performance.now(),duration:Math.max(1,Number(d.ms)||500),type:d.type||'points'};return}
+ const team=d.team==='cat'?'cat':'dog',kind=d.kind||'idle',blocked=!!d.blocked,defender=team==='dog'?'cat':'dog';
+ action={kind,start:performance.now(),duration:Math.max(1,Number(d.ms)||1100),team,blocked,rewardId:String(d.rewardId||''),skill:pickSkill(blocked?defender:team,blocked?'shield':kind),attackSkill:blocked?pickSkill(team,kind):null};}
  document.addEventListener('mp2:3d',event);
  function resize(){
   const w=mount.clientWidth||host.clientWidth||320,h=mount.clientHeight||450;
@@ -214,14 +227,28 @@ async function boot(){
  }
  function pose(p,t,progress,kind,actor,target,blocked){
  const wave=reduced?0:Math.sin(t*3.2+(p.dog?0:1.7)),beat=reduced?0:Math.sin(Math.PI*progress),dir=p.dog?1:-1;
+ const move=reduced?0:1,peak=progress<.22?0:Math.sin(Math.PI*Math.min(1,(progress-.22)/.78));
  p.root.position.set(p.baseX,.12+wave*.018,p.z);p.sprite.scale.set(3.10*(1+wave*.007),3.10*(1+wave*.014),1);p.material.rotation=0;
  let frame=0;
- if(kind==='tease'){if(p===actor){frame=progress<.68?2:1;p.root.position.x+=dir*beat*.26;p.root.position.y+=beat*.08;p.material.rotation=-dir*beat*.08}else{frame=progress>.48?2:0;p.material.rotation=dir*beat*.05}}else if(['attack','steal','combo'].includes(kind)){
- if(p===actor){frame=blocked&&progress>.35?3:2;p.root.position.x+=dir*beat*(blocked&&progress>.35?-.65:1.12);p.root.position.y+=beat*.18;p.material.rotation=-dir*beat*.10;}
- if(p===target){frame=blocked?1:(progress>.25?3:0);p.root.position.x-=dir*beat*.40;p.material.rotation=blocked?0:dir*Math.sin(progress*20)*beat*.14;}
- }else if(['shield','gift','energy','points'].includes(kind)){if(p===actor){frame=1;p.root.position.y+=beat*.24;p.material.rotation=dir*beat*.035;}else if(kind==='gift'){frame=progress>.35?1:0;p.root.position.y+=beat*.10;}}else if(kind==='anticipate'){frame=0;p.root.position.y+=reduced?0:Math.abs(Math.sin(t*12+(p.dog?0:1.4)))*.055;p.material.rotation=dir*.025;}
- const texture=p.frames[frame];
- if(p.material.map!==texture){p.material.map=texture;p.material.needsUpdate=true;}
+ if(kind==='tease'){if(p===actor){frame=progress<.35?6:progress<.7?1:7;p.root.position.x+=dir*beat*.25;}else{frame=progress>.45?4:0;p.material.rotation=dir*beat*.05;}}
+ else if(['attack','steal','combo'].includes(kind)){
+ const v=(blocked?action.attackSkill:action.skill)?.[0]||'dash';
+ if(p===actor){
+ if(blocked&&progress>.46){frame=3;p.root.position.x-=dir*beat*.60;p.root.position.y+=beat*.17;p.material.rotation=dir*beat*.13;}
+ else if(kind==='steal'){frame=progress<.26?4:progress<.66?6:7;
+ if(v==='sneak'){p.root.position.x+=dir*peak*.95*move;p.root.position.y-=beat*.065;}
+ else if(v==='hook'){p.root.position.x+=dir*peak*.22*move;p.material.rotation=-dir*beat*.07;}
+ else {p.root.position.x+=dir*peak*1.16*move;p.root.position.y+=beat*.32;}}
+ else {frame=progress<.22?4:progress<.76?2:1;
+ if(v==='dash'){p.root.position.x+=dir*peak*1.07*move;p.root.position.y+=beat*.20;p.material.rotation=-dir*beat*.10;}
+ else if(v==='wave'){p.root.position.x+=dir*peak*.16*move;p.root.position.y+=Math.abs(Math.sin(progress*3*Math.PI))*.09*move;}
+ else if(v==='slam'){p.root.position.x+=dir*peak*.50*move;p.root.position.y+=Math.max(0,Math.sin(Math.PI*Math.min(1,progress/.58)))*.66*move;}
+ else {p.root.position.x+=dir*peak*.61*move;p.root.position.y+=Math.abs(Math.sin(progress*4*Math.PI))*.15*move;p.material.rotation=Math.sin(progress*4*Math.PI)*.12*move;}}
+ }else if(p===target){frame=blocked?(progress<.78?5:7):(progress<.34?0:progress<.82?3:4);p.root.position.x-=dir*(blocked?.10:.34)*beat;p.material.rotation=blocked?0:dir*Math.sin(progress*20)*beat*.13;}
+ }else if(kind==='shield'){if(p===actor){frame=progress<.80?5:7;const v=action.skill?.[0];if(v==='dome')p.root.position.y+=beat*.16;else if(v==='parry')p.material.rotation=dir*beat*.13;else p.root.position.x-=dir*beat*.12;}else frame=progress>.45?4:0;}
+ else if(['gift','energy','points'].includes(kind)){if(p===actor){frame=progress<.45?1:7;p.root.position.y+=beat*(kind==='gift'?.30:.20);p.material.rotation=dir*beat*.035;}else if(kind==='gift'){frame=progress>.35?7:0;p.root.position.y+=beat*.10;}}
+ else if(kind==='anticipate'){frame=0;p.root.position.y+=reduced?0:Math.abs(Math.sin(t*12+(p.dog?0:1.4)))*.055;p.material.rotation=dir*.025;}
+ const texture=p.frames[frame]||p.frames[0];if(p.material.map!==texture){p.material.map=texture;p.material.needsUpdate=true;}
  }
  function render(now){
   const t=now/1000,ap=Math.min(1,Math.max(0,(now-action.start)/action.duration)),pp=Math.min(1,Math.max(0,(now-phase.start)/phase.duration)),kind=ap>=1?'idle':action.kind;
@@ -237,8 +264,8 @@ async function boot(){
   const fanMode=mix||drop?'anticipate':opening?'reveal':teasing?'tease':kind;
   const winning=action.blocked?(action.team==='dog'?'cat':'dog'):action.team;
   fans.dataset.mode=fanMode;fans.dataset.winner=winning;
-  const mark=fanMode+'-'+winning+'-'+String(action.blocked)+'-'+action.rewardId;
-  if(mark!==lastVisual){lastVisual=mark;skill.dataset.team=winning;skill.dataset.kind=action.blocked&&['attack','steal','combo'].includes(fanMode)?'shield':fanMode;skill.querySelector('b').textContent=fanMode==='attack'?(action.blocked?'PHẢN ĐÒN':winning==='dog'?'PHONG NHA':'MIÊU TRẢO'):fanMode==='combo'?(winning==='dog'?'BÃO XƯƠNG':'TRĂNG MÈO'):fanMode==='shield'?(winning==='dog'?'KHIÊN XƯƠNG':'NGUYỆT KHIÊN'):fanMode==='steal'?(winning==='dog'?'CÚ VỒ':'MIÊU ẢNH'):'';manga.dataset.mode=fanMode;manga.dataset.team=winning;manga.textContent=fanMode==='combo'?'COMBO!':fanMode==='attack'?(action.blocked?'CHẶN!':'BỐP!'):fanMode==='steal'?(action.blocked?'CHẶN!':'VỤT!'):fanMode==='shield'?'KHIÊN!':fanMode==='gift'?'YAY!':fanMode==='energy'?'NẠP!':fanMode==='points'&&/^p\d+$/.test(action.rewardId)?'+'+action.rewardId.slice(1):fanMode==='points'?'✦':fanMode==='reveal'?'✧':'';if(['gift','combo','points','shield','attack','steal','energy'].includes(fanMode))window.MP2Audio?.cheer?.(fanMode==='gift'||fanMode==='combo'||['p100','e5','a50'].includes(action.rewardId));}
+  const mark=fanMode+'-'+winning+'-'+String(action.blocked)+'-'+action.rewardId+'-'+(action.skill?.[0]||'');
+  if(mark!==lastVisual){lastVisual=mark;skill.dataset.team=winning;skill.dataset.kind=action.blocked&&['attack','steal','combo'].includes(fanMode)?'shield':fanMode;skill.dataset.variant=action.skill?.[0]||'';skill.querySelector('b').textContent=['attack','combo','shield','steal'].includes(fanMode)?(action.skill?.[1]||''):'';manga.dataset.mode=fanMode;manga.dataset.team=winning;manga.textContent=fanMode==='combo'?'COMBO!':fanMode==='attack'?(action.blocked?'CHẶN!':'BỐP!'):fanMode==='steal'?(action.blocked?'CHẶN!':'VỤT!'):fanMode==='shield'?'KHIÊN!':fanMode==='gift'?'YAY!':fanMode==='energy'?'NẠP!':fanMode==='points'&&/^p\d+$/.test(action.rewardId)?'+'+action.rewardId.slice(1):fanMode==='points'?'✦':fanMode==='reveal'?'✧':'';if(['gift','combo','points','shield','attack','steal','energy'].includes(fanMode))window.MP2Audio?.cheer?.(fanMode==='gift'||fanMode==='combo'||['p100','e5','a50'].includes(action.rewardId));}
 
   drawMachine(mix,drop,opening,pp,phase.type,reduced);
   shield.visible=(kind==='shield'||action.blocked&&['attack','steal','combo'].includes(kind))&&ap<1;if(shield.visible){const q=action.blocked?target:actor;shield.position.set(q.root.position.x,1.15,q.z+.42);shield.scale.setScalar(.85+.12*Math.sin(t*8))}
