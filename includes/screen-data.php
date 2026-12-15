@@ -1,6 +1,45 @@
 <?php
 defined('ABSPATH') || exit;
 // Only explicit MondoPlay AJAX reads, using the existing customer state.
+
+// Private reward inventory: independent of the 20 recent spin/mission events.
+function mp2_reward_inventory($uid,$before=0){
+ global $wpdb;$t=mptr_table();
+ $sql="SELECT id,week,prize,value,code,status,created_at FROM $t WHERE user_id=%d AND prize IN ('voucher','winner_voucher','snack','top_gift')";
+ $args=[$uid];if($before>0){$sql.=' AND id < %d';$args[]=$before;}
+ $rows=$wpdb->get_results($wpdb->prepare($sql.' ORDER BY id DESC LIMIT 31',...$args),ARRAY_A);
+ if($wpdb->last_error||!is_array($rows))throw new RuntimeException('Chưa tải được kho quà.');
+ $more=count($rows)>30;$rows=array_slice($rows,0,30);
+ foreach($rows as &$r){
+  $r['id']=(int)$r['id'];$r['value']=(int)$r['value'];$r['label']='';$r['state_label']='';
+  if($r['prize']==='snack'){
+   $r['code']='';$r['label']=mptr_snack_name($r['value']);$expiry=mptr_gift_expiry($r);
+   $r['expiry']=$expiry?wp_date('d/m/Y',$expiry,new DateTimeZone('Asia/Ho_Chi_Minh')):'';
+   $r['state_label']=$r['status']==='fulfilled'?'Đã nhận quà':($r['status']==='reserved'?'Đã giữ cho đơn hàng':($r['status']==='pending'&&$expiry&&$expiry<=time()?'Đã hết hạn':($r['status']==='pending'?'Phiếu quà đang chờ nhận':$r['status'])));
+  }elseif(in_array($r['prize'],['voucher','winner_voucher'],true)){
+   $r['label']=$r['prize']==='winner_voucher'?'Voucher '.$r['value'].'%':'Voucher '.number_format_i18n($r['value']).'đ';
+   $r['state_label']=$r['status']==='pending'?'Đang chờ cấp mã':'Chưa xác minh được mã';
+   if($r['status']==='issued'&&$r['code']&&class_exists('WC_Coupon')){
+    try{
+     $cid=wc_get_coupon_id_by_code($r['code']);$c=$cid?new WC_Coupon($cid):null;
+     if($c&&$c->get_id()&&(int)$c->get_meta('_mptr_reward_id')===$r['id']&&get_post_status($cid)==='publish'){
+      $expiry=$c->get_date_expires();$r['expiry']=$expiry?wp_date('d/m/Y',$expiry->getTimestamp(),new DateTimeZone('Asia/Ho_Chi_Minh')):'';
+      $r['state_label']=$expiry&&$expiry->getTimestamp()<=time()?'Đã hết hạn':($c->get_usage_limit()&&$c->get_usage_count()>=$c->get_usage_limit()?'Đã sử dụng':'Có thể sử dụng');
+     }
+    }catch(Throwable $e){}
+   }
+   if($r['state_label']!=='Có thể sử dụng')$r['code']='';
+  }else{$r['code']='';$r['label']='Quà bảng xếp hạng';$r['state_label']=$r['status']==='fulfilled'?'Đã nhận quà':($r['status']==='pending'?'Chờ nhận quà':$r['status']);}
+ }unset($r);
+ return ['rows'=>$rows,'next'=>$more?(int)end($rows)['id']:0];
+}
+function mp2_reward_inventory_ajax(){
+ nocache_headers();if(!is_user_logged_in()||!check_ajax_referer('mp2_screen','nonce',false))wp_send_json_error(['message'=>'Vui lòng đăng nhập lại.'],403);
+ try{wp_send_json_success(mp2_reward_inventory(get_current_user_id(),absint($_POST['before']??0)));}
+ catch(Throwable $e){wp_send_json_error(['message'=>'Chưa tải được kho quà.'],503);}
+}
+add_action('wp_ajax_mp2_reward_inventory','mp2_reward_inventory_ajax');
+
 function mp2_screen_snapshot(){
  $s=mpts_state();$r=mptr_state();$uid=get_current_user_id();$weeks=$r['weeks']??[];
  return ['team'=>$s['team']??'','logged'=>!empty($s['logged']),'streak'=>(int)($s['streak']??0),'flame_preview'=>!empty($s['flame_preview']),'checked'=>!empty($s['checked']),'today'=>$s['today']??'','days'=>$s['days']??[],'week'=>$s['week']??'','scores'=>$s['scores']??[],'nonce'=>$s['nonce']??'','rewardNonce'=>$r['nonce']??'','prizes'=>$r['prizes']??[],'enabled'=>!empty($r['enabled']),'daily'=>$uid?mp2_mission_daily($uid):[],'weekly'=>$uid?mp2_mission_weekly($uid):[],'history'=>$r['history']??[],'weeks'=>$weeks,'balance'=>array_sum(array_map(static fn($w)=>max(0,(int)($w['remaining']??0)),$weeks)),'can_choose'=>!empty($s['can_choose'])];
