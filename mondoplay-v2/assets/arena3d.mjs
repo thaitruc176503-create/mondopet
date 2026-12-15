@@ -149,7 +149,7 @@ async function boot(){
  if(models.dog&&models.cat){
   import('./mascot-models.mjs').then(async ({loadMascot})=>{
    const loaded=await Promise.allSettled(['dog','cat'].map(team=>loadMascot(T,models[team],pets[team])));
-   if(loaded.every(r=>r.status==='fulfilled')){imported.dog=loaded[0].value;imported.cat=loaded[1].value;host.dataset.mascots='glb'}
+   if(loaded.every(r=>r.status==='fulfilled')){imported.dog=loaded[0].value;imported.cat=loaded[1].value;for(const team of ['dog','cat']){imported[team].wrapper.visible=true;pets[team].body.visible=false}host.dataset.mascots='glb'}
    else{loaded.forEach((r,i)=>{if(r.status==='fulfilled'){r.value.wrapper.removeFromParent();pets[i===0?'dog':'cat'].body.visible=true}})}
   }).catch(()=>{});
  }
