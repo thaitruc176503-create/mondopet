@@ -8,7 +8,7 @@ function mp2_screen_snapshot(){
 function mp2_screen_feed(){
  global $wpdb;
  $t=mptr_table();$day=mpts_today();$a=$day->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');$b=$day->modify('+1 day')->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
- $rows=$wpdb->get_results($wpdb->prepare("SELECT id,user_id,prize,value,created_at,status FROM $t WHERE kind='spin' AND ((prize='voucher' AND status='issued') OR (prize='snack' AND status IN ('pending','issued'))) AND created_at >= %s AND created_at < %s ORDER BY id DESC LIMIT 30",$a,$b),ARRAY_A);
+ $rows=$wpdb->get_results($wpdb->prepare("SELECT id,user_id,prize,value,created_at,status FROM $t WHERE kind='spin' AND ((prize='voucher' AND status='issued') OR (prize='snack' AND status IN ('pending','issued'))) AND created_at >= %s AND created_at < %s ORDER BY CASE WHEN prize='snack' OR value>=20000 THEN 0 ELSE 1 END,id DESC LIMIT 30",$a,$b),ARRAY_A);
  if($wpdb->last_error)throw new RuntimeException('Chưa tải được thông báo quà.');
  $out=[];foreach((array)$rows as $r){
   $name=mplb_name((int)$r['user_id']);$name=mb_substr($name,0,1).'***';
