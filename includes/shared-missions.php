@@ -44,9 +44,9 @@ function mp2_shared_mission_copy($html,$phase){
   'Nhận thêm 9 điểm'=>'Nhận +2 lượt',
   'Điểm danh & nhận điểm'=>'Điểm danh & nhận lượt',
   'Lấy link & nhận điểm'=>'Lấy link & nhận lượt',
-  'Mỗi bạn mới hợp lệ được +1 lượt quay'=>'Mỗi bạn mới hợp lệ được +5 lượt quay',
-  "'+1 lượt/bạn'"=>"'+5 lượt/bạn'",
-  'bạn nhận +1 lượt, người được mời'=>'bạn nhận +5 lượt, người được mời'
+  'Mỗi bạn mới hợp lệ được +1 lượt quay'=>'Giới thiệu bạn hợp lệ: tối đa +5 lượt/tuần',
+  "'+1 lượt/bạn'"=>"'Tối đa +5 lượt/tuần'",
+  'bạn nhận +1 lượt, người được mời'=>'bạn nhận tối đa +5 lượt/tuần, người được mời'
  ]);
 }
 add_action('template_redirect',function(){
