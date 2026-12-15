@@ -10,7 +10,7 @@ function mp2_recovery_game_route(){
  if(!function_exists('mpts_state')||!function_exists('mptr_state'))return;
  nocache_headers();
  $st=[];$rewards=[];$failed=false;$snapshot=[];
- try{$st=mpts_state();$rewards=mptr_state();$snapshot=mp2_screen_snapshot();}catch(Throwable $e){$failed=true;}
+ try{$snapshot=mp2_screen_snapshot();$st=$snapshot;$rewards=$snapshot;}catch(Throwable $e){$failed=true;}
  $rules=require __DIR__.'/legacy-rules-baseline.php';
  $assets=plugins_url('../assets/',__FILE__);$legacy=plugins_url('mondopet-team-addon/');
  $scores=$st['scores']??[];$dog=(int)($scores['dog']??0);$cat=(int)($scores['cat']??0);
