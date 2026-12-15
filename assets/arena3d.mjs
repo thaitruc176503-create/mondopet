@@ -124,13 +124,35 @@ async function boot(){
  paw2(g,260,592,.40,'#98632f');
  }
  paintFront(front.g);
- const paletteColors=[['#ffcf72','#e7a13c','#ad6b28'],['#a4dfff','#5aa9dc','#3a75a8'],['#a5e8b8','#58ba8c','#327d70'],['#ffc0cf','#e875a3','#a94c7b'],['#dbc9ff','#a08bdc','#6d5baf'],['#ffd2a4','#ef9a64','#b86d47']];
- // The capsule halves are painted separately for the opening animation.
- function capHalf(g,x,y,r,color,upper,angle=0){g.save();g.translate(x,y);g.rotate(angle);const [light,mid,dark]=color;const gr=linear(g,-r,-r,r,r,upper?[[0,'#fffdf9'],[.42,light],[1,mid]]:[[0,light],[.44,mid],[1,dark]]);
+ // Transparent toy capsules: clear polycarbonate lid, tinted molded base and snap-fit rim.
+ const paletteColors=[['#ffe6a4','#f4b849','#b77a2b'],['#c3edff','#5ab5e6','#326b9d'],['#c8f3d8','#65be9d','#347d70'],['#ffd9e4','#e987ad','#a64d75'],['#e9deff','#ab98e2','#705ca9'],['#ffe0bd','#ed9f70','#b06a45']];
+ function capHalf(g,x,y,r,color,upper,angle=0){
+ g.save();g.translate(x,y);g.rotate(angle);g.scale(1,.92);const [light,mid,dark]=color;
  const d=upper?'M '+(-r)+' 0 A '+r+' '+r+' 0 0 1 '+r+' 0 Z':'M '+(-r)+' 0 A '+r+' '+r+' 0 0 0 '+r+' 0 Z';
- path(g,d,gr,dark,Math.max(2,r*.07));if(upper){oval(g,-r*.38,-r*.45,r*.19,r*.11,'#ffffffdf');oval(g,-r*.1,-r*.62,r*.07,r*.045,'#ffffffbb');paw2(g,r*.16,-r*.31,r*.013,'#fff7e8');}else{path(g,'M'+(-r*.72)+' '+r*.48+' Q0 '+r*.96+' '+r*.72+' '+r*.48,null,light,2)}g.restore();}
- function capsule2(g,x,y,r,color,angle=0){capHalf(g,x,y,r,color,true,angle);capHalf(g,x,y,r,color,false,angle);g.save();g.translate(x,y);g.rotate(angle);path(g,'M'+(-r)+' 0 L'+r+' 0',null,'#fff6db',3);g.restore()}
- const homes=[[153,334,40],[227,352,43],[300,349,44],[375,328,37],[190,260,41],[270,271,45],[348,252,40],[252,199,33]];
+ if(upper){
+ // A folded surprise insert is visible through the clear shell, not the actual server reward.
+ g.save();g.clip(new Path2D(d));
+ g.save();g.translate(r*.08,-r*.27);g.rotate(-.23);rr(g,-r*.35,-r*.38,r*.70,r*.75,r*.10,'#fff3d9c9','#a6896c80',Math.max(1,r*.04));path(g,'M'+(-r*.23)+' '+(-r*.12)+' L'+r*.23+' '+(-r*.12),null,'#c9ad8380',Math.max(1,r*.035));g.restore();
+ const glass=linear(g,-r,-r,r,0,[[0,'#ffffffb8'],[.30,'#e4f8ff32'],[.64,'#c4e7f52a'],[1,'#8bb8d77a']]);
+ path(g,d,glass,null);g.restore();
+ path(g,d,null,'#537c9d',Math.max(1.5,r*.055));
+ path(g,'M '+(-r*.81)+' '+(-r*.25)+' Q '+(-r*.65)+' '+(-r*.78)+' '+(-r*.19)+' '+(-r*.84),null,'#ffffffe8',Math.max(2,r*.10));
+ oval(g,r*.04,-r*.81,r*.10,r*.045,'#fffdf8db');
+ path(g,'M '+r*.70+' '+(-r*.48)+' Q '+r*.88+' '+(-r*.26)+' '+r*.84+' '+(-r*.08),null,'#c9efff9e',Math.max(1,r*.04));
+ }else{
+ const gr=linear(g,-r,-r*.05,r*.8,r,[[0,light],[.20,mid],[.63,mid],[1,dark]]);
+ path(g,d,gr,dark,Math.max(1.5,r*.06));
+ path(g,'M '+(-r*.73)+' '+r*.39+' Q '+(-r*.38)+' '+r*.83+' '+r*.22+' '+r*.81,null,light,Math.max(1.4,r*.05));
+ paw2(g,0,r*.47,r*.017,'#fff6dcde');
+ }
+ // Both halves have their own rim, so they still look finished when separated.
+ rr(g,-r,-r*.055,r*2,r*.15,r*.065,upper?'#eaf9ffb8':light,upper?'#759ab4':dark,Math.max(1,r*.035));
+ path(g,'M '+(-r*.84)+' '+(-r*.015)+' L '+r*.84+' '+(-r*.015),null,'#ffffffc9',Math.max(1,r*.035));
+ g.restore();}
+ function capsule2(g,x,y,r,color,angle=0){
+ g.save();g.translate(x,y);g.rotate(angle);oval(g,r*.04,r*.11,r*.99,r*.95,'#21496220');g.restore();
+ capHalf(g,x,y,r,color,true,angle);capHalf(g,x,y,r,color,false,angle);}
+ const homes=[[157,333,37],[226,349,39],[298,347,40],[369,325,35],[191,266,37],[269,276,41],[344,256,37],[254,210,32]];
  const artTex=new T.CanvasTexture(artLayer.cn);artTex.colorSpace=T.SRGBColorSpace;artTex.minFilter=T.LinearFilter;artTex.magFilter=T.LinearFilter;artTex.generateMipmaps=false;
  const plate=mesh(machine,new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:artTex,transparent:true,alphaTest:.02,depthWrite:true,toneMapped:false}),0,H/2,0);plate.castShadow=false;plate.receiveShadow=false;plate.renderOrder=1;
  let paintedKey='';
@@ -144,8 +166,8 @@ async function boot(){
  g.save();g.translate(260,441);g.rotate(mix&&!reduced?-p*Math.PI*2:0);rr(g,-10,-10,79,20,9,gold(g,-10,10),goldEdge,3);oval(g,68,0,15,15,radial(g,63,-6,22,[[0,'#d5f2bd'],[.5,'#71b79a'],[1,'#397d68']]),sageEdge,3);g.restore();
  // Collect and open a single capsule in the tray. Keep the tray lip above it.
  const color=paletteColors[({points:0,extra_spin:1,shield:2,voucher:3,steal:4,attack:5,gift:0})[type]??0];
- if(drop){const bounce=Math.sin(Math.PI*p)*26;capsule2(g,260,550-bounce,28,color,p*Math.PI*2);}
- if(opening){const a=reduced?1:p;capHalf(g,260-44*a,549-74*a,28,color,true,-a*.9);capHalf(g,260+37*a,549+15*a,28,color,false,a*.7);}
+ if(drop){const bounce=Math.sin(Math.PI*p)*26;capsule2(g,260,548-bounce,34,color,p*Math.PI*2);}
+ if(opening){const a=reduced?1:p;capHalf(g,260-44*a,548-74*a,34,color,true,-a*.9);capHalf(g,260+37*a,548+15*a,34,color,false,a*.7);}
  g.drawImage(front.cn,0,0,AW,AH);oval(g,260,441,25,25,gold(g,417,466),goldEdge,3);paw2(g,260,441,.70,'#a3632c');artTex.needsUpdate=true;
  }
  // Real Three.js scene with illustrated, independent mascot animation frames.
