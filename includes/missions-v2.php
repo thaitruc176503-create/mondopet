@@ -1,10 +1,10 @@
 <?php
 defined('ABSPATH') || exit;
 // Campaign 2: separate slot namespace; no rewriting historical awards.
-function mp2_mission_values(){return ['daily'=>[1=>10,2=>3,3=>5,4=>3,5=>9],'weekly'=>[1=>10,2=>20,3=>10,4=>5,5=>15,6=>15]];}
+function mp2_mission_values(){return ['daily'=>[1=>2,2=>2,3=>5,4=>3,5=>9],'weekly'=>[1=>10,2=>20,3=>10,4=>5,5=>15,6=>15]];}
 function mp2_mission_rows($uid,$week){global $wpdb;$rows=mptr_rows($uid,$week);if($wpdb->last_error)throw new RuntimeException('Chưa đọc được sổ lượt.');return array_values(array_filter($rows,static fn($r)=>$r['kind']==='mission'&&$r['prize']==='mission_credit'&&$r['status']==='issued'));}
 function mp2_mission_done($rows,$slot){foreach($rows as $r)if((int)$r['slot']===$slot)return true;return false;}
-function mp2_mission_daily($uid){$d=mpd_state($uid);$rows=mp2_mission_rows($uid,$d['week']);$vals=mp2_mission_values()['daily'];$d['done']=0;foreach($d['tasks'] as &$task){$id=(int)$task['id'];$task['value']=$vals[$id];$task['prize']='mission_credit';$task['claimed']=mp2_mission_done($rows,410000+$d['base']+$id);if($id<5&&$task['claimed'])$d['done']++;}unset($task);return $d;}
+function mp2_mission_daily($uid){$d=mpd_state($uid);$rows=mp2_mission_rows($uid,$d['week']);$vals=mp2_mission_values()['daily'];$d['done']=0;foreach($d['tasks'] as &$task){$id=(int)$task['id'];$task['value']=$vals[$id];$task['prize']='mission_credit';if($id===1)$task['label']='Cho Laiky/Mơ ăn sáng';elseif($id===2)$task['label']='Dạo quanh cửa hàng';elseif($id===4)$task['label']='Gọi đồng minh chi viện';$task['claimed']=mp2_mission_done($rows,410000+$d['base']+$id);if($id<5&&$task['claimed'])$d['done']++;}unset($task);return $d;}
 function mp2_mission_weekly($uid){$w=mpw_state($uid);$rows=mp2_mission_rows($uid,$w['week']);$vals=mp2_mission_values()['weekly'];$done=0;$total=0;foreach($w['tasks'] as &$t){$id=(int)$t['id'];$t['prize']='mission_credit';$t['value']=$vals[$id];if($id===6)continue;$total++;if($id===4){$confirmed=max(0,(int)($t['confirmed']??0));$received=0;foreach($rows as $r){$slot=(int)$r['slot'];if($slot>430000&&$slot<1000000)$received+=(int)$r['value'];}$available=max(0,$confirmed*$vals[4]-$received);$t['available']=$available;$t['received']=$received;$t['value']=$available?:$vals[4];$t['per_friend']=$vals[4];$t['claimed']=$received>0&&!$available;$t['progress']=$confirmed;$t['target']=max(1,$confirmed);if($received>0)$done++;}else{$t['claimed']=mp2_mission_done($rows,420000+$id);if($t['claimed'])$done++;}}unset($t);foreach($w['tasks'] as &$t){if((int)$t['id']===6){$t['target']=$total;$t['progress']=$done;$t['claimed']=mp2_mission_done($rows,420006);}}unset($t);return $w;}
 function mp2_mission_claim($uid,$which,$id,$period,$answer=''){
  global $wpdb;
@@ -20,11 +20,12 @@ function mp2_mission_claim($uid,$which,$id,$period,$answer=''){
   if(!$task||$task['claimed'])throw new RuntimeException('Nhiệm vụ không hợp lệ hoặc đã nhận lượt.');
   $value=(int)$task['value'];
   if($which==='daily'){
-   if($id!==1&&!$s['tasks'][0]['claimed'])throw new RuntimeException('Hoàn thành điểm danh trước nhé.');
+   if(!in_array($id,[1,2,4],true)&&!$s['tasks'][0]['claimed'])throw new RuntimeException('Hoàn thành điểm danh trước nhé.');
+   if($id===2&&!mp2_care_verify($uid,$s['date'],$answer))throw new RuntimeException('Mở trang sản phẩm và xem đủ 10 giây để nhận lượt.');
    if($id===3&&(!is_string($answer)||!preg_match('/^[0-2]$/D',$answer)||(int)$answer!==mpd_quiz($s['date'])[2]))throw new RuntimeException('Chưa đúng rồi, Sen thử lại nhé!');
    if($id===5&&$s['done']<4)throw new RuntimeException('Hoàn thành đủ 4 nhiệm vụ để mở rương.');
    if($id===1){$ok=$wpdb->query($wpdb->prepare("INSERT IGNORE INTO $d (user_id,day,team) VALUES (%d,%s,%s)",$uid,$s['date'],$team));if($ok===false)throw new RuntimeException('Chưa lưu được điểm danh.');}
-   $locked=(string)$wpdb->get_var($wpdb->prepare("SELECT team FROM $d WHERE user_id=%d AND day=%s",$uid,$s['date']));if($wpdb->last_error||$locked!==$team||mpd_clock()['date']!==$period)throw new RuntimeException('Điểm danh hoặc ngày chưa khớp.');
+   $locked=(string)$wpdb->get_var($wpdb->prepare("SELECT team FROM $d WHERE user_id=%d AND day=%s",$uid,$s['date']));if($wpdb->last_error||(!in_array($id,[2,4],true)&&$locked!==$team)||($locked!==''&&$locked!==$team)||mpd_clock()['date']!==$period)throw new RuntimeException('Điểm danh hoặc ngày chưa khớp.');
   }else{
    if($id===4){$n=(int)$task['confirmed'];$value=(int)$task['available'];if($n<1||$n>=570000||$value<1)throw new RuntimeException('Chưa có lượt giới thiệu mới.');$slot=430000+$n;}
    elseif($task['progress']<$task['target'])throw new RuntimeException('Chưa hoàn thành nhiệm vụ.');
