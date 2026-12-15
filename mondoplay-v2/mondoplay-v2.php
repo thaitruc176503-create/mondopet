@@ -8,6 +8,7 @@ defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/round.php';
 require_once __DIR__ . '/includes/welcome.php';
 require_once __DIR__ . '/includes/preview.php';
+require_once __DIR__ . '/includes/simulation.php';
 
 final class MondoPlay_V2 {
     public static function table($suffix) {
@@ -62,6 +63,7 @@ final class MondoPlay_V2 {
         // Fail closed. No automatic import, default balances, or silent reset.
         return defined('MONDOPLAY_V2_CUTOVER') && MONDOPLAY_V2_CUTOVER === true
             && get_option('mondoplay_v2_migration_verified') === 'yes'
+            && get_option('mondoplay_v2_fulfillment_verified') === 'yes'
             && !self::legacy_active();
     }
     private static function checked_query($sql) {
@@ -111,7 +113,7 @@ final class MondoPlay_V2 {
                 return rest_ensure_response($response);
             }
             $rules = get_option('mondoplay_v2_rules');
-            if (!is_array($rules) || empty($rules['version']) || strlen($rules['version'])>64) throw new RuntimeException('Rules not approved');
+            if (!is_array($rules) || ($rules['approved_for_live'] ?? false) !== true || empty($rules['version']) || strlen($rules['version'])>64) throw new RuntimeException('Rules not approved');
             $next = MondoPlay_V2_Round::play($player, $team, $rules['outcomes'] ?? array());
             foreach ($next['teams'] as $name=>$balance) {
                 if ($wpdb->update($t, array('points'=>$balance['points'],'shields'=>$balance['shields']), array('team'=>$name), array('%d','%d'), array('%s')) === false) throw new RuntimeException('Team update error');
