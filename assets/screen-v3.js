@@ -248,25 +248,33 @@ practiceButton?.addEventListener('click',async()=>{
 
 // Fullscreen keeps the same DOM, reward transaction and animation sequence.
 function initFullscreen(){
- const btn=$('#mp2-fullscreen'),root=document.documentElement,main=$('main');if(!btn||!main)return;
- let active=false,busyToggle=false,nativeEntered=false,savedY=0;
+ const btn=$('#mp2-fullscreen'),back=$('#mp2-fullscreen-back'),root=document.documentElement,stage=$('#mp2-gacha-stage');if(!btn||!back||!stage)return;
+ let active=false,changing=false,nativeEntered=false,savedY=0,previousFocus=null;
  const nativeElement=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
- function fit(){if(!active)return;const viewport=window.visualViewport?.height||window.innerHeight||root.clientHeight;root.style.setProperty('--mp2-focus-height',Math.round(viewport)+'px');
- const stage=$('#mp2-gacha-stage'),controls=stage?.querySelector('.mp2-arena-controls'),hud=stage?.querySelector('.mp2-arena-hud'),head=$('.mp2-compact-head'),identity=$('.mp2-identity-strip');
- if(stage&&controls&&hud&&head){const avail=viewport-head.offsetHeight-(identity?.offsetHeight||0)-controls.offsetHeight-hud.offsetHeight-38;root.style.setProperty('--mp2-focus-scene',Math.round(Math.max(235,avail))+'px')}}
- function mode(on){active=on;root.classList.toggle('mp2-focus-mode',on);btn.setAttribute('aria-pressed',String(on));const label=on?'Thoát toàn màn hình':'Mở toàn màn hình';btn.setAttribute('aria-label',label);btn.title=label;if(on){fit();window.scrollTo(0,0)}else{root.style.removeProperty('--mp2-focus-height');root.style.removeProperty('--mp2-focus-scene');window.scrollTo(0,savedY)}}
- async function toggle(){if(busyToggle)return;busyToggle=true;
- try{if(active){if(nativeElement()){const exit=document.exitFullscreen||document.webkitExitFullscreen;try{if(exit)await exit.call(document)}catch(e){if(nativeElement())return}}nativeEntered=false;mode(false);return}
- savedY=window.scrollY||0;const request=root.requestFullscreen||root.webkitRequestFullscreen;
- // Call synchronously within the tap before awaiting. iPhone browsers may reject it.
- if(request){try{const result=request.call(root);if(result&&typeof result.then==='function')await result;nativeEntered=!!nativeElement()}catch(e){nativeEntered=false}}
- mode(true);
- }finally{busyToggle=false}}
- function changed(){if(nativeElement()){nativeEntered=true;if(!active){savedY=window.scrollY||0;mode(true)}else fit()}else if(nativeEntered){nativeEntered=false;if(active)mode(false)}}
- btn.addEventListener('click',toggle);document.addEventListener('fullscreenchange',changed);document.addEventListener('webkitfullscreenchange',changed);
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&!nativeElement()&&!dlg?.open){e.preventDefault();mode(false)}});
- window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
- if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(fit);for(const el of [$('.mp2-arena-controls'),$('.mp2-arena-hud'),$('.mp2-compact-head'),$('.mp2-identity-strip')])if(el)ro.observe(el)}
+ const standalone=()=>window.matchMedia('(display-mode: fullscreen)').matches||window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ function fit(){if(!active)return;const v=window.visualViewport,h=v?.height||window.innerHeight||root.clientHeight,w=v?.width||window.innerWidth||root.clientWidth;root.style.setProperty('--mp2-focus-height',Math.round(h)+'px');root.style.setProperty('--mp2-focus-width',Math.round(w)+'px');root.style.setProperty('--mp2-focus-top',Math.round(v?.offsetTop||0)+'px');root.style.setProperty('--mp2-focus-left',Math.round(v?.offsetLeft||0)+'px')}
+ function mode(on){
+  if(active===on){if(on)fit();return}active=on;root.classList.toggle('mp2-focus-mode',on);btn.setAttribute('aria-pressed',String(on));btn.setAttribute('aria-label',on?'Thoát toàn màn hình':'Mở toàn màn hình');btn.title=on?'Thoát toàn màn hình':'Toàn màn hình';
+  if(on){fit();back.focus({preventScroll:true})}else{for(const k of ['height','width','top','left'])root.style.removeProperty('--mp2-focus-'+k);window.scrollTo(0,savedY);if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})}
+ }
+ async function enter(){
+  if(active||changing)return;changing=true;savedY=window.scrollY||0;previousFocus=document.activeElement;
+  try{const request=root.requestFullscreen||root.webkitRequestFullscreen;
+   if(!standalone()&&request){try{const result=request.call(root);if(result&&typeof result.then==='function')await result;nativeEntered=!!nativeElement()}catch(e){nativeEntered=false}}
+   mode(true);
+  }finally{changing=false}
+ }
+ async function leave(){
+  if(!active||changing)return;changing=true;
+  try{if(nativeElement()){const exit=document.exitFullscreen||document.webkitExitFullscreen;try{if(exit)await exit.call(document)}catch(e){if(nativeElement())return}}nativeEntered=false;mode(false);
+  }finally{changing=false}
+ }
+ function changed(){if(nativeElement()){nativeEntered=true;mode(true)}else if(nativeEntered){nativeEntered=false;mode(false)}}
+ btn.addEventListener('click',()=>active?leave():enter());back.addEventListener('click',leave);
+ document.addEventListener('fullscreenchange',changed);document.addEventListener('webkitfullscreenchange',changed);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&!nativeElement()&&!dlg?.open){e.preventDefault();leave()}});
+ window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);
+ if(standalone()&&new URLSearchParams(location.search).get('mp2_full')==='1'){savedY=window.scrollY||0;previousFocus=btn;mode(true)}
 }
 initFullscreen();
 $('#mp2-history')?.closest('details')?.addEventListener('toggle',e=>{if(e.currentTarget.open&&!giftInventory&&!giftLoading)loadGiftInventory(false)});
