@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: MondoPlay Core 2.0
- * Description: MondoPlay Gacha with Three.js Gacha with illustrated 2D mascot sprites and existing reward ledger.
- * Version: 2.0.13-sprite
+ * Description: MondoPlay Gacha with MONDO signature Three.js Gacha with illustrated 2D mascot sprites and existing reward ledger.
+ * Version: 2.0.14-mondo
  */
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/wheel.php';
