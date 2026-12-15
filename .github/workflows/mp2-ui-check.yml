@@ -31,3 +31,11 @@ jobs:
           node --check mondoplay-v2/assets/screen-v3.js
           node --check mondoplay-v2/assets/audio-playful.js
           node --check mondoplay-v2/assets/home-polish.js
+
+          node --check mondoplay-v2/assets/arena3d.mjs
+      - name: Install browser test tooling
+        run: |
+          npm install --prefix /tmp/mp2-browser --no-package-lock --no-save playwright@1.51.1
+          /tmp/mp2-browser/node_modules/.bin/playwright install chromium
+      - name: Render real WebGL scene and exercise animation events
+        run: NODE_PATH=/tmp/mp2-browser/node_modules node mondoplay-v2/tests/arena3d-browser.cjs
