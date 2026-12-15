@@ -176,15 +176,15 @@ const practiceButton=$('#mp2-practice-spin'),practiceEffect=$('#mp2-practice-eff
 practiceButton?.addEventListener('click',async()=>{
  if(spinning||practicing||busy||pending)return;
  const map={shield:'shield',attack:'a50',blocked:'a20',steal:'s20',gift:'gift',energy:'e5',points:'p100',voucher:'v20'};
- const choice=practiceEffect.value;
+ const choice=practiceEffect.value,previewTeam=$('#mp2-practice-team')?.value,teamForPreview=['dog','cat'].includes(previewTeam)?previewTeam:['dog','cat'].includes(state.team)?state.team:'dog';
  const count=choice==='combo'?Math.max(3,selectedCount()):selectedCount();
  const sample=id=>({id,type:types[id],label:labels[id],amount:id==='a50'?50:id==='a20'||id==='s20'?20:id==='shield'?1:0,blocked:choice==='blocked'});
  const results=Array.from({length:count},(_,i)=>sample(choice==='combo'?(i%2?'s20':'a50'):map[choice]||slots[Math.floor(Math.random()*slots.length)]));
- practicing=true;busy=true;practiceEffect.disabled=true;practiceButton.textContent='ĐANG CHƠI THỬ…';updateLiveSpin();counts.forEach(n=>n.disabled=true);
+ practicing=true;busy=true;practiceEffect.disabled=true;if($('#mp2-practice-team'))$('#mp2-practice-team').disabled=true;practiceButton.textContent='ĐANG CHƠI THỬ…';updateLiveSpin();counts.forEach(n=>n.disabled=true);
  spinStatus.textContent='CHƠI THỬ · Không trừ lượt, không cấp thưởng, không thay đổi điểm.';
- try{await sequence(results,['dog','cat'].includes(state.team)?state.team:'dog',true);spinStatus.textContent='Đã thử '+results.length+' viên nang · Không có thưởng thật.'}
+ try{await sequence(results,teamForPreview,true);spinStatus.textContent='Đã thử '+results.length+' viên nang · Không có thưởng thật.'}
  catch(e){spinStatus.textContent='Chưa chạy được hiệu ứng thử. Tải lại trang.'}
- finally{practicing=false;busy=false;practiceEffect.disabled=false;practiceButton.textContent='CHƠI THỬ MIỄN PHÍ';counts.forEach(n=>n.disabled=!!pending);updateLiveSpin()}
+ finally{practicing=false;busy=false;practiceEffect.disabled=false;if($('#mp2-practice-team'))$('#mp2-practice-team').disabled=false;practiceButton.textContent='CHƠI THỬ MIỄN PHÍ';counts.forEach(n=>n.disabled=!!pending);updateLiveSpin()}
 });
 
 $('#mp2-history')?.closest('details')?.addEventListener('toggle',e=>{if(e.currentTarget.open&&!giftInventory&&!giftLoading)loadGiftInventory(false)});
