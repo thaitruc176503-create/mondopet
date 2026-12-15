@@ -21,8 +21,11 @@ function mp2_screen_feed(){
 function mp2_screen_read(){
  nocache_headers();
  try{
-  $uid=get_current_user_id();$out=['rank'=>mplb_data(0,$uid),'feed'=>mp2_screen_feed(),'scores'=>mptr_results(mptr_week())['scores']];
+  $uid=get_current_user_id();$out=[];
   if($uid&&isset($_POST['private'])&&$_POST['private']==='1'&&check_ajax_referer('mp2_screen','nonce',false))$out['state']=mp2_screen_snapshot();
+  try{$out['rank']=mplb_data(0,$uid);}catch(Throwable $e){}
+  try{$out['feed']=mp2_screen_feed();}catch(Throwable $e){}
+  try{$out['scores']=mptr_results(mptr_week())['scores'];}catch(Throwable $e){}
   wp_send_json_success($out);
  }catch(Throwable $e){wp_send_json_error(['message'=>'Chưa đồng bộ được dữ liệu.'],503);}
 }
