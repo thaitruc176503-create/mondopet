@@ -1,0 +1,96 @@
+name: MondoPlay CPU mascot reconstruction
+on:
+  push:
+    branches: [mondoplay-v2-rebuild]
+    paths: ['.github/workflows/mp2-cpu-mascots.yml']
+permissions:
+  contents: read
+jobs:
+  reconstruct:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      TORCH_FORCE_WEIGHTS_ONLY_LOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: monshop
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU-only reconstruction dependencies
+        run: |
+          free -h
+          python -m pip install --quiet torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --quiet 'numpy<2' pillow==10.4.0 einops==0.7.0 omegaconf==2.3.0 transformers==4.35.0 huggingface-hub==0.27.1 trimesh==4.5.3 scikit-image==0.24.0 imageio==2.36.1
+          git clone https://github.com/VAST-AI-Research/TripoSR.git /tmp/TripoSR
+          git -C /tmp/TripoSR checkout --detach 107cefdc244c39106fa830359024f6a2f1c78871
+      - name: Reconstruct existing Laiky and Mơ references on CPU
+        run: |
+          mkdir -p /tmp/mp2-models
+          export PYTHONPATH=/tmp/TripoSR
+          python -u - <<'PY'
+          import sys, types, os, struct, gc, time
+          import numpy as np
+          import torch
+          import trimesh
+          from PIL import Image
+          from pathlib import Path
+          from skimage.measure import marching_cubes
+          # The upstream helper expects torchmcubes' reversed axis order.
+          # Use CPU marching cubes from scikit-image with the same interface.
+          mc=types.ModuleType('torchmcubes')
+          def surface(level, threshold):
+              v, f, _, _=marching_cubes(level.detach().cpu().numpy(), level=threshold, gradient_direction='ascent', allow_degenerate=False)
+              return torch.from_numpy(v[:,::-1].copy()).float(), torch.from_numpy(f.copy()).long()
+          mc.marching_cubes=surface
+          sys.modules['torchmcubes']=mc
+          # Input PNGs already have alpha; the unused background removal dependency is unnecessary.
+          sys.modules['rembg']=types.ModuleType('rembg')
+          from tsr.system import TSR
+          torch.set_num_threads(min(4,os.cpu_count() or 2))
+          print('Loading public TripoSR weights on CPU',flush=True)
+          model=TSR.from_pretrained('stabilityai/TripoSR',config_name='config.yaml',weight_name='model.ckpt').eval().to('cpu')
+          model.renderer.set_chunk_size(8192)
+          for team,name in [('dog','laiky'),('cat','mo')]:
+              start=time.time()
+              src=Image.open(Path('monshop')/f'team-{team}-lounge-20261214.webp').convert('RGBA')
+              box=src.getchannel('A').point(lambda a:255 if a>20 else 0).getbbox()
+              if not box: raise RuntimeError('Empty reference')
+              src=src.crop(box)
+              src.thumbnail((435,435),Image.Resampling.LANCZOS)
+              rgb=Image.new('RGB',(512,512),(128,128,128))
+              rgb.paste(src,((512-src.width)//2,(512-src.height)//2),src)
+              rgb.save(f'/tmp/mp2-models/{name}-reference.png')
+              print('Infer',name,flush=True)
+              with torch.no_grad():
+                  codes=model([rgb],device='cpu')
+                  mesh=model.extract_mesh(codes,True,resolution=160)[0]
+              del codes
+              if len(mesh.vertices)<1000 or len(mesh.faces)<1000 or not np.isfinite(mesh.vertices).all():
+                  raise RuntimeError('Invalid reconstructed geometry')
+              trimesh.repair.fix_normals(mesh,multibody=True)
+              # GLB contains real mesh and vertex colors; not a rigged or baked-texture model.
+              p=Path(f'/tmp/mp2-models/{name}.glb')
+              mesh.export(p)
+              with p.open('rb') as f: magic,version,size=struct.unpack('<4sII',f.read(12))
+              if magic!=b'glTF' or version!=2 or size!=p.stat().st_size or size>35*1024*1024:
+                  raise RuntimeError('Invalid GLB')
+              print('PASS candidate',name,'vertices',len(mesh.vertices),'faces',len(mesh.faces),'bytes',size,'seconds',round(time.time()-start),flush=True)
+              del mesh
+              gc.collect()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mp2-cpu-mascot-candidates
+          path: /tmp/mp2-models/
+          if-no-files-found: ignore
+          retention-days: 7
