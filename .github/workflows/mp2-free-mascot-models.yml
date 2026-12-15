@@ -38,16 +38,41 @@ jobs:
           api=client.view_api(return_format='dict',print_info=False)
           endpoints=api.get('named_endpoints',{})
           print('Available public endpoints:', list(endpoints))
-          required={'/preprocess_image','/image_to_3d','/extract_glb'}
+          required={'/preprocess_image','/start_generation','/generate_glb'}
           if not required.issubset(endpoints):
-              raise RuntimeError('Official public API does not expose required operations. Stop.')
+              raise RuntimeError('Required public endpoints unavailable.')
+          for key in required:
+              print(key,[(p.get('parameter_name'),p.get('parameter_has_default'),p.get('parameter_default')) for p in endpoints[key]['parameters']],flush=True)
+          def call(name, image=None, prior=None):
+              kwargs={}
+              for p in endpoints[name]['parameters']:
+                  key=p.get('parameter_name')
+                  if key in ('image','input','input_image','image_prompt') and image is not None:
+                      kwargs[key]=handle_file(image)
+                  elif key in ('seed','random_seed'):
+                      kwargs[key]=0
+                  elif key=='resolution':
+                      kwargs[key]='1024'
+                  elif key in ('decimation_target','target_face_count'):
+                      kwargs[key]=100000
+                  elif key=='texture_size':
+                      kwargs[key]=2048
+                  elif key in ('state','job_id','generation_id') and isinstance(prior,str) and len(prior)<300:
+                      kwargs[key]=prior
+                  elif p.get('parameter_has_default'):
+                      continue
+                  else:
+                      raise RuntimeError('Unrecognized required parameter: '+str(key))
+              return client.predict(api_name=name,**kwargs)
           for name in ['laiky','mo']:
               print('Starting free request:',name,flush=True)
-              prep=client.predict(handle_file(f'/tmp/mp2-references/{name}.png'), api_name='/preprocess_image')
+              if '/start_session' in endpoints:
+                  call('/start_session')
+              prep=call('/preprocess_image',image=f'/tmp/mp2-references/{name}.png')
               if not isinstance(prep,str) or not Path(prep).is_file():
-                  raise RuntimeError('Unexpected preprocessing output; stop without retrying.')
-              client.predict(handle_file(prep),0,'1024',7.5,.7,12,5.0,7.5,.5,12,3.0,1.0,0.0,12,3.0,api_name='/image_to_3d')
-              result=client.predict(100000,2048,api_name='/extract_glb')
+                  raise RuntimeError('Unexpected preprocessing output.')
+              prior=call('/start_generation',image=prep)
+              result=call('/generate_glb',image=prep,prior=prior)
               files=result if isinstance(result,(list,tuple)) else [result]
               model=next((Path(p) for p in files if isinstance(p,str) and Path(p).is_file() and p.lower().endswith('.glb')),None)
               if model is None: raise RuntimeError('No GLB returned.')
