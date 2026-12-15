@@ -4,18 +4,18 @@ defined('ABSPATH') || exit;
  * No database query filter; no changes to old balance, gift or login functions. */
 function mp2_shared_reward_state(){
  $state=mptr_state();$uid=get_current_user_id();
- if($uid){$state['daily']=mp2_mission_daily($uid);$state['missions']=mp2_mission_weekly($uid);}
+ if($uid){$state['daily']=mp2_mission_daily($uid);$state['missions']=mp2_mission_weekly($uid);}else{foreach($state['daily']['tasks'] as &$t){$t['value']=mp2_mission_values()['daily'][(int)$t['id']];$t['prize']='mission_credit';}unset($t);}
  return $state;
 }
 function mp2_shared_mission_read(){
  nocache_headers();$uid=get_current_user_id();
- if(!$uid)return; // native guest response
  try{
-  if(mpw_ref_join_pending($uid)&&mpp_verified($uid)&&!mpp_has_grant($uid,'ref_join'))mptr_lock(fn()=>mpw_ref_join_grant($uid));
+  if($uid&&mpw_ref_join_pending($uid)&&mpp_verified($uid)&&!mpp_has_grant($uid,'ref_join'))mptr_lock(fn()=>mpw_ref_join_grant($uid));
   wp_send_json_success(mp2_shared_reward_state());
  }catch(Throwable $e){wp_send_json_error(['message'=>'Chưa đồng bộ được nhiệm vụ. Vui lòng thử lại.'],503);}
 }
 add_action('wp_ajax_mptr_state','mp2_shared_mission_read',-5);
+add_action('wp_ajax_nopriv_mptr_state','mp2_shared_mission_read',-5);
 function mp2_shared_mission_action(){
  $op=$_POST['op']??'';if(!in_array($op,['daily','mission'],true))return;
  nocache_headers();
@@ -54,6 +54,6 @@ add_action('template_redirect',function(){
  if(($_GET['mp']??'')==='seller'||($_GET['mondoplay']??'')==='1'||($_GET['mpgame']??'')==='1')return;
  $early=($_GET['mpe_join']??'')==='1';
  $path=wp_parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH);$root=wp_parse_url(home_url('/'),PHP_URL_PATH);
- if(!$early&&rtrim((string)$path,'/')!==rtrim((string)$root,'/'))return;
+ if(!$early&&rtrim((string)$path,'/')!==rtrim((string)$root,'/')&&!(function_exists('mpp_account_route')&&mpp_account_route()))return;
  ob_start('mp2_shared_mission_copy');
 },-32000);
