@@ -1,0 +1,10 @@
+
+/* Only authorized change to the outer Coming Soon: compact theme control. */
+.launch .u447-setting{width:fit-content!important;max-width:calc(100% - 28px)!important;margin:4px 14px 3px auto!important;padding:2px 5px 2px 8px!important;gap:6px!important;border-radius:999px!important;min-height:0!important;box-shadow:none!important;font-size:10px!important}
+.launch .u447-label{flex:none!important;font-size:0!important;line-height:1!important}.launch .u447-label:before{content:'Ngày / đêm';font-size:10px}.launch .u447-label small{display:none!important}
+.launch .u447{width:63.4px!important;height:27px!important}.launch .u447 .u447-b{transform:scale(.36)!important;transform-origin:top left!important}.launch .u447 .u447-b:active{transform:scale(.35)!important}
+.mpe-live .mp2-early-check{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;margin:10px 0;border:1px solid #dedfd6;border-radius:15px;background:#fff9ef;color:#674a32;box-shadow:none}
+.mp2-early-fire{display:grid;place-items:center}.mp2-early-fire .mpfl{width:42px;height:44px}.mp2-early-copy{display:grid;gap:3px;text-align:left}.mp2-early-copy strong{font-size:15px}.mp2-early-copy small{font-size:11px}.mp2-early-copy .mpfl-gallery-button{font-size:10px;padding:3px 7px;line-height:1.3}
+#mp2-early-check>button{font:700 12px system-ui;border:0;background:#276c58;color:#fff;border-radius:10px;padding:10px 9px;min-height:36px}#mp2-early-check>button:disabled{background:#dbe6df;color:#466556}
+.mp2-early-status{grid-column:1/-1;font-size:11px;margin:0!important}.mp2-early-status:empty{display:none}
+html[data-mp447-theme=dark] .mpe-live .mp2-early-check{background:#2a302d;border-color:#4b5148;color:#ece1ca}
