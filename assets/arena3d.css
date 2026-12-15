@@ -523,3 +523,34 @@ html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-contr
 html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-secondary button,html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-shortcuts button{min-height:36px}
 html.mp2-focus-mode body.mp2-anime .mp2-gacha-prizes,html.mp2-focus-mode body.mp2-anime .mp2-ranking{scroll-margin-top:60px}
 @media(max-width:350px){body.mp2-anime header.mp2-compact-head strong{font-size:17px}body.mp2-anime header.mp2-compact-head .mp2-head-tools{gap:3px}body.mp2-anime header.mp2-compact-head #mp2-fullscreen{width:32px}}
+
+/* Dedicated full-bleed arena. No page scrolling or surrounding shop UI. */
+#mp2-fullscreen-back{display:none}
+html.mp2-focus-mode,html.mp2-focus-mode body.mp2-anime{height:100%;overflow:hidden!important;overscroll-behavior:none}
+html.mp2-focus-mode body.mp2-anime main{width:100%;max-width:none;height:100%;min-height:0;padding:0;margin:0;overflow:visible}
+html.mp2-focus-mode body.mp2-anime main>*:not(.mp2-gacha-panel):not(#mp2-panel){display:none!important}
+html.mp2-focus-mode body.mp2-anime .mp2-gacha-panel{display:contents!important}
+html.mp2-focus-mode body.mp2-anime .mp2-gacha-panel>*:not(#mp2-gacha-stage){display:none!important}
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage,
+html.mp2-focus-mode.mp2-webgl body.mp2-anime #mp2-gacha-stage.mp2-rebuilt{
+ position:fixed!important;inset:auto!important;top:var(--mp2-focus-top,0px)!important;left:var(--mp2-focus-left,0px)!important;width:var(--mp2-focus-width,100vw)!important;height:var(--mp2-focus-height,100dvh)!important;max-width:none;max-height:none;min-width:0;min-height:0;aspect-ratio:auto;margin:0;border:0;border-radius:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;z-index:1000;background:#25334e;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+}
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage .mp2-arena-hud{order:-2;display:grid;grid-template-columns:42px minmax(0,1fr);gap:3px 5px;padding:4px;flex:none}
+html.mp2-focus-mode #mp2-fullscreen-back{display:grid;place-items:center;width:42px;height:100%;min-height:32px;border:1px solid #d8bc83;border-radius:9px;background:#344768;color:#fff2d5;padding:0;cursor:pointer}
+html.mp2-focus-mode #mp2-fullscreen-back:focus-visible{outline:2px solid #fff0a3;outline-offset:-3px}
+html.mp2-focus-mode .mp2-arena-hud .mp2-fever,html.mp2-focus-mode .mp2-arena-hud .mp2-battle-ticker{grid-column:1/-1}
+html.mp2-focus-mode.mp2-webgl body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-3d-host{order:0;width:100%;height:auto;min-height:0;max-width:none;max-height:none;aspect-ratio:auto;flex:1 1 0;align-self:stretch;overflow:hidden}
+html.mp2-focus-mode #mp2-gacha-stage.mp2-rebuilt .mp2-3d-host>canvas{width:100%;height:100%;object-fit:fill}
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage .mp2-arena-controls,
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-controls{order:2;position:relative;inset:auto;width:100%;height:auto;min-height:0;flex:none;padding:4px 9px 7px;gap:3px;box-sizing:border-box}
+html.mp2-focus-mode #mp2-gacha-stage .mp2-arena-shortcuts,html.mp2-focus-mode #mp2-gacha-stage .mp2-arena-secondary{display:none!important}
+html.mp2-focus-mode #mp2-gacha-stage:not(:has(#mp2-live-spin)) .mp2-arena-secondary{display:flex!important;margin:1px auto;width:min(100%,345px)}
+html.mp2-focus-mode #mp2-gacha-stage:not(:has(#mp2-live-spin)) .mp2-arena-secondary button:not(#mp2-practice-spin),html.mp2-focus-mode #mp2-gacha-stage:not(:has(#mp2-live-spin)) .mp2-primary{display:none!important}
+html.mp2-focus-mode #mp2-gacha-stage #mp2-practice-spin{min-height:44px;background:linear-gradient(#ffe4a4,#c28a42);color:#503146;border-color:#f0d491;font-size:14px}
+html.mp2-focus-mode #mp2-gacha-stage .mp2-arena-hint{font-size:10px;line-height:1.15;margin:1px 0;min-height:0}
+html.mp2-focus-mode #mp2-gacha-stage .mp2-multipliers legend{display:none}
+html.mp2-focus-mode #mp2-gacha-stage .mp2-arena-controls .mp2-primary{min-height:44px;margin:0}
+html.mp2-focus-mode #mp2-gacha-stage .mp2-gacha-reveal{top:calc(env(safe-area-inset-top,0px) + var(--mp2-hud-height,100px) + 4px)}
+html.mp2-focus-mode:not(.mp2-webgl) body.mp2-anime #mp2-gacha-stage .mp2-gacha-machine{position:relative;inset:auto;transform:none;align-self:center;flex:1 1 0;min-height:0;width:auto;max-width:90%;max-height:none;object-fit:contain}
+html.mp2-focus-mode:not(.mp2-webgl) #mp2-gacha-stage .mp2-gacha-platform{display:none}
+@media(max-height:450px) and (orientation:landscape){html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage .mp2-arena-hud{gap:1px;padding:2px}html.mp2-focus-mode #mp2-gacha-stage .mp2-battle-ticker{display:none}html.mp2-focus-mode #mp2-gacha-stage .mp2-arena-hint{display:none}html.mp2-focus-mode #mp2-gacha-stage .mp2-arena-controls{padding:2px;gap:2px}}
