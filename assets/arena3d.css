@@ -563,3 +563,10 @@ html:not(.mp2-webgl) body.mp2-anime #mp2-gacha-stage{display:flex;flex-direction
 html:not(.mp2-webgl) body.mp2-anime #mp2-gacha-stage:before,html:not(.mp2-webgl) body.mp2-anime #mp2-gacha-stage:after{content:none;display:none}
 html:not(.mp2-webgl) body.mp2-anime #mp2-gacha-stage .mp2-arena-controls{position:relative;inset:auto;height:auto;width:100%;box-sizing:border-box}
 html.mp2-focus-mode:not(.mp2-webgl) body.mp2-anime #mp2-render-status{min-height:0;flex:1 1 0}
+
+/* Live only: guest signs in, member earns real spins. */
+body.mp2-anime #mp2-gacha-stage .mp2-arena-secondary{grid-template-columns:1fr}
+html.mp2-focus-mode #mp2-gacha-stage .mp2-arena-secondary{display:none!important}
+html.mp2-focus-mode #mp2-gacha-stage:not(:has(#mp2-live-spin)) .mp2-arena-secondary{display:none!important}
+html.mp2-focus-mode #mp2-gacha-stage:not(:has(#mp2-live-spin)) .mp2-primary{display:flex!important}
+body.mp2-anime .mp2-mission-cap{margin:4px 0;padding:8px;border:1px solid #c5b78f;border-radius:8px;background:#fff5dd;color:#4a5268;font-weight:700;font-size:12px}
