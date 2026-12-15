@@ -43,3 +43,18 @@ function mp2_recovery_game_route(){
  exit;
 }
 add_action('template_redirect','mp2_recovery_game_route',-31000);
+
+// The legacy bridge still supplies the original navigation. Change its destination
+// by route replacement above; retire only the redundant lobby visual, not other actions.
+function mp2_recovery_trim_lobby($html,$phase){
+ if(!($phase&PHP_OUTPUT_HANDLER_FINAL)||!is_string($html)||http_response_code()>=300||stripos($html,'</body>')===false)return $html;
+ if(preg_match('~<main\b[^>]*class=["\x27][^"\x27]*\blaunch\b~i',$html))return $html;
+ if(strpos($html,'mpg148-bridge')===false&&strpos($html,'mpvip-assets')===false)return $html;
+ $html=str_replace('✦ Vào sảnh MondoPlay','✦ Vào MondoPlay',$html);
+ $insert='<style id="mp2-retire-old-lobby">#mpvip-lobby{display:none!important}</style>';
+ return substr_replace($html,$insert,strripos($html,'</body>'),0);
+}
+add_action('template_redirect',function(){
+ if(is_admin()||wp_doing_ajax()||(defined('REST_REQUEST')&&REST_REQUEST)||strtoupper($_SERVER['REQUEST_METHOD']??'GET')!=='GET')return;
+ if(($_GET['mpe_join']??'')==='1'||(function_exists('mpp_account_route')&&mpp_account_route()))ob_start('mp2_recovery_trim_lobby');
+},-30000);
