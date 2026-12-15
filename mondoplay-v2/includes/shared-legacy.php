@@ -19,7 +19,13 @@ function mp2_daily_credit_locked($uid,$date,$daily=false){
  // Reuse original daily task, preserving its team points. Existing completed task is never duplicated.
  $task=$d['tasks'][0]??[];
  if(($task['id']??0)!==1)throw new RuntimeException('Chưa xác định được nhiệm vụ điểm danh.');
- if(empty($task['claimed']))mpd_claim($uid,1,$date,'');
+ if($daily){
+  if(empty($task['claimed']))mpd_claim($uid,1,$date,'');
+ }elseif(empty($d['checked'])){
+  [, $day_table]=mpts_tables();
+  $ok=$wpdb->query($wpdb->prepare("INSERT IGNORE INTO $day_table (user_id,day,team) VALUES (%d,%s,%s)",$uid,$date,$d['team']));
+  if($ok===false)throw new RuntimeException('Chưa lưu được điểm danh.');
+ }
  $after=mpd_state($uid);
  if(empty($after['checked']))throw new RuntimeException('Chưa xác nhận điểm danh.');
  // Slots 101..107 are disjoint from weekly mission slots 1..6.
@@ -29,13 +35,30 @@ function mp2_daily_credit_locked($uid,$date,$daily=false){
  if(!$id)mptr_award($uid,$d['week'],'mission',$slot,'mission_credit',10,0);
  return $after;
 }
+// Both check-in entry points use the same transaction and existing advisory lock.
+function mp2_daily_credit($uid,$date,$daily=false){
+ global $wpdb;
+ return mptr_lock(function()use($uid,$date,$daily,$wpdb){
+  $tables=[mpts_tables()[1],mptr_table()];
+  foreach($tables as $table){
+   $engine=$wpdb->get_var($wpdb->prepare("SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s",$table));
+   if(strcasecmp((string)$engine,'InnoDB')!==0)throw new RuntimeException('Sổ điểm danh chưa sẵn sàng nhận thưởng mới.');
+  }
+  if($wpdb->query('START TRANSACTION')===false)throw new RuntimeException('Chưa mở được giao dịch.');
+  try{
+   $out=mp2_daily_credit_locked($uid,$date,$daily);
+   if($wpdb->query('COMMIT')===false)throw new RuntimeException('Chưa xác nhận giao dịch.');
+   return $out;
+  }catch(Throwable $e){$wpdb->query('ROLLBACK');throw $e;}
+ });
+}
 function mp2_native_check(){
  if(($_POST['op']??'')!=='check'||!function_exists('mptr_lock'))return;
  nocache_headers();$uid=get_current_user_id();
  if(!$uid||!check_ajax_referer('mpts_action','nonce',false))wp_send_json_error(['message'=>'Vui lòng đăng nhập lại.'],403);
  // Preserve original check-in eligibility for unverified and staff users; no bonus for them.
  if(!mpw_customer($uid)||!mpp_verified($uid)||empty(mptr_settings()['enabled']))return;
- try{mptr_lock(fn()=>mp2_daily_credit_locked($uid,mpd_clock()['date']));wp_send_json_success(mpts_state());}
+ try{mp2_daily_credit($uid,mpd_clock()['date']);wp_send_json_success(mpts_state());}
  catch(Throwable $e){wp_send_json_error(['message'=>$e instanceof RuntimeException?$e->getMessage():'Chưa lưu được điểm danh.'],400);}
 }
 add_action('wp_ajax_mpts_action','mp2_native_check',0);
@@ -43,7 +66,7 @@ add_action('wp_ajax_mptr_action',function(){
  if(($_POST['op']??'')!=='daily'||(string)($_POST['mission']??'')!=='1'||!function_exists('mptr_lock'))return;
  nocache_headers();$uid=get_current_user_id();
  if(!$uid||!check_ajax_referer('mptr_action','nonce',false))wp_send_json_error(['message'=>'Vui lòng đăng nhập lại.'],403);
- try{$date=sanitize_text_field(wp_unslash($_POST['date']??''));mptr_lock(fn()=>mp2_daily_credit_locked($uid,$date,true));wp_send_json_success(['result'=>['message'=>'Đã xác nhận điểm danh và 10 lượt của ngày hôm nay.','label'=>'+10 lượt/ngày','reward'=>['prize'=>'mission_credit','value'=>10,'status'=>'issued','code'=>'']],'state'=>mptr_state()]);}
+ try{$date=sanitize_text_field(wp_unslash($_POST['date']??''));mp2_daily_credit($uid,$date,true);wp_send_json_success(['result'=>['message'=>'Đã xác nhận điểm danh và 10 lượt của ngày hôm nay.','label'=>'+10 lượt/ngày','reward'=>['prize'=>'mission_credit','value'=>10,'status'=>'issued','code'=>'']],'state'=>mptr_state()]);}
  catch(Throwable $e){wp_send_json_error(['message'=>$e instanceof RuntimeException?$e->getMessage():'Chưa lưu được điểm danh.'],400);}
 },0);
 // Remove the exact old lobby navigation injector from the rendered customer HTML.
