@@ -102,3 +102,10 @@ body.mp2-recovery{background:linear-gradient(160deg,#d7efdf,#edf8ee 44%,#eaf3f7)
 @keyframes mp2-sen-full{from{transform:translateY(0) rotate(-2deg) scaleX(var(--sen-face))}to{transform:translateY(-2px) rotate(2deg) scaleX(var(--sen-face))}}
 @keyframes mp2-sen-win{from{transform:translateY(0) rotate(-2deg) scaleX(var(--sen-face))}to{transform:translateY(-4px) rotate(3deg) scaleX(var(--sen-face))}}
 @media(prefers-reduced-motion:reduce){.mp2-art .mp2-crowd .mp2-sen{animation:none!important;transform:scaleX(var(--sen-face))}}
+
+/* AI-generated artwork: independent transparent gold rim and gift sprite.
+   The 14 actual segments, labels and outcome math remain native and unchanged. */
+.mp2-wheel-panel .mp2-wheel-stage::before{content:"";position:absolute;inset:0;z-index:2;background:url("https://mondopet.shopping/wp-content/uploads/2026/12/mp2-ai-rim.png") center/100% 100% no-repeat;pointer-events:none}
+.mp2-art .mp2-core{width:17%}
+.mp2-art .mp2-core .mp2-ai-gift{display:block;position:static;width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 0 4px #ffca38)}
+.mp2-art .mp2-core:before{inset:-12%;z-index:-1}
