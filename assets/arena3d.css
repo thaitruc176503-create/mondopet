@@ -283,3 +283,35 @@ html.mp2-webgl body.mp2-anime #mp2-gacha-stage .mp2-comic-bubble,.mp2-idle-bante
 html:not(.mp2-webgl) body.mp2-anime #mp2-gacha-stage{height:470px;aspect-ratio:auto}
 html:not(.mp2-webgl) body.mp2-anime .mp2-gacha-machine{max-height:62%;object-fit:contain}
 @media(max-width:350px){.mp2-arena-shortcuts button{font-size:9px}.mp2-arena-controls{gap:4px}body.mp2-anime .mp2-gacha-panel .mp2-arena-controls .mp2-primary{min-height:48px}body.mp2-anime .mp2-gacha-panel .mp2-arena-controls .mp2-multipliers span{min-width:56px}}
+
+/* Product-first arena: stable game viewport and a real, readable action deck. */
+body.mp2-anime #mp2-gacha-stage,html.mp2-webgl body.mp2-anime #mp2-gacha-stage{--deck:196px;min-height:0;height:clamp(510px,calc(100vw * 1.48),690px);max-height:none;aspect-ratio:auto;background:#242840;border:1px solid #bca77c}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage::before{inset:0 0 var(--deck);background-size:cover;background-position:center 62%}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage::after{height:var(--deck);background:linear-gradient(180deg,#303657,#22253e 72%);border-top:1px solid #c5a97366}
+html.mp2-webgl body.mp2-anime .mp2-3d-host{inset:0 0 var(--deck)}
+.mp2-anime-fans{bottom:var(--deck)}
+.mp2-anime-stand.balcony{top:24%;bottom:auto;height:32%;width:29%;overflow:visible}
+.mp2-anime-stand.balcony.dog{left:0}.mp2-anime-stand.balcony.cat{right:0}
+.mp2-anime-stand.balcony .mp2-anime-sen{width:58%;filter:drop-shadow(0 2px 2px #29324466)}
+.mp2-anime-stand.balcony .mp2-anime-sen:nth-child(3),.mp2-anime-stand.balcony .mp2-anime-sen:nth-child(4){top:33%}
+.mp2-anime-stand.balcony::before{content:"";position:absolute;z-index:4;left:0;right:0;bottom:0;height:18%;border-top:3px solid #f1ca88;border-bottom:2px solid #77584f;background:repeating-linear-gradient(90deg,#93694e 0 5px,#b88a64 5px 9px,#71564e 9px 12px);box-shadow:0 3px 4px #30223955}
+.mp2-arena-controls{bottom:0;left:0;right:0;height:var(--deck);padding:7px 10px 8px;gap:5px;justify-content:center}
+body.mp2-anime .mp2-gacha-panel .mp2-arena-controls .mp2-multipliers{gap:8px}
+body.mp2-anime .mp2-gacha-panel .mp2-arena-controls .mp2-multipliers span{min-height:32px;min-width:67px}
+body.mp2-anime .mp2-arena-controls .mp2-multipliers legend{color:#e5d8c5}
+body.mp2-anime .mp2-gacha-panel .mp2-arena-controls .mp2-primary{min-height:48px;width:min(100%,345px);margin:1px auto;border-width:2px;border-radius:15px;font-size:clamp(15px,5vw,20px);letter-spacing:.02em}
+.mp2-arena-hint{min-height:14px;margin:0;text-align:center;font-size:10px;line-height:1.25;color:#f8e5c2}
+.mp2-arena-secondary,.mp2-arena-shortcuts{display:flex;gap:6px;width:min(100%,345px);justify-content:center}
+.mp2-arena-secondary button{flex:1;min-width:0;min-height:35px;border:1px solid #b6d7d1;border-radius:9px;background:#daeee9;color:#254c53;font-weight:850;font-size:10px;cursor:pointer;box-shadow:0 2px #173942}
+.mp2-arena-secondary button:last-child{background:#f8e9bf;color:#5a472d;border-color:#d8bc7d;box-shadow:0 2px #6e5738}
+.mp2-arena-secondary button:disabled{opacity:.55;cursor:default}
+.mp2-arena-shortcuts button{min-height:29px;max-width:none;font-size:10px;border-radius:8px}
+.mp2-practice-tools{margin:9px 4px;padding:8px 10px;background:#323c59;color:#e9ddc7;border-radius:10px;font-size:12px}
+.mp2-practice-tools summary{cursor:pointer;font-weight:700}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage .mp2-comic-bubble,.mp2-idle-banter{top:12%;bottom:auto;max-width:30%;font-size:10px;z-index:6}
+.mp2-team-skill{bottom:var(--deck)}
+.mp2-team-skill i{opacity:0}
+html.mp2-webgl body.mp2-anime #mp2-gacha-stage .mp2-gacha-reveal{top:4%;z-index:8}
+html:not(.mp2-webgl) body.mp2-anime #mp2-gacha-stage{height:clamp(510px,calc(100vw * 1.48),690px)}
+html:not(.mp2-webgl) body.mp2-anime .mp2-gacha-machine{max-height:calc(100% - var(--deck) - 20px);width:auto;max-width:74%}
+@media(max-width:350px){body.mp2-anime #mp2-gacha-stage,html.mp2-webgl body.mp2-anime #mp2-gacha-stage{--deck:205px}.mp2-arena-hint{font-size:9px}.mp2-arena-secondary button{font-size:9px}}
