@@ -128,7 +128,7 @@ async function boot(){
  // The capsule halves are painted separately for the opening animation.
  function capHalf(g,x,y,r,color,upper,angle=0){g.save();g.translate(x,y);g.rotate(angle);const [light,mid,dark]=color;const gr=linear(g,-r,-r,r,r,upper?[[0,'#fffdf9'],[.42,light],[1,mid]]:[[0,light],[.44,mid],[1,dark]]);
  const d=upper?'M '+(-r)+' 0 A '+r+' '+r+' 0 0 1 '+r+' 0 Z':'M '+(-r)+' 0 A '+r+' '+r+' 0 0 0 '+r+' 0 Z';
- path(g,d,gr,dark,Math.max(2,r*.07));if(upper){oval(g,-r*.38,-r*.45,r*.19,r*.11,'#ffffffdf');oval(g,-r*.1,-r*.62,r*.07,r*.045,'#ffffffbb');paw2(g,r*.16,-r*.31,r*.024,'#fff7e8');}else{path(g,'M'+(-r*.72)+' '+r*.48+' Q0 '+r*.96+' '+r*.72+' '+r*.48,null,light,2)}g.restore();}
+ path(g,d,gr,dark,Math.max(2,r*.07));if(upper){oval(g,-r*.38,-r*.45,r*.19,r*.11,'#ffffffdf');oval(g,-r*.1,-r*.62,r*.07,r*.045,'#ffffffbb');paw2(g,r*.16,-r*.31,r*.013,'#fff7e8');}else{path(g,'M'+(-r*.72)+' '+r*.48+' Q0 '+r*.96+' '+r*.72+' '+r*.48,null,light,2)}g.restore();}
  function capsule2(g,x,y,r,color,angle=0){capHalf(g,x,y,r,color,true,angle);capHalf(g,x,y,r,color,false,angle);g.save();g.translate(x,y);g.rotate(angle);path(g,'M'+(-r)+' 0 L'+r+' 0',null,'#fff6db',3);g.restore()}
  const homes=[[153,334,40],[227,352,43],[300,349,44],[375,328,37],[190,260,41],[270,271,45],[348,252,40],[252,199,33]];
  const artTex=new T.CanvasTexture(artLayer.cn);artTex.colorSpace=T.SRGBColorSpace;artTex.minFilter=T.LinearFilter;artTex.magFilter=T.LinearFilter;artTex.generateMipmaps=false;
@@ -168,7 +168,7 @@ async function boot(){
  // The renderer is a presentation observer only. No API requests, writes or random prize generation.
  let action={kind:'idle',start:performance.now(),duration:1,team:'dog',blocked:false},phase={kind:'idle',start:0,duration:1,type:'points'},alive=true,raf=0,last=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const palette={points:0,extra_spin:1,shield:2,voucher:3,steal:4,attack:5,gift:0};
+ 
  function event(e){const d=e.detail||{};if(d.phase){phase={kind:d.phase,start:performance.now(),duration:Math.max(1,Number(d.ms)||500),type:d.type||'points'};return}action={kind:d.kind||'idle',start:performance.now(),duration:Math.max(1,Number(d.ms)||1100),team:d.team==='cat'?'cat':'dog',blocked:!!d.blocked}}
  document.addEventListener('mp2:3d',event);
  function resize(){
