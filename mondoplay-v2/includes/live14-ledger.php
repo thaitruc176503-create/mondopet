@@ -45,7 +45,7 @@ function mp2_live14_enabled(){return get_option('mp2_live14_enabled','no')==='ye
 // Extend only the exact legacy aggregate, retaining its time boundaries and return shape.
 // Existing personal leaderboard counts positive contributions, not damage received by the opposing team.
 function mp2_live14_score_query($sql){
- if(!function_exists('mptr_table'))return $sql;
+ if(!function_exists('mptr_table')||(!mp2_live14_enabled()&&get_option('mp2_live14_has_combat','no')!=='yes'))return $sql;
  $prefix='SELECT prize,SUM(value) n FROM '.mptr_table()." WHERE status='issued' AND prize IN ('team_points_dog','team_points_cat') AND ";
  if(strpos($sql,$prefix)!==0||substr($sql,-14)!=='GROUP BY prize')return $sql;
  $new="SELECT CONCAT('team_points_',RIGHT(prize,3)) prize,SUM(CASE WHEN prize IN ('team_debit_dog','team_debit_cat') THEN -CAST(value AS SIGNED) ELSE CAST(value AS SIGNED) END) n FROM ".mptr_table()." WHERE status='issued' AND prize IN ('team_points_dog','team_points_cat','team_debit_dog','team_debit_cat') AND ";
@@ -148,4 +148,14 @@ add_action('wp_ajax_mp2_live14_spin',function(){
   if(!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$week)||$count===false)throw new RuntimeException('Yêu cầu không hợp lệ.');
   wp_send_json_success(mp2_live14_play(get_current_user_id(),$week,$count,$request));
  }catch(Throwable $e){wp_send_json_error(['message'=>$e instanceof RuntimeException?$e->getMessage():'Chưa xử lý được lượt quay.'],400);}
+});
+
+add_action('admin_menu',function(){
+ add_management_page('MondoPlay 14 ô','MondoPlay 14 ô','manage_options','mp2-live14-health',function(){
+  if(!current_user_can('manage_options'))return;
+  $errors=mp2_live14_health();$cfg=mp2_live14_config();
+  echo '<div class="wrap"><h1>Vòng quay 14 ô · Kiểm tra tích hợp</h1><p>Bộ xử lý thật dùng sổ lượt, voucher và điểm hiện tại. Chưa bật chuyển đổi khách khi chưa kiểm thử tích hợp.</p><p>14 ô / '.esc_html(array_sum(array_column($cfg['outcomes'],'weight'))).' trọng số.</p>';
+  if($errors){echo '<ul>';foreach($errors as $err)echo '<li>'.esc_html($err).'</li>';echo '</ul>';}else echo '<p>Đã qua kiểm tra cấu trúc cơ bản. Cần xác minh giao dịch, số dư, khiên, voucher và giao diện trước khi mở.</p>';
+  echo '<p>Không tự phát thưởng thử hoặc xóa bản ghi khách.</p></div>';
+ });
 });
