@@ -1,7 +1,7 @@
 /* MondoPlay 3D arena — procedural meshes, no reward authority.
    Pinned renderer; UI remains available on unsupported devices. */
 const host=document.querySelector('#mp2-gacha-stage');
-if(host)boot().catch(()=>{document.documentElement.classList.remove('mp2-webgl');host.querySelector('.mp2-3d-host')?.remove()});
+if(host)boot().catch(()=>{document.documentElement.classList.remove('mp2-webgl');host.querySelectorAll('.mp2-3d-host,.mp2-anime-fans,.mp2-team-skill,.mp2-manga-fx,.mp2-idle-banter').forEach(el=>el.remove())});
 async function boot(){
  const T=await import('./vendor/three-r170.min.js');
  const scene=new T.Scene();scene.background=null;
@@ -48,44 +48,36 @@ async function boot(){
  pc.beginPath();pc.moveTo(32,58);pc.bezierCurveTo(4,35,7,10,28,15);pc.lineTo(33,23);pc.lineTo(40,13);pc.bezierCurveTo(65,13,58,43,32,58);pc.fill();pc.stroke();
  const petalTex=new T.CanvasTexture(petalCanvas);petalTex.colorSpace=T.SRGBColorSpace;
  for(let i=0;i<9;i++){const m=new T.SpriteMaterial({map:petalTex,transparent:true,depthWrite:false,toneMapped:false,opacity:.68});const s=new T.Sprite(m);s.scale.setScalar(.12+(i%3)*.045);s.renderOrder=8;scene.add(s);petals.push(s);}
- // Anime illustration, cut along the actual silhouette and placed on the rear steps.
- const illustration=await new T.TextureLoader().loadAsync('https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-anime-reference-art.png');
- const source=illustration.image;
- function cutArt(x,y,w,h,polygon){
- const cn=document.createElement('canvas');cn.width=w*2;cn.height=h*2;const g=cn.getContext('2d');g.scale(2,2);g.translate(-x,-y);
- g.beginPath();polygon.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));g.closePath();g.clip();g.drawImage(source,0,0,928,1648);return cn;
- }
- const machineArt=cutArt(321,327,288,405,[[359,414],[355,383],[359,353],[370,345],[393,351],[429,374],[433,365],[422,350],[432,339],[445,342],[461,327],[473,339],[491,338],[503,350],[492,372],[498,377],[530,353],[552,347],[563,349],[569,367],[568,401],[583,430],[595,464],[596,509],[588,535],[574,551],[597,548],[586,567],[591,580],[574,596],[578,610],[568,620],[574,637],[586,649],[586,676],[607,687],[603,700],[565,706],[554,713],[542,726],[388,731],[380,710],[328,701],[324,688],[343,680],[341,656],[349,637],[354,622],[339,604],[340,590],[326,575],[325,552],[340,558],[332,535],[329,499],[333,462],[345,435]]);
- const machine=group(scene,0,.98,-1.25);
- const W=2.65,H=W*405/288,artTex=new T.CanvasTexture(machineArt);artTex.colorSpace=T.SRGBColorSpace;artTex.minFilter=T.LinearFilter;artTex.magFilter=T.LinearFilter;
- const plate=mesh(machine,new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:artTex,transparent:true,alphaTest:.02,depthWrite:false,toneMapped:false}),0,H/2,0);plate.castShadow=false;plate.receiveShadow=false;plate.renderOrder=1;
- // Overlay only the glass chamber during the mix. No replacement of cabinet artwork.
- const mixLayer=document.createElement('canvas');mixLayer.width=576;mixLayer.height=810;const g=mixLayer.getContext('2d');g.scale(2,2);
- const mixTex=new T.CanvasTexture(mixLayer);mixTex.colorSpace=T.SRGBColorSpace;mixTex.generateMipmaps=false;mixTex.minFilter=T.LinearFilter;
- const moving=mesh(machine,new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:mixTex,transparent:true,depthWrite:false,toneMapped:false}),0,H/2,.015);moving.renderOrder=2;moving.castShadow=false;moving.visible=false;
- const colors=['#f5a8d6','#8cd8ff','#f6cc71','#bca5ed','#9edbb6','#ffbd9f'];
- function orb(x,y,r,color,angle=0,half='both'){
+ // Dedicated transparent cabinet. The same illustrated glass and cabinet remain in every phase.
+ const cabinet=await new T.TextureLoader().loadAsync('https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-fantasy-gacha-cabinet-768x1024.png');
+ cabinet.colorSpace=T.SRGBColorSpace;cabinet.minFilter=T.LinearFilter;cabinet.generateMipmaps=false;
+ const machine=group(scene,0,.75,-1.2),W=2.64,H=W*4/3;
+ const plate=mesh(machine,new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:cabinet,transparent:true,alphaTest:.015,depthWrite:false,toneMapped:false}),0,H/2,0);plate.renderOrder=1;plate.castShadow=false;
+ const layer=document.createElement('canvas');layer.width=576;layer.height=768;const g=layer.getContext('2d');g.scale(.75,.75);
+ const tex=new T.CanvasTexture(layer);tex.colorSpace=T.SRGBColorSpace;tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;
+ const moving=mesh(machine,new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false}),0,H/2,.012);moving.renderOrder=2;moving.castShadow=false;
+ const colors=[['#ffeba9','#e8ab49','#b37746'],['#c6ecff','#75b9ef','#587bbd'],['#f9c4e0','#e880b6','#ac5d9a'],['#d4c5ff','#ab91e0','#7565b5'],['#d4f7e4','#82cbb5','#4e998b']];
+ const balls=[[239,493,57],[357,500,59],[478,493,54],[293,404,56],[418,405,58],[361,316,49]];
+ function capsule(x,y,r,color,angle=0,part='both'){
  g.save();g.translate(x,y);g.rotate(angle);
- if(half!=='top'){const grad=g.createLinearGradient(-r,0,r,r);grad.addColorStop(0,'#fff4d9');grad.addColorStop(.22,color);grad.addColorStop(1,'#7865ad');g.beginPath();g.arc(0,0,r,0,Math.PI);g.closePath();g.fillStyle=grad;g.fill();g.strokeStyle='#fff0cf';g.lineWidth=1.6;g.stroke();}
- if(half!=='bottom'){const grad=g.createRadialGradient(-r*.35,-r*.65,0,0,0,r);grad.addColorStop(0,'#ffffffed');grad.addColorStop(.45,'#dbeeff42');grad.addColorStop(1,'#a4c9f0ba');g.beginPath();g.arc(0,0,r,Math.PI,Math.PI*2);g.closePath();g.fillStyle=grad;g.fill();g.strokeStyle='#fff1e9';g.lineWidth=1.6;g.stroke();g.beginPath();g.ellipse(-r*.35,-r*.48,r*.24,r*.10,-.5,0,Math.PI*2);g.fillStyle='#fff';g.fill();}
- g.beginPath();g.moveTo(-r,0);g.lineTo(r,0);g.strokeStyle='#ffe7a8';g.lineWidth=2;g.stroke();g.restore();
+ const [light,mid,dark]=color;
+ if(part!=='top'){const p=g.createLinearGradient(-r,-r,r,r);p.addColorStop(0,light);p.addColorStop(.48,mid);p.addColorStop(1,dark);g.beginPath();g.arc(0,0,r,0,Math.PI);g.closePath();g.fillStyle=p;g.fill();g.strokeStyle=light;g.lineWidth=2.5;g.stroke();}
+ if(part!=='bottom'){g.beginPath();g.arc(0,0,r,Math.PI,2*Math.PI);g.closePath();const p=g.createRadialGradient(-r*.4,-r*.6,0,0,0,r);p.addColorStop(0,'#fffef7fa');p.addColorStop(.30,'#d6f3ff66');p.addColorStop(.72,'#c1c8fa66');p.addColorStop(1,'#a4b5e6c9');g.fillStyle=p;g.fill();g.strokeStyle='#fff5e8';g.lineWidth=2.5;g.stroke();g.beginPath();g.ellipse(-r*.42,-r*.43,r*.22,r*.075,-.7,0,2*Math.PI);g.fillStyle='#fff';g.fill();}
+ g.beginPath();g.moveTo(-r,0);g.lineTo(r,0);g.strokeStyle='#fff0bd';g.lineWidth=3;g.stroke();g.restore();
  }
+ let machineIdle=false;
  function drawMachine(mix,drop,opening,p,type,reduced){
- moving.visible=mix||drop||opening;if(!moving.visible)return;g.clearRect(0,0,288,405);
- if(mix){g.save();g.beginPath();g.ellipse(143,161,120,83,0,0,Math.PI*2);g.clip();
- const glow=g.createRadialGradient(128,110,7,143,161,130);glow.addColorStop(0,'#cedaff');glow.addColorStop(.42,'#7b80b8');glow.addColorStop(1,'#423a78');g.fillStyle=glow;g.fillRect(15,73,257,183);
- for(let i=0;i<8;i++){const a=i*2.39996+p*Math.PI*2*(reduced?0:1.3),rx=65+(i%3)*11,ry=36+(i%2)*12;orb(143+Math.cos(a)*rx,166+Math.sin(a)*ry,18+(i%3)*2,colors[i%6],a);}
- g.beginPath();g.ellipse(143,161,120,83,0,0,Math.PI*2);g.strokeStyle='#fff3d4';g.lineWidth=2;g.stroke();g.restore();}
- const color=colors[({points:2,extra_spin:1,shield:4,voucher:0,steal:3,attack:5,gift:2})[type]??0];
- if(drop)orb(143,333-Math.sin(p*Math.PI)*17,17,color,p*Math.PI*2);
- if(opening){orb(143-p*24,332-p*36,17,color,-p*.8,'top');orb(143+p*22,332+p*8,17,color,p*.7,'bottom');}
- mixTex.needsUpdate=true;
+ const idle=!mix&&!drop&&!opening;if(idle&&machineIdle)return;machineIdle=idle;g.clearRect(0,0,768,1024);
+ g.save();g.beginPath();g.ellipse(374,393,218,167,0,0,2*Math.PI);g.clip();
+ for(let i=0;i<balls.length;i++){const [hx,hy,r]=balls[i],a=i*2.39996+p*2*Math.PI,blend=mix&&!reduced?Math.sin(Math.PI*p):0;capsule(hx+(374+Math.cos(a)*135-hx)*blend,hy+(405+Math.sin(a)*83-hy)*blend,r,colors[i%colors.length],i*.12+blend*a);}
+ g.restore();
+ // Soft reflection remains above the capsules throughout the sequence.
+ g.save();g.globalAlpha=.24;g.fillStyle='#fff';g.beginPath();g.ellipse(231,354,12,65,.38,0,2*Math.PI);g.fill();g.restore();
+ const color=colors[({points:0,extra_spin:1,shield:4,voucher:2,steal:3,attack:2,gift:0})[type]??0];
+ if(drop) capsule(373,823-Math.sin(Math.PI*p)*28,43,color,p*2*Math.PI);
+ if(opening){capsule(373-45*p,823-60*p,43,color,-p*.8,'top');capsule(373+40*p,823+8*p,43,color,p*.7,'bottom');}
+ tex.needsUpdate=true;
  }
- // The foreground fans are full-body figures from the reference, facing the fight.
- const senArt=[
- cutArt(0,955,205,374,[[0,1030],[31,1006],[47,986],[77,980],[90,972],[119,984],[132,1005],[143,999],[150,970],[158,959],[168,963],[168,975],[150,1022],[168,1039],[187,1019],[192,990],[200,989],[204,1000],[195,1034],[184,1058],[168,1068],[158,1099],[173,1134],[189,1168],[197,1185],[192,1203],[176,1226],[169,1248],[181,1260],[195,1274],[198,1294],[183,1309],[145,1311],[117,1303],[115,1287],[132,1255],[141,1226],[153,1194],[137,1184],[113,1197],[91,1226],[67,1256],[57,1277],[66,1294],[67,1309],[40,1323],[14,1321],[3,1314],[9,1297],[26,1273],[35,1241],[54,1205],[58,1189],[40,1182],[18,1175],[0,1156],[7,1128],[0,1106],[8,1089],[0,1071]]),
- cutArt(680,985,248,353,[[728,1029],[735,1007],[744,1003],[750,1010],[745,1029],[742,1048],[758,1048],[769,1027],[784,1013],[809,1003],[829,1008],[841,997],[854,1012],[867,1011],[875,1026],[888,1031],[902,1037],[920,1018],[928,1015],[928,1115],[919,1135],[901,1148],[898,1170],[882,1180],[861,1176],[857,1194],[837,1208],[839,1228],[861,1250],[878,1259],[896,1278],[908,1296],[901,1316],[883,1330],[867,1327],[858,1314],[850,1297],[835,1286],[805,1260],[786,1239],[784,1213],[777,1220],[758,1244],[751,1277],[749,1300],[759,1320],[748,1335],[706,1335],[686,1327],[686,1313],[699,1294],[712,1260],[723,1225],[737,1193],[727,1178],[746,1154],[736,1138],[746,1109],[727,1096],[718,1081],[720,1061]])
- ].map(cn=>cn.toDataURL('image/png'));
  // Real Three.js scene with illustrated, independent mascot animation frames.
  const atlas=await new T.TextureLoader().loadAsync('https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-boss-facing-anime.png');
  atlas.colorSpace=T.SRGBColorSpace;atlas.generateMipmaps=false;atlas.minFilter=T.LinearFilter;atlas.magFilter=T.LinearFilter;
@@ -115,7 +107,8 @@ async function boot(){
  const dog=pet('dog',-1.79,1.95),cat=pet('cat',1.79,1.95),pets={dog,cat};
  // Independent human fan sprites. A simulated audience, never a fake live-user count.
  const fans=document.createElement('div');fans.className='mp2-anime-fans';fans.setAttribute('aria-hidden','true');
- for(let team=0;team<2;team++){const stand=document.createElement('div');stand.className='mp2-anime-stand '+(team?'cat':'dog');for(let i=0;i<3;i++){const person=document.createElement('i');person.className='mp2-anime-sen fullbody';person.style.backgroundImage='url("'+senArt[team]+'")';person.style.setProperty('--delay',-(i*.19+team*.13)+'s');person.style.setProperty('--lean',(i%2?1:-1)*3+'deg');stand.append(person)}fans.append(stand)}
+ // The intact supporter illustrations stand behind a balcony rail, never cropped from a UI mockup.
+ for(let team=0;team<2;team++){const stand=document.createElement('div');stand.className='mp2-anime-stand balcony '+(team?'cat':'dog');for(let i=0;i<4;i++){const person=document.createElement('i');person.className='mp2-anime-sen';person.style.setProperty('--col',i*100/3+'%');person.style.setProperty('--row',team?'100%':'0%');person.style.setProperty('--delay',-(i*.21+team*.17)+'s');person.style.setProperty('--lean',(i%2?1:-1)*3+'deg');stand.append(person)}fans.append(stand)}
  host.prepend(fans);
  // Manga symbol layer uses vector typography rather than modifying the approved pet art.
  const skill=document.createElement('div');skill.className='mp2-team-skill';skill.setAttribute('aria-hidden','true');skill.innerHTML='<i></i><i></i><i></i><b></b>';host.append(skill);
@@ -130,8 +123,8 @@ async function boot(){
  canvas.addEventListener('click',petTap);
 
 
- function nameplate(name,color,x){const canvas=document.createElement('canvas');canvas.width=384;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(5,5,374,118,40);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#fff2d4';ctx.stroke();ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 65px sans-serif';ctx.fillText(name,192,67);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,transparent:true}));sprite.position.set(x,.10,2.95);sprite.scale.set(1.2,.4,1);sprite.renderOrder=10;scene.add(sprite)}
- nameplate('Laiky','#318a76',-1.79);nameplate('Mơ','#a25587',1.79);
+ function nameplate(name,color,x){const canvas=document.createElement('canvas');canvas.width=384;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(5,5,374,118,40);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#fff2d4';ctx.stroke();ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 65px sans-serif';ctx.fillText(name,192,67);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,transparent:true}));sprite.position.set(x,.08,2.55);sprite.scale.set(1.2,.4,1);sprite.renderOrder=10;scene.add(sprite)}
+ nameplate('Laiky','#286c8d',-1.79);nameplate('Mơ','#a25587',1.79);
  // Physical shield, star/coin particles and playful impact cloud.
  const shield=group(scene);shield.visible=false;const shieldMat=mat(0x67d7ff,.15,.12,{transparent:true,opacity:.34,depthWrite:false});ell(shield,shieldMat,0,0,0,.88,1.13,.57);const edge=ring(shield,C.gold,0,0,.44,.81);edge.scale.y=1.28;paw(shield,C.gold,0,0,.61,.9);
  const impact=group(scene);impact.visible=false;for(let i=0;i<9;i++){const a=i*2.4;ell(impact,C.cloud,Math.sin(a)*.35,Math.cos(a)*.35,Math.sin(a*2)*.20,.31,.30,.29)}
@@ -193,14 +186,14 @@ async function boot(){
   if(mark!==lastVisual){lastVisual=mark;skill.dataset.team=winning;skill.dataset.kind=action.blocked&&['attack','steal','combo'].includes(fanMode)?'shield':fanMode;skill.dataset.variant=action.skill?.[0]||'';skill.querySelector('b').textContent=['attack','combo','shield','steal'].includes(fanMode)?(action.skill?.[1]||''):'';manga.dataset.mode=fanMode;manga.dataset.team=winning;manga.textContent=fanMode==='combo'?'COMBO!':fanMode==='attack'?(action.blocked?'CHẶN!':'BỐP!'):fanMode==='steal'?(action.blocked?'CHẶN!':'VỤT!'):fanMode==='shield'?'KHIÊN!':fanMode==='gift'?'YAY!':fanMode==='energy'?'NẠP!':fanMode==='points'&&/^p\d+$/.test(action.rewardId)?'+'+action.rewardId.slice(1):fanMode==='points'?'✦':fanMode==='reveal'?'✧':'';if(['gift','combo','points','shield','attack','steal','energy'].includes(fanMode))window.MP2Audio?.cheer?.(fanMode==='gift'||fanMode==='combo'||['p100','e5','a50'].includes(action.rewardId));}
 
   drawMachine(mix,drop,opening,pp,phase.type,reduced);
-  shield.visible=(kind==='shield'||action.blocked&&['attack','steal','combo'].includes(kind))&&ap<1;if(shield.visible){const q=action.blocked?target:actor;shield.position.set(q.root.position.x,1.15,q.z+.42);shield.scale.setScalar(.85+.12*Math.sin(t*8))}
-  impact.visible=['attack','combo'].includes(kind)&&!action.blocked&&ap>.28&&ap<.85;if(impact.visible){impact.position.set(kind==='combo'?0:target.root.position.x-.2*Math.sign(target.baseX),.91,1.65);impact.rotation.y=t*3;impact.scale.setScalar(.6+Math.sin(ap*Math.PI)*.72)}
+  shield.visible=false;
+  impact.visible=['attack','combo'].includes(kind)&&!action.blocked&&ap>.28&&ap<.85;if(impact.visible){impact.position.set(kind==='combo'?0:target.root.position.x-.65*Math.sign(target.baseX),.48,1.65);impact.rotation.y=t*3;impact.scale.setScalar(.30+Math.sin(ap*Math.PI)*.35)}
   const celebrate=kind==='gift'||kind==='energy'||kind==='points'||kind==='combo'||kind==='shield';
   for(let i=0;i<sparkles.length;i++){const s=sparkles[i],a=i*2.4;s.visible=(celebrate||opening)&&ap<1||opening;if(s.visible){const q=opening?0:actor.root.position.x;s.position.set(q+Math.cos(a)*(opening?.65:1.1)*Math.sin((opening?pp:ap)*Math.PI),.6+(opening?pp:ap)*2.6+Math.sin(a)*.45,1.8+Math.sin(a)*.4);s.rotation.set(t*3,t*4+a,t*2);s.scale.setScalar(.7+Math.sin(t*7+a)*.3)}}
   for(let i=0;i<coins.length;i++){const c=coins[i],p=Math.max(0,Math.min(1,ap*1.4-i*.08));c.visible=kind==='steal'&&!action.blocked&&ap<.95;c.position.set(T.MathUtils.lerp(target.baseX,actor.baseX,p),1.1+Math.sin(p*Math.PI)*1.4+i*.07,2.0+i*.045);c.rotation.y=t*6+i}
   for(let i=0;i<petals.length;i++){const s=petals[i],u=(t*.075+i*.137)%1;s.visible=!reduced;s.position.set(-3.4+i*.81+Math.sin(t*.65+i)*.30,5.4-u*5.9,2.6);s.material.rotation=t*.8+i;s.material.opacity=.45+.25*Math.sin(u*Math.PI);}
   const visual=opening?'reveal':mix?'mix':teasing?'tease':kind;if(host.dataset.animeAction!==visual)host.dataset.animeAction=visual;
-  const shake=!reduced&&['attack','combo'].includes(kind)&&ap>.3&&ap<.65?Math.sin(t*42)*.060:0;camera.position.set(shake,4.0,14);camera.lookAt(0,2.25,.15);machine.quaternion.copy(camera.quaternion);renderer.render(scene,camera);
+  const shake=!reduced&&['attack','combo'].includes(kind)&&ap>.3&&ap<.65?Math.sin(t*42)*.060:0;camera.position.set(shake,4.0,14);camera.lookAt(0,2.05,.15);machine.quaternion.copy(camera.quaternion);renderer.render(scene,camera);
  }
  function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(document.hidden||now-last<(reduced?85:32))return;last=now;try{render(now)}catch(e){fallback()}}
  const ro=new ResizeObserver(resize);ro.observe(mount);
