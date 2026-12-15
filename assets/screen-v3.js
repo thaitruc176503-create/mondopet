@@ -168,7 +168,7 @@ const labels=Object.fromEntries(prizeRows.map(n=>[n.dataset.id,n.dataset.label])
 const types=Object.fromEntries(prizeRows.map(n=>[n.dataset.id,n.dataset.type]));
 const stage=$('#mp2-gacha-stage'),reveal=$('.mp2-gacha-reveal');
 const log=node('div','mp2-result-log');log.hidden=true;log.setAttribute('aria-live','polite');$('.mp2-gacha-panel').append(log);
-function actualLabel(x){if(x.type==='shield'&&Number(x.amount)===0)return 'Khiên đã đầy · Tối đa 5 khiên/đội';if(x.type==='points'&&Number.isFinite(Number(x.amount)))return '+'+fmt(x.amount)+' điểm'+(x.fever?' · X2':'');return (x.label||labels[x.id])+(x.blocked?' · Bị chặn':(['attack','steal','shield'].includes(x.type)&&Number(x.amount)===0?' · Không còn hiệu lực':(['attack','steal'].includes(x.type)?' · Thực tế '+fmt(x.amount)+' điểm'+(x.comeback?' · Lật kèo':'')+(x.fever?' · X2':''):'')))}
+function actualLabel(x){if(x.substituted)return '+'+fmt(x.amount)+' điểm · Quà hết hạn mức';if(x.type==='shield'&&Number(x.amount)===0)return 'Khiên đã đầy · Tối đa 5 khiên/đội';if(x.type==='points'&&Number.isFinite(Number(x.amount)))return '+'+fmt(x.amount)+' điểm'+(x.fever?' · X2':'');return (x.label||labels[x.id])+(x.blocked?' · Bị chặn':(['attack','steal','shield'].includes(x.type)&&Number(x.amount)===0?' · Không còn hiệu lực':(['attack','steal'].includes(x.type)?' · Thực tế '+fmt(x.amount)+' điểm'+(x.comeback?' · Lật kèo':'')+(x.fever?' · X2':''):'')))}
 function showResult(x,team=state.team){if(!labels[x.id])return;battleResult(x,team);const t=node('span','',actualLabel(x));log.append(t)}
 let revealTimer=0,logTimer=0;
 function hideReveal(){clearTimeout(revealTimer);revealTimer=0;reveal.hidden=true}
