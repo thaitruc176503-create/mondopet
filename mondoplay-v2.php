@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MondoPlay Core 2.0
  * Description: MondoPlay Anime Edition with animated illustrated mascots, festival spectators, Gacha and existing reward ledger.
- * Version: 2.0.19-battle
+ * Version: 2.0.20-arena
  */
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/wheel.php';
