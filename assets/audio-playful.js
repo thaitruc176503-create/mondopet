@@ -34,6 +34,8 @@ function play(kind){
  try{
   const t=ctx.currentTime;if(!['tap','menu','close'].includes(kind)){lastDuck=t+.65;music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(.22,t,.025);music.gain.setTargetAtTime(.43,lastDuck,.14);if(!mediaNode){bg.volume=.22;clearTimeout(duckTimer);duckTimer=setTimeout(()=>{bg.volume=.43},650);}}
   if(kind==='tap'){hit(830,470,65,0,'triangle',.18);hit(1250,850,35,32,'sine',.06)}
+  else if(kind==='dog'){hit(290,520,90,0,'triangle',.10);hit(230,110,100,68,'triangle',.12);hit(310,480,65,155,'sine',.055)}
+  else if(kind==='cat'){hit(680,880,95,0,'sine',.09);hit(880,420,180,83,'triangle',.075);hit(520,310,70,245,'sine',.035)}
   else if(kind==='menu'){hit(440,720,75,0,'triangle',.15);hit(760,1060,90,66,'sine',.13)}
   else if(kind==='close'){hit(820,360,90,0,'sine',.13)}
   else if(kind==='mix'){for(let i=0;i<7;i++)hit(190+i*43,110+i*28,45,i*49,'triangle',.16)}
