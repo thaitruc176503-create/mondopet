@@ -21,7 +21,7 @@ export async function loadMascot(T,url,pet){
  const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
  if(!Number.isFinite(size.length())||Math.min(size.x,size.y,size.z)<=0)throw Error('Empty model');
  const scale=Math.min(1.88/size.x,2.35/size.y,1.70/size.z);
- model.scale.multiplyScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);wrapper.add(model);
+ const normalized=new T.Group();normalized.scale.setScalar(scale);normalized.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);normalized.add(model);wrapper.add(normalized);
  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
  const mixer=new T.AnimationMixer(model);
  const actions=new Map(gltf.animations.map(clip=>[clip.name.trim().toLowerCase(),mixer.clipAction(clip)]));
@@ -32,6 +32,6 @@ export async function loadMascot(T,url,pet){
   if(!match||match===currentKey)return;
   const next=actions.get(match);next.reset().setEffectiveWeight(1).setEffectiveTimeScale(1);next.setLoop(T.LoopRepeat,Infinity);next.play();if(current)current.crossFadeTo(next,.15,false);current=next;currentKey=match;
  }
- pet.root.add(wrapper);pet.body.visible=false;play('idle');
+ wrapper.visible=false;pet.root.add(wrapper);play('idle');
  return {wrapper,mixer,play,clips:[...actions.keys()]};
 }
