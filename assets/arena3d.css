@@ -63,3 +63,8 @@ html.mp2-webgl .mp2-recovery .mp2-gacha-title{color:#315764;text-shadow:none}
 .mp2-comic-bubble.side-cat::after{left:auto;right:18px}
 @keyframes mp2-comic-in{0%{transform:scale(.3) translateY(10px);opacity:0}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.mp2-comic-bubble{animation:none}}
+
+/* Keep both speech bubbles above the illustrated mascots, not over their faces. */
+html.mp2-webgl #mp2-gacha-stage .mp2-comic-bubble{top:auto;bottom:62%;max-width:35%;padding:6px 8px;font-size:clamp(10px,2.9vw,12px);line-height:1.25;overflow-wrap:break-word;text-align:center}
+html.mp2-webgl #mp2-gacha-stage .mp2-comic-bubble.side-dog{left:3%}
+html.mp2-webgl #mp2-gacha-stage .mp2-comic-bubble.side-cat{right:3%}
