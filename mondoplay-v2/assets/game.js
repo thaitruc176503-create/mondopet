@@ -1,0 +1,1 @@
+(()=>{'use strict';const buttons=[...document.querySelectorAll('[data-tab]')];for(const b of buttons)b.addEventListener('click',()=>{for(const n of buttons)n.setAttribute('aria-selected',String(n===b));for(const p of document.querySelectorAll('[data-panel]'))p.hidden=p.dataset.panel!==b.dataset.tab;});})();
