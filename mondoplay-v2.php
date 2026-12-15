@@ -10,6 +10,7 @@ require_once __DIR__ . '/includes/wheel.php';
 require_once __DIR__ . '/includes/welcome.php';
 require_once __DIR__ . '/includes/preview.php';
 require_once __DIR__ . '/includes/home.php';
+require_once __DIR__ . '/includes/live-route.php';
 require_once __DIR__ . '/includes/simulation.php';
 
 final class MondoPlay_V2 {
