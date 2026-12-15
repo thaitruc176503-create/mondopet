@@ -12,16 +12,10 @@ add_action('wp_ajax_mp2_daily_checkin',function(){
  if(!check_ajax_referer('mp2_daily_checkin','nonce',false)||!get_current_user_id())wp_send_json_error(['message'=>'Phiên đăng nhập đã hết hạn.'],403);
  if(!function_exists('mptr_lock')||!function_exists('mpd_claim')||!function_exists('mptr_settings'))wp_send_json_error(['message'=>'Chưa kết nối được điểm danh.'],503);
  try{
-  $data=mptr_lock(function(){
-   $state=mp2_early_check_state();
-   if(!$state||!$state['customer']||!$state['verified']||!in_array($state['team'],['dog','cat'],true))throw new RuntimeException('Xác minh email và chọn đội trước khi điểm danh.');
-   $settings=mptr_settings();if(empty($settings['enabled']))throw new RuntimeException('Chương trình đang tạm dừng.');
-   $date=sanitize_text_field(wp_unslash($_POST['date']??''));
-   if($date!==$state['date'])throw new RuntimeException('Ngày đã thay đổi. Hãy tải lại trang.');
-   if(!$state['checked'])mpd_claim(get_current_user_id(),1,$date,'');
-   $after=mp2_early_check_state();if(!$after||!$after['checked'])throw new RuntimeException('Chưa xác nhận điểm danh.');
-   return $after;
-  });
+  $date=sanitize_text_field(wp_unslash($_POST['date']??''));
+  if(!function_exists('mp2_daily_credit'))throw new RuntimeException('Chưa kết nối được sổ thưởng.');
+  mp2_daily_credit(get_current_user_id(),$date);
+  $data=mp2_early_check_state();
   wp_send_json_success($data);
  }catch(Throwable $e){wp_send_json_error(['message'=>$e instanceof RuntimeException?$e->getMessage():'Chưa xử lý được điểm danh.'],400);}
 });
