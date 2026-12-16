@@ -165,7 +165,7 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
    if($wpdb->query('START TRANSACTION')===false)throw new RuntimeException('Chưa mở được giao dịch.');
    try{
     $out=[];$slots=array_column($cfg['outcomes'],null,'id');
-    $spinDay=mptr_week();$eventClock=mp2_event_clock();
+    $spinDay=mptr_week();$eventClock=mp2_event_clock();$scoresBefore=mp2_week_scores($spinDay);
    for($i=0;$i<$count;$i++){
     if(mptr_week()!==$spinDay)throw new RuntimeException('Tuần vừa thay đổi. Lượt được giữ nguyên.');
      $slot=(int)$e['used']+1+$i;
@@ -201,9 +201,13 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
       }
      }else throw new RuntimeException('Kết quả không hợp lệ.');
      $id=mptr_award($uid,$week,'spin',$slot,$prize,$value,$cost);
-     $out[]=['id'=>$p['id'],'type'=>$kind,'amount'=>$actual,'base_amount'=>(int)$p['amount'],'comeback'=>$boost['comeback'],'fever'=>$boost['fever'],'blocked'=>$blocked,'substituted'=>$substituted,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
+     // Read the authoritative score after each actual ledger write, before
+     // advancing the next capsule. These snapshots are committed with the batch.
+     $scoreAfter=mp2_week_scores($spinDay);
+     $out[]=['id'=>$p['id'],'type'=>$kind,'amount'=>$actual,'base_amount'=>(int)$p['amount'],'comeback'=>$boost['comeback'],'fever'=>$boost['fever'],'blocked'=>$blocked,'substituted'=>$substituted,'scores_after'=>$scoreAfter,'score_week'=>$spinDay,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
     }
     if(mptr_week()!==$spinDay)throw new RuntimeException('Tuần vừa thay đổi. Lượt được giữ nguyên.');
+    if($out)$out[0]['scores_before']=$scoresBefore;
    $ok=$wpdb->insert($btable,['user_id'=>$uid,'request_id'=>$request,'week'=>$week,'response'=>wp_json_encode($out),'created_at'=>current_time('mysql',true)]);
     if(!$ok||$wpdb->query('COMMIT')===false)throw new RuntimeException('Chưa xác nhận được giao dịch.');
    }catch(Throwable $err){$wpdb->query('ROLLBACK');throw $err;}
