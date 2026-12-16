@@ -54,3 +54,6 @@ Mô hình thời gian rời rạc 1 giây, seed 42, 7 ngày, 126 lượt khách 
 4. Biến cố có hậu quả, nhánh nợ/phục hồi, cân bằng 7 ngày và UX/animation.
 5. Nâng cấp, chương 8+, Seller Center, BXH sau khi lõi ổn.
 Chưa triển khai bất cứ thay đổi runtime nào trong lượt thiết kế này. 
+
+## Sức chứa khách — quyết định bổ sung của chủ dự án
+Số khách có thể chờ đồng thời phụ thuộc số bàn ghế đã mua và đặt trong tiệm; mua thêm bàn ghế tạo vị trí chờ thực trên sân, không phải chỉ tăng chỉ số. Khởi đầu đề xuất 2 chỗ; mỗi bộ thêm 1–2 chỗ tùy loại, giới hạn theo mặt bằng. Khi hết chỗ khách mới không vào hàng chờ; khách ngồi có bong bóng món và thanh kiên nhẫn riêng. Tăng sức chứa không tự tăng nhu cầu thị trường hoặc kéo dài kiên nhẫn; nâng cấp quảng cáo, nước chờ, máy sấy, đóng gói là các trục riêng. Chi phí, số chỗ tối đa và lịch mở khóa cần cân bằng. Chưa triển khai runtime.
