@@ -20,11 +20,8 @@ function pixelFit(w,h,nw,nh,dpr=1){
 }
 function alignPixel(n,dpr){return Math.round(n*dpr)/dpr;}
 function fitPortrait(){
- const img=el('scenePortrait'),box=img.parentElement;
- if(img.hidden||!box||!img.naturalWidth||!img.naturalHeight)return;
- const dpr=window.devicePixelRatio||1;
- const f=pixelFit(box.clientWidth,box.clientHeight,img.naturalWidth,img.naturalHeight,dpr);
- if(f.scale>0){img.style.width=img.naturalWidth*f.scale+'px';img.style.height=img.naturalHeight*f.scale+'px';}
+ // Intrinsic aspect ratio, fixed grid track, no resize observer feedback loop.
+ const img=el('scenePortrait');img.style.width='';img.style.height='';
 }
 function fitIcons(root=document){
  const dpr=window.devicePixelRatio||1;
@@ -37,15 +34,15 @@ function fitIcons(root=document){
 }
 // Positions are percentages of the locked 4:3 stage. top is ground contact.
 const WAYS={door:[50,85],counter:[45,60],waiting:[76,78]};
-const seatPositions=[[25,70],[70,70],[12,92],[44,92],[83,92],[7,52],[92,52],[56,82],[33,83],[18,58],[78,57],[58,95]];
+const seatPositions=[[29,88],[71,88],[50,88],[12,75],[88,75],[29,73],[71,73],[50,73],[12,96],[88,96],[12,60],[88,60]];
 const manifest=[
- {id:'shelf',file:'ke_hang.png',x:14,y:55,w:64,h:64,name:'Kệ hàng',panel:'market'},
- {id:'oven',file:'mach_say.png',x:86,y:56,w:64,h:64,name:'Máy sấy',panel:'make'},
- {id:'thai',file:'char_thai.png',x:36,y:48,w:32,h:64,name:'Thái',talk:'thai'},
- {id:'truc',file:'char_truc.png',x:63,y:48,w:32,h:64,name:'Trúc',talk:'truc'},
- {id:'counter',file:'quay_tinh_tien.png',x:45,y:56,w:96,h:64,name:'Thu ngân',panel:'book'},
- {id:'mo',file:'char_mo.png',x:72,y:82,w:32,h:32,name:'Mơ',talk:'mo'},
- {id:'laiky',file:'char_laiky.png',x:22,y:82,w:48,h:48,name:'Laiky',talk:'laiky'},
+ {id:'shelf',file:'ke_hang.png',x:14,y:43,w:64,h:64,name:'Kệ hàng',panel:'market'},
+ {id:'oven',file:'mach_say.png',x:86,y:43,w:64,h:64,name:'Máy sấy',panel:'make'},
+ {id:'thai',file:'char_thai.png',x:35,y:49,w:32,h:64,name:'Thái',talk:'thai'},
+ {id:'truc',file:'char_truc.png',x:65,y:49,w:32,h:64,name:'Trúc',talk:'truc'},
+ {id:'counter',file:'quay_tinh_tien.png',x:50,y:60,w:96,h:64,name:'Thu ngân',panel:'book'},
+ {id:'mo',file:'char_mo.png',x:73,y:60,w:32,h:32,name:'Mơ',talk:'mo'},
+ {id:'laiky',file:'char_laiky.png',x:24,y:60,w:48,h:48,name:'Laiky',talk:'laiky'},
  ...seatPositions.map((pos,i)=>({id:'seat'+i,file:'seat_wait.png',x:pos[0],y:pos[1],w:24,h:32,name:'Ghế chờ'})),
  ...seatPositions.map((pos,i)=>({id:'guest'+i,file:'char_hanh.png',x:pos[0],y:pos[1]+1,w:24,h:48,name:'Khách'}))
 ];
@@ -136,7 +133,7 @@ function hudIcon(file){return boot.art?.[file]?'<img class="hud-icon" src="'+esc
 function itemIcon(i){return '<img class="item-icon" src="'+esc(assetURL(P[i].asset))+'" width="32" height="32" alt="" draggable="false">';}
 function refreshQueue(){
  const live=s.live||{},queue=live.queue||[],packing=live.packing;for(let i=0;i<seatPositions.length;i++){
-  const n=sprites.get('guest'+i),seat=sprites.get('seat'+i),e=manifest.find(a=>a.id==='guest'+i);setVisible(seat,i<(s.capacity||2));
+  const n=sprites.get('guest'+i),seat=sprites.get('seat'+i),e=manifest.find(a=>a.id==='guest'+i);setVisible(seat,i<(s.capacity||2));const compact=(s.capacity||2)>=8;if(e.w!==(compact?20:24)){e.w=compact?20:24;e.h=compact?40:48;const pos=entityPositions.get(e.id)||[e.x,e.y];placeEntity(e,...pos);}
   const o=queue.find(a=>a.seat===i)||(packing?.seat===i?packing:null);if(!o){if(n.bubble)n.bubble.hidden=true;if(n.current!==undefined){const id=n.current;n.generation=(n.generation||0)+1;delete n.current;n.exiting=true;const ev=(live.events||[]).find(a=>a.id===id);emote(e.id,ev?.kind==='paid'?'heart':'');moveSeat(e,n,WAYS.door,n.generation,true);}else if(!n.exiting)setVisible(n,false);continue;}
   const isPacking=packing?.id===o.id;if(n.current!==o.id){n.current=o.id;n.exiting=false;n.generation=(n.generation||0)+1;setGuestSprite(n,o);setVisible(n,true);moveSeat(e,n,[e.x,e.y],n.generation);}queueBubble(n,e,o,isPacking);
  }
@@ -169,49 +166,54 @@ function sound(ok){if(muted)return;try{audio??=new(window.AudioContext||window.w
 function btn(op,label,i=0,n=0,disabled=false){return '<button data-op="'+op+'" data-i="'+i+'" data-n="'+n+'" '+(disabled?'disabled':'')+'>'+label+'</button>'}
 function renderTitle(){
  const root=el('titleScreen');root.hidden=!titleOpen;if(!titleOpen)return;
- const bg=el('titleBackdrop'),url=boot.art?.['bg_shop_expanded.png']||boot.art?.['bg_shop.png'];if(url&&bg.getAttribute('src')!==url)bg.src=url;
+ const bg=el('titleBackdrop'),url=boot.art?.['title_art.png']||boot.art?.['bg_shop_expanded.png']||boot.art?.['bg_shop.png'];if(url&&bg.getAttribute('src')!==url)bg.src=url;
  const status=el('titleStatus');status.textContent=s.has_save?'Ngày '+s.day+' · '+fmt(s.cash)+' xu · Nợ '+fmt(s.debt)+' xu':'Một cửa tiệm nhỏ. Bốn thành viên. Một triệu xu nợ.';
  const controls=el('titleActions');const disabled=busy||pending?'disabled':'';
  if(confirmReset){controls.innerHTML='<div class="reset-warning"><b>Bắt đầu lại từ đầu?</b><p>Toàn bộ tiền, nợ, hàng hóa, nâng cấp và tiến độ truyện của cửa tiệm cũ sẽ bị xóa. Không thể hoàn tác. Tài khoản MondoPet, đơn hàng thật, voucher và Boss Đại Chiến không thay đổi.</p></div><button data-title="cancel" '+disabled+'>Giữ cửa tiệm cũ</button><button class="title-danger" data-title="reset" '+disabled+'>Xóa tiến độ và chơi mới</button>';}
  else controls.innerHTML=(s.has_save?'<button class="primary" data-title="continue" '+disabled+'>Chơi tiếp · Ngày '+s.day+'</button>':'')+'<button '+(!s.has_save?'class="primary"':'')+' data-title="new" '+disabled+'>Chơi mới</button>'+(s.has_save?'<button data-title="replay" '+disabled+'>Xem lại chương mở đầu</button>':'')+'<a href="/?mondoplay=1">Về MondoPlay</a>';
  if(error)controls.innerHTML+='<p class="err">'+esc(error)+'</p>';if(pending&&!busy)controls.innerHTML+='<button data-title="retry">Kiểm tra lại giao dịch</button>';
 }
+const draft={market:[3,3,3],make:[3,3,3]};
+function capacityUsed(){return s.raw.reduce((a,b)=>a+b,0)+s.stock.reduce((a,b)=>a+b,0)+(s.oven?.n||0);}
+function guide(){if(s.phase==='closed')return ['Tổng kết ngày '+s.day,'Xem lợi nhuận, trả nợ hoặc nâng cấp trước ngày mới.','book'];
+ if(s.phase==='open')return s.live?.paused?['Đang tạm dừng','Tiếp tục khi đã sẵn sàng.','']:s.live?.packing?['Trúc đang đóng gói','Bạn có thể chuẩn bị đơn khách khác.','']:s.order?['Chạm món khách gọi','Chọn bong bóng của khách rồi chạm đúng số lượng.','']:['Đợi khách mới','Kiểm tra hàng trên kệ hoặc chuẩn bị mẻ tiếp theo.',''];
+ if(s.oven)return ['Máy sấy đang chạy','Thành phẩm tự lên kệ khi mẻ hoàn tất.','make'];
+ if(!s.stock.some(Boolean)&&!s.raw.some(Boolean))return ['1 · Đi chợ','Mua nguyên liệu trước khi mở cửa.','market'];
+ if(!s.stock.some(Boolean))return ['2 · Chế biến','Chọn số lượng mẻ và xem thời gian sấy.','make'];
+ return ['3 · Chuẩn bị mở cửa','Kiểm tra tồn kho, giá bán và vốn còn lại.','price'];
+}
 function render(){
- renderTitle();
- el('hud').innerHTML='<div><small>NGÀY '+s.day+'</small><b>'+({prep:'Chuẩn bị',open:'Mở cửa',closed:'Đóng cửa'}[s.phase])+'</b></div><div><small>◉ TIỀN MẶT</small><b>'+fmt(s.cash)+'</b></div><div><small>NỢ CÒN LẠI</small><b>'+fmt(s.debt)+'</b></div>';
- const text=talk||s.last||chapters[Math.min(s.day-1,6)],colon=text.indexOf(':');
- const speaker=text.slice(0,colon);const entity=manifest.find(e=>e.name===speaker&&e.talk);const speech=el('stageSpeech');
- speech.hidden=!talk||!entity;
- if(talk&&entity){speech.textContent=text.slice(colon+1).trim();speech.style.left=Math.max(20,Math.min(80,entity.x))+'%';speech.style.top=Math.max(20,entity.y-100*entity.h/H-8)+'%';}el('say').innerHTML=colon>=0?'<b>'+esc(text.slice(0,colon))+'</b><span>'+esc(text.slice(colon+1))+'</span>':esc(text);
- syncStage();
- const qty=s.raw.reduce((a,b)=>a+b,0)+s.stock.reduce((a,b)=>a+b,0)+(s.oven?.n||0);
- el('chapterBtn').textContent=s.chapter?'Chương '+s.day+(s.story_choice==null?' •':''):'Truyện';
- const fresh=s.day===1&&s.phase==='prep'&&qty===0;
- const ready=guestReady&&!s.live?.packing&&!!s.order&&bag.every((n,i)=>n===s.order.qty[i]);
- let h='<div class="order"><div><b>'+(s.order?esc(s.order.name)+' · '+s.order.qty.map((n,i)=>n?names[i]+' ×'+n:'').filter(Boolean).join(' · '):s.phase==='prep'?(fresh?'Ngày đầu · Khai trương tiệm nhỏ':'Chuẩn bị hàng để mở cửa'):s.phase==='closed'?'Đã tổng kết ca bán':'Hết khách trong ca')+'</b><small>'+ (s.order?'Ngân sách '+fmt(s.order.budget)+' · Giỏ '+fmt(bag.reduce((a,n,i)=>a+n*s.prices[i],0)):'Kho '+qty+'/30 · '+hudIcon('icon_heart.png')+'Uy tín '+s.rep)+'</small></div><small>'+s.idx+'/'+s.limit+' khách<br>Combo '+s.combo+'</small></div>';
+ renderTitle();el('app').dataset.phase=s.phase;
+ el('hud').innerHTML='<div><small>NGÀY '+s.day+'</small><b>'+({prep:'Chuẩn bị',open:'Đang bán',closed:'Tổng kết'}[s.phase])+'</b></div><div><small>TIỀN MẶT</small><b>'+fmt(s.cash)+'</b></div><div><small>NỢ CÒN LẠI</small><b>'+fmt(s.debt)+'</b></div>';
+ syncStage();const qty=capacityUsed(),g=guide();el('chapterBtn').textContent=s.chapter?'Chương '+s.day:'Truyện';
+ const msg=talk||'';el('stageSpeech').hidden=true;
+ el('say').innerHTML='<div><b>'+esc(g[0])+'</b><span>'+esc(msg||g[1])+'</span></div>'+(g[2]?'<button data-panel="'+g[2]+'">'+({market:'Đi chợ',make:'Vào xưởng',price:'Định giá',book:'Xem sổ'}[g[2]])+'</button>':'');
+ const active=!!s.order&&guestReady,ready=active&&!s.live?.packing&&bag.every((n,i)=>n===s.order.qty[i]);
+ let h='<div class="order"><div><b>'+(s.phase==='open'?(active?'Đơn đang chọn':s.live?.packing?'Đang đóng gói':'Đón khách'):'Hàng hóa của tiệm')+'</b><small>'+(active?s.order.qty.map((n,i)=>n?esc(names[i])+' ×'+n:'').filter(Boolean).join(' · '):'Kho '+qty+'/30 · Uy tín '+s.rep)+'</small></div><small>'+s.idx+'/'+s.limit+' khách<br>Combo '+s.combo+'</small></div>';
  if(s.phase!=='closed'){
  h+='<div class="rack">';
- P.forEach((p,i)=>{const n=s.order?s.order.qty[i]:0;const shortage=Math.max(0,n-s.stock[i]);const matched=!!s.order&&n>0&&bag[i]===n;
- h+='<div class="item '+(matched?'matched':'')+'"><button class="pick" data-local="plus" data-i="'+i+'" '+(!s.order||!guestReady||bag[i]>=Math.min(s.stock[i],n)?'disabled':'')+'>'+itemIcon(i)+'<strong>'+names[i]+'</strong><small>Kho '+s.stock[i]+' · '+fmt(s.prices[i])+'</small>'+(s.order?'<b class="count">'+bag[i]+'/'+n+'</b>':'')+'</button>';
- if(s.order){h+='<div class="step"><button data-local="minus" data-i="'+i+'" '+(!bag[i]?'disabled':'')+' aria-label="Bớt '+names[i]+'">−</button><b>'+bag[i]+'</b><button data-local="plus" data-i="'+i+'" '+(!guestReady||bag[i]>=Math.min(s.stock[i],n)?'disabled':'')+' aria-label="Thêm '+names[i]+'">+</button></div>'+(shortage&&!s.oven?'<button class="restock" data-op="batch" data-i="'+i+'" data-n="'+Math.min(s.batch_cap||3,Math.max(2,shortage))+'">Làm thêm '+Math.min(s.batch_cap||3,Math.max(2,shortage))+'</button>':'');}
- else if(!fresh&&!s.oven)h+='<button data-op="batch" data-i="'+i+'" data-n="'+(s.batch_cap||3)+'">Làm mẻ '+(s.batch_cap||3)+'</button>';
+ P.forEach((p,i)=>{const n=active?s.order.qty[i]:0,matched=n>0&&bag[i]===n,disabled=!active||bag[i]>=Math.min(s.stock[i],n)||s.live?.paused;
+ h+='<div class="item '+(matched?'matched':'')+'"><button class="pick" data-local="plus" data-i="'+i+'" '+(disabled?'disabled':'')+'>'+itemIcon(i)+'<strong>'+esc(names[i])+'</strong><small>Kho '+s.stock[i]+' · '+fmt(s.prices[i])+'</small>'+(active&&n?'<b class="count">'+bag[i]+'/'+n+'</b>':'')+'</button>';
+ if(active&&bag[i])h+='<button class="undo-item" data-local="minus" data-i="'+i+'">− Bớt 1</button>';
+ else if(active&&n>s.stock[i]&&!s.oven)h+='<button class="undo-item" data-panel="make">Làm thêm</button>';
  h+='</div>';});h+='</div>';
  }
- if(s.oven)h+='<div class="oven-status"><span>Máy sấy · '+names[s.oven.i]+' ×'+s.oven.n+'</span> <b data-oven-time></b> <button data-op="collect_oven" '+(ovenRemaining()?'disabled':'')+'>Thu hàng</button></div>';
- h+='<div class="queue-summary">Chỗ chờ '+((s.live?.queue?.length||0)+(s.live?.packing?1:0))+'/'+(s.capacity||2)+' · Mất khách '+((s.live?.lost||0)+(s.live?.missed||0))+(s.phase==='open'?' <button data-op="'+(s.live?.paused?'resume':'pause')+'">'+(s.live?.paused?'Tiếp tục':'Tạm dừng')+'</button>':'')+'</div><div class="actions">';
- if(s.phase==='prep')h+=fresh?'<button class="primary" data-op="starter">Chuẩn bị 12 gói & mở tiệm · 129.000 xu</button>':'<button class="primary" data-op="open" '+(!s.stock.some(n=>n)?'disabled':'')+'>Mở cửa đón khách</button>';
- else if(s.order)h+='<button data-op="skip" '+(!guestReady?'disabled':'')+'>Bỏ qua</button><button class="primary" data-op="serve" '+(!ready?'disabled':'')+'>'+(ready?'Giao hàng · '+fmt(bag.reduce((a,n,i)=>a+n*s.prices[i],0)):'Chọn đủ món khách gọi')+'</button>';
- else if(s.phase==='open')h+=(s.live?.next>=s.limit&&!s.live?.packing?'<button class="primary" data-op="close" '+(s.oven||s.live?.paused?'disabled':'')+'>Đóng cửa · Tổng kết</button>':'<button disabled>'+ (s.live?.packing?'Trúc đang đóng gói…':'Đang đón khách…')+'</button>');
- else h+='<button data-panel="book">Tổng kết</button><button class="primary" data-op="next">Ngày tiếp theo →</button>';
- h+='</div><div class="nav"><button data-panel="market">Nhập hàng</button><button data-panel="make">Chế biến</button><button data-panel="price">Định giá</button><button data-panel="book">Sổ sách</button><button data-panel="upgrade">Nâng cấp</button></div><div class="err" role="alert">'+esc(error)+'</div>';
- if(pending)h+='<button id="retry">↻ Kiểm tra lại giao dịch</button>';
+ if(s.oven)h+='<div class="oven-status"><span>Đang sấy · '+names[s.oven.i]+' ×'+s.oven.n+'</span><b data-oven-time></b><button data-op="collect_oven" '+(ovenRemaining()?'disabled':'')+'>Thu hàng</button></div>';
+ if(s.phase==='open')h+='<div class="queue-summary"><span>Chỗ chờ '+((s.live?.queue?.length||0)+(s.live?.packing?1:0))+'/'+(s.capacity||2)+' · Mất '+((s.live?.lost||0)+(s.live?.missed||0))+'</span><button data-op="'+(s.live?.paused?'resume':'pause')+'">'+(s.live?.paused?'Tiếp tục':'Tạm dừng')+'</button></div>';
+ h+='<div class="actions">';
+ if(s.phase==='prep')h+=!s.stock.some(Boolean)?'<button class="primary" data-panel="'+(s.raw.some(Boolean)||s.oven?'make':'market')+'">'+(s.raw.some(Boolean)||s.oven?'Chuẩn bị mẻ đầu':'Đi chợ chuẩn bị hàng')+'</button>':'<button data-panel="price">Định giá</button><button class="primary" data-op="open">Mở cửa</button>';
+ else if(s.phase==='open'&&active)h+='<button data-op="skip">Bỏ đơn</button><button class="primary" data-op="serve" '+(!ready?'disabled':'')+'>'+(s.live?.packing?'Đang đóng gói':ready?'Đóng gói · '+fmt(bag.reduce((a,n,i)=>a+n*s.prices[i],0)):'Chạm đủ món')+'</button>';
+ else if(s.phase==='open')h+=s.live?.next>=s.limit&&!s.live?.packing?'<button class="primary" data-op="close" '+(s.oven||s.live?.paused?'disabled':'')+'>Đóng cửa · Tổng kết</button>':'<button disabled>'+ (s.live?.packing?'Trúc đang đóng gói…':'Đang đón khách…')+'</button>';
+ else h+='<button data-panel="book">Tổng kết</button><button data-panel="upgrade">Nâng cấp</button><button class="primary" data-op="next">Ngày tiếp →</button>';
+ h+='</div><div class="nav"><button data-panel="market">Chợ</button><button data-panel="make">Xưởng</button><button data-panel="price">Giá bán</button><button data-panel="book">Sổ sách</button><button data-panel="upgrade">Đầu tư</button></div><div class="err" role="alert">'+esc(error)+'</div>';
+ if(pending&&!tickInFlight)h+='<button id="retry">Kiểm tra lại giao dịch</button>';
  el('game').innerHTML=h;
- if((busy||pending)&&!tickInFlight)el('game').querySelectorAll('[data-op],[data-local]').forEach(x=>x.disabled=true);if(s.live?.paused)el('game').querySelectorAll('[data-op]:not([data-op="resume"]),[data-local]').forEach(x=>x.disabled=true);
- if(panel)renderPanel();
- renderScene();renderOven();
+ if((busy||pending)&&!tickInFlight)el('game').querySelectorAll('[data-op],[data-local]').forEach(x=>x.disabled=true);
+ if(s.live?.paused)el('game').querySelectorAll('[data-op]:not([data-op="resume"]),[data-local]').forEach(x=>x.disabled=true);
+ if(panel)renderPanel();renderScene();renderOven();
 }
 const portraits={'Thái':'char_thai.png','Trúc':'char_truc.png','Mơ':'char_mo.png','Laiky':'char_laiky.png','Chị Hạnh':'char_hanh.png'};
-const portraitNames={'Thái':'thai','Trúc':'truc','Mơ':'mo','Laiky':'laiky'};
+const portraitNames={'Thái':'thai','Trúc':'truc','Mơ':'mo','Laiky':'laiky','Tú 1':'tu1','Tú 2':'tu2','Ly':'ly','Nga':'nga','Trang':'trang','Thảo':'thao','Phi':'phi'};
 const emotionMaps={thai:{soft:'soft',surprise:'surprise',shock:'surprise',punch:'surprise'},truc:{happy:'happy',angry:'angry',shock:'angry',punch:'angry',surprise:'surprise',soft:'neutral'},laiky:{happy:'happy',surprise:'surprise',shock:'surprise',punch:'surprise'},mo:{angry:'angry',shock:'angry',punch:'angry',dry:'neutral',happy:'happy',surprise:'neutral'}};
 const voices={thai:350,truc:510,mo:640,laiky:820};
 function sceneVoice(name,cue){
@@ -222,7 +224,7 @@ function reducedMotion(){return !!(window.matchMedia&&window.matchMedia('(prefer
 function updateSceneSettings(){el('sceneSound').textContent=sceneAudio?'Âm thanh: Bật':'Âm thanh: Tắt';el('sceneShake').textContent=sceneMotion?'Rung: Bật':'Rung: Tắt';el('sceneSound').setAttribute('aria-pressed',String(sceneAudio));el('sceneShake').setAttribute('aria-pressed',String(sceneMotion));}
 function applyPortrait(name,cue='neutral'){
  const root=el('cutscene'),portrait=el('scenePortrait'),id=portraitNames[name],emotion=emotionMaps[id]?.[cue]||'neutral';
- const url=boot.portraits?.[id+'-'+emotion]||boot.portraits?.[id+'-neutral']||(portraits[name]?assetURL(portraits[name]):'');
+ const url=boot.portrait_v3?.[id]||boot.portraits?.[id+'-'+emotion]||boot.portraits?.[id+'-neutral']||(portraits[name]?assetURL(portraits[name]):'');
  root.dataset.side=(name==='Trúc'||name==='Mơ')?'right':'left';root.dataset.portrait=url?'yes':'no';
  portrait.hidden=!url;portrait.alt=url?name:'';
  if(url){if(portrait.getAttribute('src')!==url)portrait.src=url;fitPortrait();}
@@ -273,11 +275,26 @@ function renderPanel(){
   }else if(panel==='market'||panel==='make'||panel==='price'){
  const sceneFile=panel==='market'?'bg_market.png':panel==='make'?'bg_workshop.png':null;
  if(sceneFile&&boot.art?.[sceneFile])h+='<img class="location-scene" src="'+esc(assetURL(sceneFile))+'" alt="'+(panel==='market'?'Chợ nguyên liệu':'Xưởng sấy đông khô')+'" draggable="false">';
- if(panel==='make'&&s.oven)h+='<div class="oven-status">Máy đang sấy '+names[s.oven.i]+' ×'+s.oven.n+' · <b data-oven-time></b> <button data-op="collect_oven" '+(ovenRemaining()?'disabled':'')+'>Thu hàng</button></div>';
- if(s.phase==='closed')h='<p>Đã đóng cửa. Sang ngày mới để tiếp tục.</p>';
- else P.forEach((p,i)=>{const q=panel==='market'?s.raw[i]:s.stock[i],cost=panel==='market'?p.raw+(s.phase==='open'?1000:0):p.make;h+='<div class="goods"><div><b>'+itemIcon(i)+' '+esc(p.name)+'</b><small>'+(panel==='price'?'Giá hiện tại '+fmt(s.prices[i]):panel==='market'?'Nguyên liệu '+q+' · '+fmt(cost)+'/phần':'Nguyên liệu '+s.raw[i]+' · Thành phẩm '+q+' · '+fmt(cost)+'/phần')+'</small></div><div class="buttons">';
- if(panel==='price')h+=s.phase==='prep'?'<input type="number" min="5000" max="50000" id="price'+i+'" value="'+s.prices[i]+'">'+btn('price','Lưu',i):'<small>Chỉnh trước ca</small>';
- else h+=btn(panel==='market'?'buy':'make','+1',i,1,panel==='make'&&(!s.raw[i]||!!s.oven))+btn(panel==='market'?'buy':'make',panel==='make'?'Mẻ '+Math.min(s.batch_cap||3,s.raw[i]):'+5',i,panel==='make'?Math.min(s.batch_cap||3,s.raw[i]):5,panel==='make'&&(!s.raw[i]||!!s.oven));h+='</div></div>';});
+ h+='<div class="scene-wallet"><b>'+fmt(s.cash)+' xu</b><span>Kho '+capacityUsed()+'/30</span></div>';
+ if(panel==='make'&&s.oven)h+='<div class="oven-status">Đang sấy '+names[s.oven.i]+' ×'+s.oven.n+' · <b data-oven-time></b> <button data-op="collect_oven" '+(ovenRemaining()?'disabled':'')+'>Thu hàng</button></div>';
+ if(s.phase==='closed')h+='<p>Đã đóng cửa. Sang ngày mới để tiếp tục.</p>';
+ else P.forEach((p,i)=>{
+ const isMarket=panel==='market',isMake=panel==='make',nmax=isMarket?10:s.batch_cap||3;
+ const n=panel==='price'?0:Math.max(1,Math.min(nmax,draft[panel][i]||1));
+ const rawUnit=p.raw+(s.phase==='open'?1000:0),missing=Math.max(0,n-s.raw[i]),cost=isMarket?n*rawUnit:n*p.make+missing*rawUnit;
+ const dry=Math.ceil(([4,5,6][i]+[2,2,3][i]*n)*(1-.1*(s.upgrades?.oven||0)));
+ const blocked=s.cash<cost||capacityUsed()+(isMarket?n:missing)>30||(isMake&&!!s.oven)||s.live?.paused;
+ h+='<article class="recipe"><div class="recipe-head">'+itemIcon(i)+'<div><b>'+esc(p.name)+'</b><small>Nguyên liệu '+s.raw[i]+' · Thành phẩm '+s.stock[i]+'</small></div></div>';
+ if(panel==='price'){
+ const unit=s.stock[i]?Math.ceil(s.stockcost[i]/s.stock[i]):p.raw+p.make;
+ h+='<div class="recipe-detail"><span>Giá vốn ~'+fmt(unit)+'</span><span>Giá bán '+fmt(s.prices[i])+'</span></div>';
+ h+=s.phase==='prep'?'<div class="buttons"><input type="number" min="5000" max="50000" id="price'+i+'" value="'+s.prices[i]+'">'+btn('price','Lưu giá',i)+'</div>':'<small>Chỉnh giá trước ca bán.</small>';
+ }else{
+ h+='<div class="recipe-step"><button data-draft="-1" data-i="'+i+'" '+(n<=1?'disabled':'')+'>−</button><b>'+n+' phần</b><button data-draft="1" data-i="'+i+'" '+(n>=nmax?'disabled':'')+'>+</button></div>';
+ h+='<div class="recipe-detail"><span>'+(isMarket?'Giá nhập '+fmt(rawUnit)+'/phần':'Thiếu '+missing+' nguyên liệu · '+dry+' giây')+'</span><b>'+fmt(cost)+' xu</b></div>';
+ h+='<button class="wide primary" data-op="'+(isMarket?'buy':'batch')+'" data-i="'+i+'" data-n="'+n+'" '+(blocked?'disabled':'')+'>'+(isMarket?'Mua '+n+' phần':'Sấy '+n+' phần')+'</button>';
+ }
+ h+='</article>';});
  }else{
  const r=s.history[s.history.length-1];h+=[['Tiền mặt',s.cash],['Nợ',s.debt],['Giá vốn tồn kho',s.stockcost.reduce((a,b)=>a+b,0)+s.rawcost.reduce((a,b)=>a+b,0)+(s.oven?.cost||0)+(s.live?.packing?.cost||0)],['Doanh thu ca',s.revenue],['Lợi nhuận ca',s.revenue-s.cogs-s.expense]].map(x=>'<div class="stat"><span>'+x[0]+'</span><b>'+fmt(x[1])+' xu</b></div>').join('');
  if(r&&s.phase==='closed')h+='<p>Ngày '+r.day+' · '+r.sales+' đơn thành công.</p>';
@@ -326,6 +343,7 @@ el('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(b.id==='mclose'){panel='';el('overlay').hidden=true;return;}
  if(b.id==='retry'||b.id==='retryModal'||b.id==='read'){request(pending||null);return;}
  if(b.dataset.panel){panel=b.dataset.panel;renderPanel();return;}
+ if(b.dataset.draft!==undefined&&draft[panel]){const i=Number(b.dataset.i),max=panel==='market'?10:s.batch_cap||3;draft[panel][i]=Math.max(1,Math.min(max,(draft[panel][i]||1)+Number(b.dataset.draft)));renderPanel();return;}
  if(b.dataset.talk){const a=lines[b.dataset.talk];talk=a[dialogueIndex++%a.length];render();return;}
  if((busy||pending)&&!tickInFlight)return;const i=Number(b.dataset.i||0);
  if(b.dataset.local){if(!guestReady||!s.order)return;bag[i]=Math.max(0,Math.min(s.stock[i],s.order.qty[i],bag[i]+(b.dataset.local==='plus'?1:-1)));sound(true);render();maybePack();return;}
@@ -335,7 +353,7 @@ function fit(){const v=window.visualViewport,h=v&&v.scale===1?v.height:window.in
 initStage();fit();fitStage();window.addEventListener('resize',()=>{fit();fitStage()},{passive:true});window.visualViewport?.addEventListener('resize',()=>{fit();fitStage()},{passive:true});if(window.ResizeObserver)new ResizeObserver(fitStage).observe(el('world'));
 el('app').addEventListener('error',e=>{if(e.target.classList?.contains('item-icon'))e.target.hidden=true;},true);
 el('app').addEventListener('load',e=>{if(e.target.id==='scenePortrait')fitPortrait();else if(e.target.classList?.contains('item-icon')||e.target.classList?.contains('hud-icon'))fitIcons(e.target.parentElement);},true);
-if(window.ResizeObserver){new ResizeObserver(fitPortrait).observe(el('scenePortrait').parentElement);}
+// Portrait geometry is pure CSS; no observer writes dimensions.
 
 render();
  
