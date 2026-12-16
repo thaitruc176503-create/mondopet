@@ -240,7 +240,7 @@ function syncStage(){
  node.sprite.style.display=s.order?'':'none';node.label.style.display=s.order?'':'none';
  node.label.textContent=s.order?s.order.name+' · '+s.order.qty.map((n,i)=>n?names[i]+' ×'+n:'').filter(Boolean).join(' / '):'Khách';
  const key=s.order?s.day+':'+s.idx:'';
- if(key!==guestKey){guestKey=key;const generation=++guestMotion;if(key&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){const start=performance.now();const move=t=>{if(generation!==guestMotion)return;const p=Math.min(1,(t-start)/650);placeEntity(e,290+(e.x-290)*p,238+(e.y-238)*p);if(p<1)requestAnimationFrame(move);};requestAnimationFrame(move);}else placeEntity(e);} 
+ if(key!==guestKey){guestKey=key;const generation=++guestMotion;if(key&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){const start=performance.now();const move=t=>{if(generation!==guestMotion)return;const p=Math.min(1,(t-start)/650);placeEntity(e,290+(e.x-290)*p,238+(e.y-238)*p);if(p<1)requestAnimationFrame(move);};requestAnimationFrame(move);}else placeEntity(e);} 
 }
 function fitStage(){
  const box=el('world'),stage=el('stage');const w=Math.max(0,Math.min(box.clientWidth,box.clientHeight*W/H));
@@ -301,7 +301,7 @@ function pop(v){const x=document.createElement('div');x.className='cashpop';x.te
 async function request(a){if(busy)return;busy=true;error='';render();
  try{const form=new URLSearchParams({action:'mpstory_action',nonce:boot.nonce,mode:a?'write':'read',payload:a?JSON.stringify(a):''}),ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);let j;
  try{const r=await fetch(boot.url,{method:'POST',credentials:'same-origin',body:form,signal:ctrl.signal});j=await r.json();}finally{clearTimeout(timer);}
- if(j.success){const old=s;s=j.data;pending=null;talk='';if(!a||a.op==='serve'||a.op==='skip'||s.idx!==old.idx)bag=[0,0,0];else bag=bag.map((n,i)=>Math.min(n,s.stock[i]));if(a?.op==='serve'&&s.cash>old.cash){pop(s.cash-old.cash);}if(a?.op==='batch'&&panel==='make')panel='';sound(true);}
+ if(j.success){const old=s;s=j.data;pending=null;talk='';if(!a||a.op==='serve'||a.op==='skip'||s.idx!==old.idx)bag=[0,0,0];else bag=bag.map((n,i)=>Math.min(n,s.stock[i]));if(a?.op==='serve'&&s.cash>old.cash){pop(s.cash-old.cash);}sound(true);}
  else{if(j.data?.state){s=j.data.state;bag=[0,0,0];pending=null;}else if(j.data?.message&&!j.data.message.startsWith('Chưa xác nhận'))pending=null;error=j.data?.message||'Chưa xác nhận được giao dịch.';sound(false);}
  }catch(e){error='Mất kết nối. Kiểm tra lại giao dịch trước khi chơi tiếp.';}finally{busy=false;render();}
 }
