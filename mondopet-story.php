@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MondoPet Story
  * Description: Independent account-bound shop simulation, private owner pilot.
- * Version: 0.1.0
+ * Version: 0.1.1
  */
 defined('ABSPATH') || exit;
 function mpstory_products(){return [
@@ -141,12 +141,29 @@ add_action('template_redirect',function(){
  $data=wp_json_encode(['state'=>mpstory_view($s),'products'=>mpstory_products(),'nonce'=>wp_create_nonce('mpstory'),'url'=>admin_url('admin-ajax.php')],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
  ?><!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MondoPet Story</title><style>
  *{box-sizing:border-box}body{margin:0;background:#dce9df;color:#183b32;font:16px system-ui,sans-serif}main{max-width:760px;margin:auto;min-height:100dvh;background:#f9f4e5;padding:12px 12px 28px}a{color:#165b4a}h1{font-size:23px;margin:8px 0}h2{font-size:18px;margin:10px 0}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.hud div,.panel{background:#fffdf6;border:1px solid #c9d7c5;border-radius:12px;padding:10px}.hud b{display:block;font-size:17px}.hud small,small{color:#52665d}.scene{position:relative;overflow:hidden;border:3px solid #795f49;border-radius:12px;background:linear-gradient(#c5e4d1 0 30%,#f1d9b8 30% 75%,#d6b68a 75%);height:218px;display:flex;align-items:end;justify-content:space-around;padding:25px 8px 32px}.scene:before{content:"MONDOPET";position:absolute;top:0;left:0;right:0;text-align:center;background:repeating-linear-gradient(90deg,#72ae93 0 24px,#e9f2d4 24px 48px);border-bottom:4px solid #537762;font-weight:1000;letter-spacing:5px;padding:10px;color:#14392f;text-shadow:1px 1px #fff}.scene:after{content:"";position:absolute;bottom:0;left:0;right:0;height:27px;background:repeating-linear-gradient(90deg,#bd9166 0 40px,#b2865e 40px 43px);border-top:6px solid #8c694d}.actor{position:relative;z-index:1;text-align:center;width:24%;font-weight:800;font-size:13px}.actor svg{display:block;width:100%;height:104px;image-rendering:pixelated;animation:bob 2s steps(2,end) infinite}.actor:nth-child(2n) svg{animation-delay:.7s}.actor:nth-child(3) svg{height:77px}.actor:nth-child(4) svg{height:64px}.actor span{background:#fff9e8;padding:2px 8px;border-radius:6px}.say{min-height:57px;padding:10px 12px;background:#234a3e;color:#fff9e8;border-radius:10px;margin:8px 0;font-size:14px}.chapter{font-size:13px;color:#456052}.panel{margin:8px 0}button,input{font:inherit}button{border:1px solid #97b5a3;border-radius:9px;background:#e4f1e5;color:#153b31;font-weight:700;padding:10px 9px;min-height:44px;cursor:pointer;touch-action:manipulation}button.primary{background:#255e49;color:white;border-color:#255e49}button:disabled{opacity:.45;cursor:default}.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.product{background:#f0f4e8;border-radius:10px;padding:8px;display:grid;gap:5px;align-content:start}.product h3{font-size:14px;margin:0;min-height:36px}.product button{font-size:13px;padding:5px}.product input{width:100%;min-width:0;padding:7px;border:1px solid #aac1af;border-radius:7px;font-size:13px}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.wide{width:100%}.order{background:#fff3ca;border:1px solid #c8b57a;padding:12px;border-radius:10px}.error{color:#9a2d2d;min-height:20px;font-size:13px}.progress{height:7px;background:#d8e1d4;border-radius:5px;overflow:hidden}.progress i{display:block;background:#499575;height:100%}.bag{display:flex;gap:5px;align-items:center;justify-content:space-between}.bag button{min-width:32px}.foot{font-size:12px;color:#52665d;margin-top:12px}@keyframes bob{50%{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.actor svg{animation:none}}@media(max-width:380px){main{padding:8px}.product{padding:5px}.hud b{font-size:14px}.product button{font-size:12px}}
+ /* Full-screen game shell: only the content panel may scroll. */
+ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+ body{position:fixed;inset:0;touch-action:manipulation}
+ main{position:relative;display:flex;flex-direction:column;gap:5px;width:100%;height:100vh;height:100dvh;height:var(--mpstory-vh,100dvh);min-height:0;overflow:hidden;padding:calc(7px + env(safe-area-inset-top,0px)) calc(9px + env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) calc(9px + env(safe-area-inset-left,0px))}
+ .top,h1,.hud,.scene,.say,.statusbar{flex:none}
+ .top{font-size:12px;min-height:22px}.top a{font-weight:700;text-decoration:none}
+ h1{font-size:19px;line-height:1.15;margin:0}.hud{margin:0;gap:5px}.hud div{padding:5px 8px}.hud b{font-size:16px}.hud small{font-size:11px}
+ .scene{height:clamp(100px,23dvh,185px);padding:22px 8px 20px}.scene:before{padding:5px;letter-spacing:4px;font-size:13px}.scene:after{height:15px;border-top-width:4px}.actor svg{height:clamp(39px,11dvh,88px)}.actor:nth-child(3) svg{height:clamp(35px,8dvh,65px)}.actor:nth-child(4) svg{height:clamp(29px,7dvh,56px)}.actor{font-size:11px}
+ .say{margin:0;min-height:0;max-height:52px;overflow:auto;padding:6px 9px;font-size:13px;line-height:1.35;overscroll-behavior:contain}
+ #game{min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden;gap:4px}
+ .game-content{min-height:0;flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 1px 4px;scrollbar-width:thin}
+ .game-dock{flex:none;background:#e8eddb;border:1px solid #c3d2c0;border-radius:10px;padding:6px;display:grid;gap:4px}
+ .game-dock .panel{margin:0;padding:5px;background:transparent;border:none}.game-dock .row{gap:4px}.game-dock .row button{flex:1}.game-dock button{min-height:42px;padding:7px;font-size:13px}.game-dock:empty{display:none}
+ .panel{margin:5px 0;padding:7px}.order{padding:8px}.order p{margin:4px 0}.chapter{font-size:11px}h2{font-size:15px;margin:3px 0 6px}
+ .statusbar{display:flex;align-items:center;gap:6px;min-height:30px}.statusbar #reload{font-size:11px;min-height:30px;padding:3px 8px;white-space:nowrap}.statusbar .error{flex:1;font-size:11px;min-width:0;min-height:0;max-height:36px;overflow:auto}.foot{display:none}
+ @media(max-height:650px){main{gap:3px}.scene{height:clamp(80px,19dvh,120px)}.actor svg{height:47px}.actor:nth-child(3) svg{height:38px}.actor:nth-child(4) svg{height:33px}.say{font-size:12px;max-height:38px}.hud div{padding:3px 6px}.hud b{font-size:14px}.top{min-height:18px}h1{font-size:16px}}
+ @media(orientation:landscape) and (max-height:550px){main{max-width:none;display:grid;grid-template-columns:minmax(160px,37%) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:4px 9px}.top{grid-column:1/-1;grid-row:1}h1{grid-column:1;grid-row:2}.hud{grid-column:1;grid-row:3}.scene{grid-column:1;grid-row:4;height:100%;min-height:0}.say{grid-column:1;grid-row:5;max-height:36px}.statusbar{grid-column:1/-1;grid-row:6}#game{grid-column:2;grid-row:2/6;min-height:0}.actor svg{height:clamp(35px,13dvh,72px)}}
  </style></head><body><main><div class="top"><small>MONDOPLAY / BẢN CHƠI THỬ RIÊNG</small><a href="<?php echo esc_url(home_url('/?mondoplay=1')); ?>">Đại Chiến</a></div><h1>Tiệm nhỏ, nợ to!</h1><div id="hud" class="hud"></div><div class="scene" aria-label="Cửa tiệm của Thái, Trúc, Laiky và Mơ">
  <?php foreach(['Thái','Trúc','Laiky','Mơ'] as $i=>$name): ?><div class="actor">
  <?php if($i<2): ?><svg viewBox="0 0 64 84" shape-rendering="crispEdges" aria-hidden="true"><path fill="#35342e" d="M16 8h32v9h8v31H8V17h8z"/><path fill="#f0c4a1" d="M16 20h32v30H16z"/><path fill="<?php echo $i?'#e2b9a5':'#b6d8e2';?>" d="M12 50h40v24H12z"/><path fill="#424b49" d="M17 74h12v10H17zm18 0h12v10H35z"/><path fill="#2f3530" d="M20 29h5v5h-5zm19 0h5v5h-5z"/><?php if(!$i): ?><path fill="none" stroke="#363630" stroke-width="2" d="M17 27h12v10H17zM35 27h12v10H35zM29 31h6"/><?php endif;?><path fill="#9e5e53" d="M28 40h8v2h-8z"/></svg>
  <?php elseif($i===2): ?><svg viewBox="0 0 64 64" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fffdf1" stroke="#a8b8b2" stroke-width="2" d="M8 7h12l5 12h14l5-12h12v30h5v14H3V37h5z"/><path fill="#3d4947" d="M17 27h6v6h-6zm24 0h6v6h-6zM28 35h8v5h-8z"/><path fill="#68a4d1" d="M13 43h38v9H38l-6 9-8-9H13z"/><path fill="#d98e9b" d="M28 44h8v4h-8z"/></svg>
  <?php else: ?><svg viewBox="0 0 64 64" shape-rendering="crispEdges" aria-hidden="true"><path fill="#d4aa6b" stroke="#986f45" stroke-width="2" d="M8 6h8l12 13h8L48 6h8v43h-5v6H13v-6H8z"/><path fill="#e9c88e" d="M15 32h34v15H15z"/><path fill="#35352a" d="M16 26h10v4H16zm23 0h10v4H39zM29 36h6v3h-6z"/><path fill="#dd8faa" d="M9 12h10v4h8v-4h10v14H27v-4h-8v4H9z"/></svg><?php endif; ?>
- <span><?php echo esc_html($name);?></span></div><?php endforeach; ?></div><div id="say" class="say" aria-live="polite"></div><div id="game"></div><div id="error" class="error" role="alert"></div><button id="reload">Đọc lại tiến độ</button><p class="foot">Xu, kho và nợ đều là dữ liệu ảo, lưu riêng theo tài khoản. Không trừ lượt Gacha, không dùng kho thật. Bản thử nghiệm: ca bán theo lượt, chưa có đồng hồ áp lực.</p></main><script>
+ <span><?php echo esc_html($name);?></span></div><?php endforeach; ?></div><div id="say" class="say" aria-live="polite"></div><div id="game"></div><div class="statusbar"><div id="error" class="error" role="alert"></div><button id="reload">Đọc lại tiến độ</button></div><p class="foot">Xu, kho và nợ đều là dữ liệu ảo, lưu riêng theo tài khoản. Không trừ lượt Gacha, không dùng kho thật. Bản thử nghiệm: ca bán theo lượt, chưa có đồng hồ áp lực.</p></main><script>
  const boot=<?php echo $data; ?>;
  let s=boot.state,bag=[0,0,0],busy=false,pending=null;
  const el=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('vi-VN'),esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -155,7 +172,7 @@ add_action('template_redirect',function(){
  function render(){
  el('hud').innerHTML='<div><small>Ngày</small><b>'+s.day+'</b></div><div><small>Tiền mặt</small><b>'+fmt(s.cash)+'</b></div><div><small>Nợ</small><b>'+fmt(s.debt)+'</b></div>';
  el('say').textContent=s.last||chapters[Math.min(s.day-1,6)];
- let h='<div class="chapter">Ngày '+s.day+' · '+esc(chapters[Math.min(s.day-1,6)])+'</div>';
+ let dock='';let h='<div class="chapter">Ngày '+s.day+' · '+esc(chapters[Math.min(s.day-1,6)])+'</div>';
  h+='<div class="panel"><div class="row"><b>'+({prep:'Chuẩn bị mở cửa',open:'Đang bán hàng',closed:'Tổng kết'}[s.phase])+'</b><small>Uy tín '+s.rep+'/100 · Combo '+s.combo+'</small></div><div class="progress"><i style="width:'+Math.min(100,s.idx/s.limit*100)+'%"></i></div><small>'+s.idx+'/'+s.limit+' khách · Kho '+(s.raw.reduce((a,b)=>a+b,0)+s.stock.reduce((a,b)=>a+b,0))+'/30</small></div>';
  if(s.phase!=='closed'){
  if(s.order){h+='<div class="order"><b>'+esc(s.order.name)+'</b><p>'+s.order.qty.map((n,i)=>n?esc(boot.products[i].name)+' × '+n:'').filter(Boolean).join(' · ')+'</p><small>Ngân sách '+fmt(s.order.budget)+' xu</small></div>';}
@@ -164,13 +181,15 @@ add_action('template_redirect',function(){
  if(s.phase==='prep')h+='<label><small>Giá bán</small><input id="price'+i+'" type="number" min="5000" max="50000" step="1000" value="'+s.prices[i]+'"></label><button data-op="price" data-i="'+i+'">Lưu giá</button>';
  if(s.order)h+='<small>Giá '+fmt(s.prices[i])+'</small><div class="bag"><button data-local="minus" data-i="'+i+'" '+(!bag[i]?'disabled':'')+'>−</button><b>'+bag[i]+'</b><button data-local="plus" data-i="'+i+'" '+(bag[i]>=s.stock[i]?'disabled':'')+'>+</button></div>';
  h+='</div>';});h+='</div></section>';
- if(s.phase==='prep')h+='<button class="primary wide" data-op="open">Mở cửa đón khách</button>';
- else if(s.order)h+='<div class="panel"><div class="row"><b>Giỏ: '+fmt(bag.reduce((a,n,i)=>a+n*s.prices[i],0))+' xu</b><small>Doanh thu '+fmt(s.revenue)+'</small></div><div class="row"><button data-op="skip">Bỏ qua khách</button><button class="primary" data-op="serve">Đóng gói & thanh toán</button></div></div>';
- else h+='<button class="primary wide" data-op="close">Đóng cửa & tổng kết</button>';
+ if(s.phase==='prep')dock+='<button class="primary wide" data-op="open">Mở cửa đón khách</button>';
+ else if(s.order)dock+='<div class="panel"><div class="row"><b>Giỏ: '+fmt(bag.reduce((a,n,i)=>a+n*s.prices[i],0))+' xu</b><small>Doanh thu '+fmt(s.revenue)+'</small></div><div class="row"><button data-op="skip">Bỏ qua khách</button><button class="primary" data-op="serve">Đóng gói & thanh toán</button></div></div>';
+ else dock+='<button class="primary wide" data-op="close">Đóng cửa & tổng kết</button>';
  }else{let r=s.history.at(-1);h+='<section class="panel"><h2>Sổ cuối ngày</h2><p>Đơn đúng: '+r.sales+' / '+s.limit+'</p><p>Doanh thu: '+fmt(r.revenue)+' xu</p><p>Lợi nhuận hoạt động: <b>'+fmt(r.profit)+' xu</b></p><p>Tiền mặt: '+fmt(s.cash)+' xu</p><p>Giá vốn tồn kho: '+fmt(s.stockcost.reduce((a,b)=>a+b,0)+s.rawcost.reduce((a,b)=>a+b,0))+' xu</p>';
- if(s.day>=7&&s.debt>0)h+='<button class="wide" data-op="pay">Trả nợ (giữ 80.000 xu vốn)</button>';
- h+='<button class="primary wide" data-op="next">Sang ngày tiếp theo</button></section>';}
- el('game').innerHTML=h;
+ h+='</section>';if(s.day>=7&&s.debt>0)dock+='<button class="wide" data-op="pay">Trả nợ (giữ 80.000 xu vốn)</button>';
+ dock+='<button class="primary wide" data-op="next">Sang ngày tiếp theo</button>';}
+ const prior=el('game').querySelector('.game-content');const top=prior?.scrollTop||0;
+ el('game').innerHTML='<div class="game-content" tabindex="0" aria-label="Bảng điều khiển cửa tiệm">'+h+'</div><div class="game-dock">'+dock+'</div>';
+ el('game').querySelector('.game-content').scrollTop=top;
  if(busy||pending)el('game').querySelectorAll('button,input').forEach(x=>x.disabled=true);
  }
  async function request(a){
@@ -188,6 +207,9 @@ add_action('template_redirect',function(){
  el('game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy||pending)return;const i=Number(b.dataset.i||0);
  if(b.dataset.local){bag[i]=Math.max(0,Math.min(s.stock[i],bag[i]+(b.dataset.local==='plus'?1:-1)));render();return;}
  const op=b.dataset.op;if(!op)return;const a={op,i,rev:s.rev,id:id()};if(b.dataset.n)a.n=Number(b.dataset.n);if(op==='price')a.value=Number(el('price'+i).value);if(op==='serve')a.bag=bag.slice();pending=a;request(a);});
- el('reload').onclick=()=>request(pending||null);render();
+ el('reload').onclick=()=>request(pending||null);
+ function fitViewport(){const v=window.visualViewport;const h=v&&v.scale===1?v.height:window.innerHeight;if(h>0)document.documentElement.style.setProperty('--mpstory-vh',Math.floor(h)+'px');}
+ fitViewport();window.addEventListener('resize',fitViewport,{passive:true});window.visualViewport?.addEventListener('resize',fitViewport,{passive:true});
+ render();
  </script></body></html><?php exit;
 },-32700);
