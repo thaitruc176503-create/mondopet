@@ -590,3 +590,7 @@ body.mp2-anime .mp2-result-log[hidden],body.mp2-anime .mp2-gacha-reveal[hidden]{
 .mp2-shield-hud [data-shield-side=cat].has-shield{color:#ffd0ec}
 .mp2-shield-hud b,.mp2-shield-hud small{font-size:10px;font-variant-numeric:tabular-nums}
 .mp2-shield-hud svg{display:block;flex:none}
+
+/* Score changes remain readable through the capsule reveal. */
+.mp2-score-delta.pop{animation-duration:1.7s}.mp2-floating-score [data-side].mp2-score-pulse b{animation-duration:.7s}body.mp2-anime .mp2-floating-score .mp2-score-delta{top:12px;z-index:4;font-size:13px}body.mp2-anime .mp2-floating-score{overflow:visible}body.mp2-anime .mp2-floating-score .mp2-scorebar{overflow:hidden;border-radius:3px}
+@media(prefers-reduced-motion:reduce){.mp2-score-delta.pop{animation:none!important}}
