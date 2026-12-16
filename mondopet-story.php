@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MondoPet Story
  * Description: Independent account-bound shop simulation, private owner pilot.
- * Version: 0.5.2
+ * Version: 0.5.3
  */
 defined('ABSPATH') || exit;
 function mpstory_art_dir(){return WP_PLUGIN_DIR.'/mondopet-story-art/assets/';}
@@ -20,6 +20,11 @@ function mpstory_asset_urls(){
  }return $out;
 }
 require_once __DIR__.'/story-chapters.php';
+function mpstory_portraits(){
+ $files=['thai-neutral','thai-surprise','thai-soft','truc-neutral','truc-surprise','truc-angry','truc-happy','laiky-neutral','laiky-surprise','laiky-happy','mo-neutral','mo-angry','mo-happy'];$out=[];
+ foreach($files as $name){$file='portrait-'.$name.'.png';$local=WP_PLUGIN_DIR.'/mondopet-story-portraits/assets/'.$file;if(is_readable($local))$out[$name]=plugins_url('mondopet-story-portraits/assets/'.$file);}
+ return $out;
+}
 function mpstory_products(){return [
  ['name'=>'Vụn gà sấy','asset'=>'item_ga_say.png','raw'=>6000,'make'=>2000,'price'=>15000],
  ['name'=>'Tim gà sấy','asset'=>'item_tim_say.png','raw'=>9000,'make'=>3000,'price'=>22000],
@@ -188,8 +193,8 @@ add_action('admin_menu',function(){add_menu_page('MondoPet Story','MondoPet Stor
 add_action('template_redirect',function(){
  if(!isset($_GET['mondostory']))return;
  nocache_headers();header('X-Robots-Tag: noindex, nofollow',true);
- if(!mpstory_allowed()){status_header(200);echo '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MondoPet Story</title><body><h1>MondoPet Story · Hai Boss khởi nghiệp</h1><p>Bản chơi thử riêng dành cho quản trị viên.</p><h2>'.(strpos(mpstory_test(),'PASS ')===0?'Kiểm thử luật chơi: PASS':'Kiểm thử luật chơi: CHƯA ĐẠT').'</h2><h2>Đồ họa: '.esc_html(mpstory_art_status()).'</h2><a href="'.esc_url(wp_login_url(home_url('/?mondostory=1'))).'">Đăng nhập quản trị</a> · <a href="'.esc_url(home_url('/?mondoplay=1')).'">Boss Đại Chiến</a></body></html>';exit;}
+ if(!mpstory_allowed()){status_header(200);echo '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MondoPet Story</title><body><h1>MondoPet Story · Hai Boss khởi nghiệp</h1><p>Bản chơi thử riêng dành cho quản trị viên.</p><h2>'.(strpos(mpstory_test(),'PASS ')===0?'Kiểm thử luật chơi: PASS':'Kiểm thử luật chơi: CHƯA ĐẠT').'</h2><h2>Đồ họa: '.esc_html(mpstory_art_status()).'</h2><h2>Chân dung: '.count(mpstory_portraits()).'/13 PNG</h2><a href="'.esc_url(wp_login_url(home_url('/?mondostory=1'))).'">Đăng nhập quản trị</a> · <a href="'.esc_url(home_url('/?mondoplay=1')).'">Boss Đại Chiến</a></body></html>';exit;}
  try{$s=mpstory_load(get_current_user_id());}catch(Throwable $e){status_header(503);echo 'Chưa khởi tạo được sổ game.';exit;}
- $data=wp_json_encode(['state'=>mpstory_view($s),'products'=>mpstory_products(),'nonce'=>wp_create_nonce('mpstory'),'url'=>admin_url('admin-ajax.php'),'assets'=>plugin_dir_url(__FILE__).'assets/','art'=>mpstory_asset_urls()],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
+ $data=wp_json_encode(['state'=>mpstory_view($s),'products'=>mpstory_products(),'nonce'=>wp_create_nonce('mpstory'),'url'=>admin_url('admin-ajax.php'),'assets'=>plugin_dir_url(__FILE__).'assets/','art'=>mpstory_asset_urls(),'portraits'=>mpstory_portraits()],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
  ?><?php require __DIR__.'/ui/game-view.php'; exit;
 },-32700);

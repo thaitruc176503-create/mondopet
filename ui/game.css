@@ -14,3 +14,24 @@
 .stage img,.item-icon,.hud-icon,#scenePortrait{image-rendering:crisp-edges;image-rendering:pixelated}
 .scene-portrait-wrap{position:relative}
 .scene-portrait-wrap img{max-width:none;max-height:none;filter:none;object-fit:fill}
+
+/* Dark visual-novel dialogue: speaker portrait sits in the lower corner, never over text. */
+.cutscene{background:#101715;color:#f4ebd9;grid-template-rows:auto auto minmax(0,1fr);padding:calc(13px + env(safe-area-inset-top,0px)) 13px calc(16px + env(safe-area-inset-bottom,0px));gap:8px}
+.scene-head{background:transparent;border:0;border-bottom:1px solid #554d3a;box-shadow:none;padding:8px 0;color:#d9c8a0;font-size:12px;line-height:1.4}
+.scene-head span{color:#a6ad9b}
+.scene-settings{display:flex;justify-content:flex-end;gap:6px}.scene-settings button{background:#202824;color:#d4d8cb;border:1px solid #475048;box-shadow:none;font-size:10px;min-height:29px;padding:4px 7px}
+.scene-frame{display:flex;flex-direction:column;justify-content:flex-end;min-height:0;gap:3px;width:100%}
+.scene-portrait-wrap{display:flex;align-items:flex-end;justify-content:flex-start;min-height:0;flex:0 1 132px;height:132px;width:100%;padding:0 0 0 7px}
+.cutscene[data-side="right"] .scene-portrait-wrap{justify-content:flex-end;padding:0 7px 0 0}
+.cutscene[data-portrait="no"] .scene-portrait-wrap{display:none}
+.scene-portrait-wrap img{height:120px;width:120px;object-fit:fill;image-rendering:crisp-edges;image-rendering:pixelated}
+.scene-dialogue{flex:0 1 auto;background:#202a25;color:#fff3dc;border:2px solid #837858;border-radius:4px;box-shadow:3px 3px #080e0b;padding:14px;max-height:66%;overflow:auto;overscroll-behavior:contain}
+.scene-dialogue>b{background:none;padding:0;color:#e9ca85;font-size:16px;font-weight:850}
+.scene-dialogue p{min-height:96px;font-size:17px;line-height:1.55;margin:9px 0 12px;white-space:pre-wrap}
+.cutscene[data-cue="shock"] .scene-dialogue,.cutscene[data-cue="angry"] .scene-dialogue{border-color:#be805e}
+.cutscene[data-cue="soft"] .scene-dialogue>b{color:#d4e0bc}
+.scene-controls button{color:#f4ebd9;background:#303d34;border:2px solid #7e8169;box-shadow:0 2px #0b130e;font-size:13px}
+.scene-controls button.primary{background:#5b7353;border-color:#a8b990;color:#fff6de}
+.scene-controls .story-choice small{color:#d3c4a2}
+.scene-controls .err{color:#ffb6a1}
+@media(max-height:550px){.cutscene{gap:4px;padding:6px 10px}.scene-head{padding:3px 0}.scene-settings button{min-height:24px}.scene-portrait-wrap{height:70px;flex-basis:70px}.scene-dialogue{padding:8px;max-height:74%}.scene-dialogue p{min-height:42px;font-size:14px;margin:5px 0}.scene-controls button{min-height:35px}}

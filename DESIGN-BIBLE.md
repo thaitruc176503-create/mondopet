@@ -36,3 +36,6 @@ Trợ lý chịu trách nhiệm duy trì tài liệu này, rà lại quyết đ�
 
 ## 8. Pixel-perfect render (16/12/2026)
 0.5.2: stage and sprite sizes align to integer multiples of native pixels in physical device pixels (DPR), with absolute snapped coordinates and no fractional sprite transforms. Extremely small viewports use a fit fallback rather than crop. Text stays responsive. Portrait and product icon sizes also use device-grid integer scaling where possible. Existing PNG art unchanged; any softness baked into source PNG requires new assets. No gameplay or story changes.
+
+## 9. Phong cách cảnh truyện 0.5.3
+Nền tối đặc, chân dung pixel art ở góc dưới trái/phải theo người nói, không che thoại; 13 PNG biểu cảm tách riêng từ bộ tạo hình đã có. Nhịp chữ và âm báo theo nhân vật; cue shock/punch/surprise rung khung thoại ngắn một lần, không rung lúc tâm sự. Có nút tắt âm/rung trong cảnh và tôn trọng reduced motion. Rung vật lý chỉ nếu thiết bị/trình duyệt hỗ trợ. Cốt truyện kinh doanh và tiến độ giữ nguyên. Tiếp tục nâng chất lượng hình ảnh, trải nghiệm và hài kịch có nhịp; chưa có chân dung riêng cho mọi NPC.
