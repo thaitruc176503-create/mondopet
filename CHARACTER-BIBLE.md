@@ -7,6 +7,9 @@ Cập nhật theo chủ dự án 16/12/2026. Thay thế các nghề nghiệp và
 - Laiky: Samoyed cái trắng, lông bông, khăn xanh dương, háu ăn, nghịch và gian gian. Không phải Corgi.
 - Mơ: mèo Anh lông ngắn Golden cái, nhỏ hơn Laiky, nơ hồng, kiêu kỳ, liếc đểu và cà khịa. Không phải người, không phải mèo xám.
 
+## Quan hệ trong gia đình
+Thái là chủ Mơ, Trúc là chủ Laiky; tuy nhiên Thái thân với Laiky hơn. Giữ nguyên quan hệ chủ nuôi; thể hiện sự thân thiết giữa Thái và Laiky qua tương tác, hành động và hội thoại. Không suy diễn Trúc ít thương Laiky hoặc Mơ bị bỏ rơi.
+
 ## NPC
 - Tú Tú: hai nam đều đeo kính tròn, làm văn phòng; có hai Corgi (một đực, một cái). ID riêng tu_1, tu_2; chưa gán từng chó cho từng người, chưa có tên chó.
 - Cầm: tomboy, đeo kính tròn, hay vuốt tóc, sale bất động sản; mèo ta tabby tai vểnh.
