@@ -37,7 +37,14 @@ function mpstory_live_step($s,$now){
  return $s;
 }
 function mpstory_live_transition($s,$a,$now=null){
- $now=$now??(int)round(microtime(true)*1000);$op=$a['op']??'';$s=mpstory_live_step($s,$now);$l=&$s['live'];
+ $now=$now??(int)round(microtime(true)*1000);$op=$a['op']??'';
+ if($op==='start_story'||$op==='reset_story'){
+  if($op==='start_story'&&(!empty($s['started'])||$s['rev']>0))throw new DomainException('Đã có cửa tiệm. Chọn Chơi tiếp.');
+  if($op==='reset_story'&&($a['confirm']??null)!=='RESET_SHOP')throw new DomainException('Cần xác nhận xóa cửa tiệm.');
+  $rev=$s['rev'];$s=mpstory_initial();$s['rev']=$rev+1;$s['started']=true;$s['prologue_done']=false;
+  return mpstory_live_normalize($s,$now);
+ }
+ $s=mpstory_live_step($s,$now);$l=&$s['live'];
  if($op==='tick'){$s['rev']++;return $s;}
  if($op==='pause'||$op==='resume'){$l['paused']=$op==='pause';$l['last']=$now;$s['rev']++;return $s;}
  if($l['paused']&&$op!=='story'&&$op!=='story_scene')throw new DomainException('Tiếp tục ca bán trước.');
@@ -89,4 +96,20 @@ function mpstory_live_test(){
   $z=mpstory_live_transition($z,['op'=>'upgrade','kind'=>'oven'],1000);if(mpstory_batch_cap($z)!==5||mpstory_dry_time($z,0,3)!==9)return 'FAIL oven upgrade';
   return 'PASS queue, capacity, packing, expiry, pause, offline, upgrades';
  }catch(Throwable $e){return 'FAIL '.$e->getMessage();}
+}
+
+function mpstory_opening_test(){
+ try{
+  $old=mpstory_initial();$old['rev']=9;$old['cash']=432000;
+  if(mpstory_scene($old)['stage']!=='intro')return 'FAIL legacy migration';
+  $s=mpstory_live_transition(mpstory_initial(),['op'=>'start_story'],1000);
+  if(mpstory_scene($s)['stage']!=='prologue'||$s['cash']!==300000||$s['debt']!==1000000)return 'FAIL opening';
+  foreach([['op'=>'start_story'],['op'=>'starter'],['op'=>'reset_story']] as $a){try{mpstory_live_transition($s,$a,1000);return 'FAIL opening guard';}catch(DomainException $ex){}}
+  $s=mpstory_live_transition($s,['op'=>'story_scene','scene'=>'0:prologue'],1000);
+  if(empty($s['prologue_done'])||mpstory_scene($s)['stage']!=='intro')return 'FAIL opening progression';
+  try{mpstory_live_transition($s,['op'=>'story_scene','scene'=>'0:prologue'],1000);return 'FAIL repeat opening';}catch(DomainException $ex){}
+  $reset=mpstory_live_transition($old,['op'=>'reset_story','confirm'=>'RESET_SHOP'],1000);
+  if($reset['rev']!==10||$reset['cash']!==300000||mpstory_scene($reset)['stage']!=='prologue')return 'FAIL reset';
+  return 'PASS opening, legacy save, chapter transition, confirmed reset';
+ }catch(Throwable $ex){return 'FAIL '.$ex->getMessage();}
 }

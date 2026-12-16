@@ -85,3 +85,18 @@
 .patience-track{height:4px;background:#bcab8c;margin-top:2px}.patience-track i{display:block;height:100%;background:#59965d}
 .queue-summary{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:10px}.queue-summary button{font-size:10px;min-height:23px;padding:2px 5px}
 .nav{grid-template-columns:repeat(5,minmax(0,1fr))}.nav button{font-size:10px;padding-inline:2px}
+
+/* Opening menu and narrative prologue. Existing game artwork is a temporary title backdrop. */
+.title-screen{position:absolute;inset:0;z-index:40;background:#17241f;color:#fff4dc;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(22px + env(safe-area-inset-bottom,0px))}
+.title-screen[hidden]{display:none!important}
+.title-screen>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;opacity:.56}
+.title-content{position:relative;z-index:1;width:min(100%,380px);background:#17241fe8;padding:20px;border:2px solid #b4a07a;box-shadow:4px 4px #0b130e;text-align:center;max-height:100%;overflow:auto}
+.title-content small{letter-spacing:2px;color:#ddc996;font-size:12px}.title-content h1{font-size:clamp(30px,8vw,48px);line-height:1.1;margin:10px 0;color:#f8e4af;text-shadow:2px 3px #111b15}
+.title-content p{font-size:13px;line-height:1.5;margin:8px 0 14px}#titleActions{display:grid;gap:8px}
+#titleActions button{min-height:43px;background:#34463a;color:#fff4dc;border:2px solid #ad9d7c;font-size:15px}
+#titleActions button.primary{background:#6a885d;color:#fff;border-color:#bfd0a5}#titleActions a{color:#e4d7bb;padding:7px}
+#titleActions .title-danger{background:#963f38;border-color:#f0a69a}.reset-warning{color:#ffdece;text-align:left}.reset-warning p{margin:6px 0}
+.cutscene[data-opening="true"] .scene-head{color:#edd6a3;letter-spacing:1px}
+.cutscene[data-opening="true"][data-setting="home"]{background:#111a20}
+.cutscene[data-opening="true"][data-setting="morning"]{background:#1b2921}
+@media(max-height:480px){.title-content{padding:10px}.title-content h1{font-size:27px;margin:4px 0}.title-content p{margin:4px 0}.title-content button{min-height:32px!important}#titleActions{gap:4px}}

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MondoPet Story
  * Description: Independent account-bound shop simulation, private owner pilot.
- * Version: 0.7.0
+ * Version: 0.7.1
  */
 defined('ABSPATH') || exit;
 function mpstory_art_dir(){return WP_PLUGIN_DIR.'/mondopet-story-art/assets/';}
@@ -72,7 +72,7 @@ function mpstory_transition($s,$a,$now=null){
   $scene=mpstory_scene($s);if(!$scene||$scene['stage']==='intro'||($a['scene']??null)!==$scene['id'])throw new DomainException('Cảnh truyện đã thay đổi.');
   $stage=$scene['stage'];$choices=$scene['choices'];$msg='Thái: Mình tiếp tục nhé.';
   if($choices){$i=mpstory_int($a['i']??null,0,count($choices)-1);$choice=$choices[$i];$fee=$choice['cost'];if($s['cash']<$fee)throw new DomainException('Không đủ vốn cho lựa chọn này.');$s['cash']-=$fee;$s['expense']+=$fee;$s['rep']=max(0,min(100,$s['rep']+$choice['rep']));$s['story_mid_choices'][$d]=$i;$msg=$choice['reply'];}
-  $s['story_seen'][$d][$stage]=true;
+  if($stage==='prologue'){$s['prologue_done']=true;$msg='Trúc: Chào buổi sáng, mình bắt đầu ngày đầu tiên nhé!';}else $s['story_seen'][$d][$stage]=true;
  }elseif($op==='collect_oven'){
   $job=$s['oven']??null;if(!$job)throw new DomainException('Máy sấy chưa có mẻ.');
   if($now<$job['ready_at'])throw new DomainException('Mẻ sấy chưa hoàn thành.');
@@ -161,7 +161,7 @@ function mpstory_load($uid){
 }
 function mpstory_view($s){
  unset($s['log'],$s['receipt']);$s['server_now']=time();$s['oven']=$s['oven']??null;$s=mpstory_live_normalize($s,(int)round(microtime(true)*1000));$s['order']=null;$s['waiting']=null;$s['limit']=mpstory_limit($s);$s['capacity']=mpstory_capacity($s);$s['batch_cap']=mpstory_batch_cap($s);$s['upgrade_defs']=mpstory_upgrade_defs();
- $s['chapter']=mpstory_chapter($s['day']);$s['story_choice']=$s['story_choices'][$s['day']]??null;$s['scene']=mpstory_scene($s);
+ $s['has_save']=!empty($s['started'])||$s['rev']>0;$s['chapter']=mpstory_chapter($s['day']);$s['story_choice']=$s['story_choices'][$s['day']]??null;$s['scene']=mpstory_scene($s);
  return $s;
 }
 function mpstory_ajax(){
@@ -219,8 +219,8 @@ add_action('admin_menu',function(){add_menu_page('MondoPet Story','MondoPet Stor
 add_action('template_redirect',function(){
  if(!isset($_GET['mondostory']))return;
  nocache_headers();header('X-Robots-Tag: noindex, nofollow',true);
- if(!mpstory_allowed()){status_header(200);echo '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MondoPet Story</title><body><h1>MondoPet Story · Hai Boss khởi nghiệp</h1><p>Bản chơi thử riêng dành cho quản trị viên.</p><h2>'.(strpos(mpstory_test(),'PASS ')===0?'Kiểm thử luật chơi: PASS':'Kiểm thử luật chơi: CHƯA ĐẠT').'</h2><h2>Đồ họa: '.esc_html(mpstory_art_status()).'</h2><h2>Chân dung: '.count(mpstory_portraits()).'/13 PNG</h2><h2>Đồ họa V2: '.count(mpstory_art_v2()).'/26 PNG</h2><h2>Motion: '.count(mpstory_motion_assets()).' PNG</h2><h2>'.esc_html(mpstory_live_test()).'</h2><a href="'.esc_url(wp_login_url(home_url('/?mondostory=1'))).'">Đăng nhập quản trị</a> · <a href="'.esc_url(home_url('/?mondoplay=1')).'">Boss Đại Chiến</a></body></html>';exit;}
+ if(!mpstory_allowed()){status_header(200);echo '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MondoPet Story</title><body><h1>MondoPet Story · Hai Boss khởi nghiệp</h1><p>Bản chơi thử riêng dành cho quản trị viên.</p><h2>'.(strpos(mpstory_test(),'PASS ')===0?'Kiểm thử luật chơi: PASS':'Kiểm thử luật chơi: CHƯA ĐẠT').'</h2><h2>Đồ họa: '.esc_html(mpstory_art_status()).'</h2><h2>Chân dung: '.count(mpstory_portraits()).'/13 PNG</h2><h2>Đồ họa V2: '.count(mpstory_art_v2()).'/26 PNG</h2><h2>Motion: '.count(mpstory_motion_assets()).' PNG</h2><h2>'.esc_html(mpstory_live_test()).'</h2><h2>'.esc_html(mpstory_opening_test()).'</h2><a href="'.esc_url(wp_login_url(home_url('/?mondostory=1'))).'">Đăng nhập quản trị</a> · <a href="'.esc_url(home_url('/?mondoplay=1')).'">Boss Đại Chiến</a></body></html>';exit;}
  try{$s=mpstory_load(get_current_user_id());}catch(Throwable $e){status_header(503);echo 'Chưa khởi tạo được sổ game.';exit;}
- $data=wp_json_encode(['state'=>mpstory_view($s),'products'=>mpstory_products(),'nonce'=>wp_create_nonce('mpstory'),'url'=>admin_url('admin-ajax.php'),'assets'=>plugin_dir_url(__FILE__).'assets/','art'=>mpstory_asset_urls(),'portraits'=>mpstory_portraits(),'motion'=>mpstory_motion_assets()],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
+ $data=wp_json_encode(['state'=>mpstory_view($s),'products'=>mpstory_products(),'nonce'=>wp_create_nonce('mpstory'),'url'=>admin_url('admin-ajax.php'),'assets'=>plugin_dir_url(__FILE__).'assets/','art'=>mpstory_asset_urls(),'portraits'=>mpstory_portraits(),'motion'=>mpstory_motion_assets(),'prologue'=>mpstory_prologue()],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
  ?><?php require __DIR__.'/ui/game-view.php'; exit;
 },-32700);
