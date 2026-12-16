@@ -152,18 +152,21 @@ add_action('template_redirect',function(){
 .overlay-ui{z-index:3;pointer-events:none}
 .entity-label{position:absolute;transform:translate(-50%,-100%);font-size:clamp(9px,2.7vw,13px);white-space:nowrap;padding:3px 5px;line-height:1.2;background:#fff9e9;color:#294940;border:1px solid #a9936a;border-radius:5px;text-align:center;min-height:0}
 button.entity-label{pointer-events:auto;min-height:24px}
-.sprite,.background img,.item-icon{image-rendering:pixelated;image-rendering:crisp-edges}
+.sprite,.background img,.item-icon{image-rendering:crisp-edges;image-rendering:pixelated}
 .sprite[hidden],.background img[hidden],.item-icon[hidden]{display:none!important}
 .item-icon{width:32px;height:32px;object-fit:contain;margin:auto;display:block}
 .goods .item-icon{display:inline-block;vertical-align:middle;margin-right:4px}
 .asset-notice{position:absolute;bottom:3px;left:3px;right:3px;z-index:4;background:#fff8df;color:#644e2e;font-size:11px;padding:4px;text-align:center}
-.asset-notice[hidden]{display:none}
+.asset-notice[hidden],.stage-speech[hidden]{display:none}
+.stage-speech{position:absolute;transform:translate(-50%,-100%);z-index:2;background:#fff9e9;border:1px solid #a9936a;border-radius:8px;padding:5px 7px;color:#294940;font-size:clamp(9px,2.6vw,13px);width:40%;text-align:center;line-height:1.25}
+.entity-label{max-width:80%;white-space:normal}
+
 .cashpop{z-index:1}
 </style></head><body><main class="app" id="app"><header class="header"><div class="brand"><strong>Tiệm nhỏ, nợ to!</strong><button id="mute" aria-label="Âm thanh">♫</button><a href="<?php echo esc_url(home_url('/?mondoplay=1')); ?>">Đại Chiến ↗</a></div><div class="hud" id="hud"></div></header>
 <div class="world" id="world" aria-label="Sân chơi MondoPet"><div id="stage" class="stage" aria-label="Khung cảnh cố định 4:3">
 <div class="layer background" id="backgroundLayer"><img id="shopBackground" width="320" height="240" alt="" draggable="false"></div>
 <div class="layer entities" id="entityLayer"></div>
-<div class="layer overlay-ui" id="uiLayer"></div>
+<div class="layer overlay-ui" id="uiLayer"><div id="stageSpeech" class="stage-speech" hidden></div></div>
 </div><div id="assetNotice" class="asset-notice" role="status" hidden>Chưa có bộ ảnh PNG chính thức. Các điểm tương tác vẫn dùng được.</div></div>
 <div class="say" id="say" aria-live="polite"></div><section class="play" id="game"></section>
 <div class="overlay" id="overlay" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><header class="modalhead"><b id="mtitle"></b><button id="mclose" aria-label="Đóng">✕</button></header><div class="modalbody" id="mbody"></div></section></div></main><script>
@@ -210,7 +213,7 @@ function itemIcon(i){return '<img class="item-icon" src="'+esc(assetURL(P[i].ass
 function syncStage(){
  const e=manifest.find(e=>e.id==='guest'),node=sprites.get('guest');if(!node)return;
  node.sprite.style.display=s.order?'':'none';node.label.style.display=s.order?'':'none';
- node.label.textContent=s.order?s.order.name:'Khách';placeEntity(e);
+ node.label.textContent=s.order?s.order.name+' · '+s.order.qty.map((n,i)=>n?names[i]+' ×'+n:'').filter(Boolean).join(' / '):'Khách';placeEntity(e);
 }
 function fitStage(){
  const box=el('world'),stage=el('stage');const w=Math.max(0,Math.min(box.clientWidth,box.clientHeight*W/H));
@@ -222,7 +225,10 @@ function sound(ok){if(muted)return;try{audio??=new(window.AudioContext||window.w
 function btn(op,label,i=0,n=0,disabled=false){return '<button data-op="'+op+'" data-i="'+i+'" data-n="'+n+'" '+(disabled?'disabled':'')+'>'+label+'</button>'}
 function render(){
  el('hud').innerHTML='<div><small>NGÀY '+s.day+'</small><b>'+({prep:'Chuẩn bị',open:'Mở cửa',closed:'Đóng cửa'}[s.phase])+'</b></div><div><small>◉ TIỀN MẶT</small><b>'+fmt(s.cash)+'</b></div><div><small>NỢ CÒN LẠI</small><b>'+fmt(s.debt)+'</b></div>';
- const text=talk||s.last||chapters[Math.min(s.day-1,6)],colon=text.indexOf(':');el('say').innerHTML=colon>=0?'<b>'+esc(text.slice(0,colon))+'</b><span>'+esc(text.slice(colon+1))+'</span>':esc(text);
+ const text=talk||s.last||chapters[Math.min(s.day-1,6)],colon=text.indexOf(':');
+ const speaker=text.slice(0,colon);const entity=manifest.find(e=>e.name===speaker&&e.talk);const speech=el('stageSpeech');
+ speech.hidden=!talk||!entity;
+ if(talk&&entity){speech.textContent=text.slice(colon+1).trim();speech.style.left=(100*Math.max(66,Math.min(W-66,entity.x))/W)+'%';speech.style.top=(100*Math.max(48,entity.y-entity.h-25)/H)+'%';}el('say').innerHTML=colon>=0?'<b>'+esc(text.slice(0,colon))+'</b><span>'+esc(text.slice(colon+1))+'</span>':esc(text);
  syncStage();
  const qty=s.raw.reduce((a,b)=>a+b,0)+s.stock.reduce((a,b)=>a+b,0);
  let h='<div class="order"><div><b>'+(s.order?esc(s.order.name)+' · '+s.order.qty.map((n,i)=>n?names[i]+' ×'+n:'').filter(Boolean).join(' · '):s.phase==='prep'?'Chuẩn bị hàng để mở cửa':s.phase==='closed'?'Đã tổng kết ca bán':'Hết khách trong ca')+'</b><small>'+ (s.order?'Ngân sách '+fmt(s.order.budget)+' · Giỏ '+fmt(bag.reduce((a,n,i)=>a+n*s.prices[i],0)):'Kho '+qty+'/30 · Uy tín '+s.rep)+'</small></div><small>'+s.idx+'/'+s.limit+' khách<br>Combo '+s.combo+'</small></div>';
