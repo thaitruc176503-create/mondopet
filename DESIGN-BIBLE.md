@@ -1,0 +1,35 @@
+# MONDOPET STORY — Tài liệu thiết kế chính
+Cập nhật 16/12/2026. Đây là tài liệu theo dõi quyết định, không phải tuyên bố mọi chức năng đã hoàn thiện. Mọi thay đổi thiết kế cần đối chiếu tài liệu này trước khi sửa game.
+
+## 1. Tầm nhìn đã chốt
+Game mobile màn hình dọc, quản lý tiệm thú cưng 2D Pixel Art 16-bit, mang cảm giác game bán xôi/tiệm lẩu/Kairosoft; chơi vì thú vị, không phụ thuộc quà thật. Tên: MONDOPET — Tiệm nhỏ, nợ to! / MondoPet Story. Không làm website quản lý đội lốt game.
+Thái (chủ Mơ) và Trúc (chủ Laiky) là người yêu, đồng sáng lập. Thái điềm tĩnh, vận hành/sửa máy; Trúc sắc sảo, bán hàng/tài chính. Laiky là Samoyed cái lông trắng, khăn xanh, háu ăn, lạc quan, báo đời; Mơ là mèo Anh Golden cái, nơ hồng, nhỏ hơn Laiky, kiêu và cà khịa. Tạo hình riêng, tham chiếu ảnh thật và phong cách mẫu, không sao chép cố định nhân vật mẫu.
+Thoại tiếng Việt tự nhiên, hài láo lếu, bắt trend hợp ngữ cảnh, có tình cảm. Thái–Trúc xưng anh/em; Boss có thể xưng tao/mày, ông Thái/bà Trúc. Không lồng tiếng; chữ hiện dần, âm báo riêng, nhạc và SFX có bật tắt.
+
+## 2. Màn hình mở đầu — quyết định mới nhất
+Poster toàn màn hình, hình ảnh PNG riêng. Khách mới: Chơi mới; khách có tiến độ: Chơi tiếp và Chơi mới. Mỗi tài khoản một cửa tiệm duy nhất, không nhiều slot. Chơi tiếp đọc dữ liệu máy chủ.
+Chơi mới với người đã chơi: hộp thoại xác nhận nêu rõ xóa toàn bộ tiến độ cửa tiệm cũ (tiền, nợ, kho, cấp, trang bị, nâng cấp, truyện, thành tựu/điểm riêng của lượt chơi); có nút hủy an toàn. Bắt đầu lại 300.000 xu, nợ 1.000.000 xu. Không xóa tài khoản, đơn thật, kho thật, voucher đã cấp, lượt quay, chuỗi lửa, Boss Đại Chiến. Không cho reset để nhận quà thật nhiều lần.
+Cài đặt/đường về MondoPlay: đề xuất; bố cục poster, slogan, nhạc mở đầu và vị trí Album gia đình chưa chốt. Không triển khai trong lúc chủ dự án đang bàn.
+Cần triển khai reset nguyên tử theo revision, chống thao tác đồng thời và xác nhận rõ; không reset ngầm khi mất mạng. Chính sách điểm BXH tuần và phần thưởng sau reset cần quyết định trước khi tích hợp quà thật.
+
+## 3. Gameplay mục tiêu
+Vòng chơi: nhập nguyên liệu -> chế biến/sấy -> định giá -> mở cửa -> nhận món khách gọi -> chạm/drag lấy hàng, phục vụ -> tổng kết tiền/kho/lãi -> trả nợ/nâng cấp -> chương tiếp theo.
+Mục tiêu thiết kế trước đây: ca 8–12 phút, 60% tương tác bán trực tiếp, đơn đầu trong 60 giây. Có kiên nhẫn của khách, combo/tip, khách khác nhau, mặc cả, hàng chờ. Có pause/lưu, không phạt khi offline. Khởi đầu 300k vốn, 1 triệu nợ đến hạn sau ngày 7; nếu khó khăn có trả dần/gia hạn/phục hồi (xe đẩy là hướng phát triển, chưa có code). Không tự xóa dữ liệu khi thất bại; reset chỉ do khách xác nhận.
+Ba sản phẩm ảo ban đầu: Vụn gà sấy, Tim gà sấy, Vụn sấy Mix. Kho 30 phần. Công thức, giá, chi phí và số khách hiện tại là thông số pilot, có thể cân bằng lại khi playtest.
+Tiến trình hướng đến tiệm nhỏ -> petshop -> xưởng -> đế chế; nâng cấp phải thay đổi thế giới và thao tác, không chỉ tăng số.
+Cốt truyện: ngày 1 khai trương, ngày 2 mặc cả, ngày 3 Laiky liên quan kho, ngày 4 rival Mun, ngày 5 influencer, ngày 6 mưa/máy, ngày 7 Bà Bảy đòi nợ. Các NPC: Bà Bảy, Chú Ba, Linh Boss, Mun mèo đen, Khoai chó lạc. Mục tiêu mở rộng sau tuần đầu (60 ngày là định hướng, chưa phải nội dung đã viết).
+
+## 4. Đồ họa bắt buộc
+Không SVG, CSS shapes hoặc emoji để vẽ nhân vật, vật phẩm, tiệm. PNG qua img, image-rendering: pixelated. Sân chơi 320x240, 4:3, tọa độ theo tỉ lệ; toàn trang khóa cuộn, tôn trọng safe area, cửa sổ nổi chỉ cuộn nội dung nếu cần.
+Layer 1 nền, Layer 2 nhân vật/nội thất tự sắp thứ tự theo chân Y, Layer 3 tên/bong bóng món/icon. Tên và thoại phải đọc rõ, không chồng nhau hoặc che nhân vật. HUD, khay ba món có kho, giá, nút +/-; thanh đáy Nhập hàng, Chế biến, Định giá, Sổ sách viền pixel 2–3px, bóng cứng.
+Tên ảnh chuẩn: bg_shop.png, char_thai.png, char_truc.png, char_hanh.png, char_laiky.png, char_mo.png, item_ga_say.png, item_tim_say.png, item_mix.png, mach_say.png, quay_tinh_tien.png, ke_hang.png, icon_coin.png, icon_heart.png. Sprite thay thế ở assets/. 12 PNG trước đây đã cài riêng làm fallback. Sprite nhiều khung, đi bốn hướng/làm việc/biểu cảm, NPC tự sinh hoạt, nhạc thích ứng là mục tiêu chưa đạt.
+
+## 5. Dữ liệu và hệ sinh thái
+Một site mondopet.shopping, route /?mondostory=1, plugin riêng, giữ Boss Đại Chiến nguyên vẹn. Dùng chung tài khoản/avatar/team theo định hướng, không chung tiền, kho, lượt, điểm, thưởng. Không pay-to-win. Seller Center cần cấu hình kinh tế, thoại/trend, nhiệm vụ/sự kiện, mỹ phẩm; BXH tuần điều kiện công bằng, quà thật do chủ shop cấu hình, chống lạm dụng reset. Chưa phát hành công khai.
+Máy chủ là nguồn dữ liệu chính; kiểm tra phiên đăng nhập/nonce, revision, giao dịch tiền/kho; giữ khả năng tiếp tục sau lỗi mạng. Không xóa dữ liệu cũ ngoài thao tác khách xác nhận hoặc yêu cầu rõ của chủ dự án.
+
+## 6. Hiện trạng xác minh
+16/12/2026: WordPress deployment 325966 của 0.5.1 báo success. Pilot giới hạn quản trị viên. Code có nhập/chế biến/bán/định giá, khởi đầu nhanh, trả nợ, lưu tiến độ, sprite PNG, hàng chờ cơ bản, cảnh truyện tự kích hoạt đầu/giữa/cuối ca; 7 chương, 21 cảnh, 96 lời thoại và 20 phương án lựa chọn. Kiểm tra logic JS và mô phỏng server đã được bổ sung; chưa xác nhận E2E tài khoản thật trên Safari iPhone. Chưa có poster/menu mới/reset. Chưa có game loop thời gian thực hoàn chỉnh, sprite animation đa khung, nâng cấp, chương 8+, Seller Center chuyên sâu, cân bằng BXH/quà. Không gọi pilot là sản phẩm hoàn chỉnh.
+
+## 7. Quy trình làm việc
+Trợ lý chịu trách nhiệm duy trì tài liệu này, rà lại quyết định trước mỗi thay đổi, tự xử lý chi tiết kỹ thuật. Chủ dự án chỉ cần chọn phương án ở điểm ảnh hưởng trải nghiệm/quyền lợi và phản hồi khi chơi. Khi đang bàn: không sửa gameplay hoặc triển khai. Khi chốt build: sửa thực tế, kiểm thử và nêu rõ điều đã xác minh, chưa xác minh, lỗi còn lại. Không lặp câu hỏi đã có câu trả lời; không thay đổi thiết kế đã chốt ngầm. Nếu phát hiện mâu thuẫn, nêu một điểm cần quyết định. Không bắt chủ dự án nhớ danh sách chức năng.
