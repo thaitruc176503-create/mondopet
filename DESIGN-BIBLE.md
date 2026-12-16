@@ -39,3 +39,6 @@ Trợ lý chịu trách nhiệm duy trì tài liệu này, rà lại quyết đ�
 
 ## 9. Phong cách cảnh truyện 0.5.3
 Nền tối đặc, chân dung pixel art ở góc dưới trái/phải theo người nói, không che thoại; 13 PNG biểu cảm tách riêng từ bộ tạo hình đã có. Nhịp chữ và âm báo theo nhân vật; cue shock/punch/surprise rung khung thoại ngắn một lần, không rung lúc tâm sự. Có nút tắt âm/rung trong cảnh và tôn trọng reduced motion. Rung vật lý chỉ nếu thiết bị/trình duyệt hỗ trợ. Cốt truyện kinh doanh và tiến độ giữ nguyên. Tiếp tục nâng chất lượng hình ảnh, trải nghiệm và hài kịch có nhịp; chưa có chân dung riêng cho mọi NPC.
+
+## 10. Quy tắc tên nhân vật và hội thoại
+Theo chỉ đạo chủ dự án 16/12/2026: hạn chế hiển thị tên trong gameplay thường. Không gắn tên cố định trên đầu Thái, Trúc, Boss hoặc NPC; nhận diện qua sprite và hành động. Trên đầu khách chỉ ưu tiên thanh kiên nhẫn nhỏ và bong bóng icon món/số lượng, trạng thái đóng gói nếu cần. Tương tác có thể hiện tên ngắn khi thực sự cần phân biệt, không che cảnh. Khi kích hoạt cốt truyện, tên người đang nói phải nổi bật cùng chân dung góc màn hình và khung thoại tương phản cao trên nền tối; nhân vật đổi theo lượt thoại, rung có chủ đích, không chồng lên chữ. Đây là quy tắc bắt buộc cho lần build giao diện mới, chưa thay đổi runtime.
