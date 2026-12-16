@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MondoPlay Core 2.0
  * Description: MondoPlay 2.5D balanced arena with normalized boss frames, team choreography and existing reward ledger.
- * Version: 2.0.41-reward-capacity
+ * Version: 2.0.42-score-reveal
  */
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/wheel.php';
