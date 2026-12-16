@@ -33,3 +33,6 @@ Máy chủ là nguồn dữ liệu chính; kiểm tra phiên đăng nhập/nonce
 
 ## 7. Quy trình làm việc
 Trợ lý chịu trách nhiệm duy trì tài liệu này, rà lại quyết định trước mỗi thay đổi, tự xử lý chi tiết kỹ thuật. Chủ dự án chỉ cần chọn phương án ở điểm ảnh hưởng trải nghiệm/quyền lợi và phản hồi khi chơi. Khi đang bàn: không sửa gameplay hoặc triển khai. Khi chốt build: sửa thực tế, kiểm thử và nêu rõ điều đã xác minh, chưa xác minh, lỗi còn lại. Không lặp câu hỏi đã có câu trả lời; không thay đổi thiết kế đã chốt ngầm. Nếu phát hiện mâu thuẫn, nêu một điểm cần quyết định. Không bắt chủ dự án nhớ danh sách chức năng.
+
+## 8. Pixel-perfect render (16/12/2026)
+0.5.2: stage and sprite sizes align to integer multiples of native pixels in physical device pixels (DPR), with absolute snapped coordinates and no fractional sprite transforms. Extremely small viewports use a fit fallback rather than crop. Text stays responsive. Portrait and product icon sizes also use device-grid integer scaling where possible. Existing PNG art unchanged; any softness baked into source PNG requires new assets. No gameplay or story changes.

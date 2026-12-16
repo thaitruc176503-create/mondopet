@@ -6,6 +6,32 @@ let s=boot.state,bag=[0,0,0],busy=false,pending=null,panel='',error='',talk='',m
 const el=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('vi-VN'),esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=boot.products, names=['Gà sấy','Tim sấy','Mix'];
 const W=320,H=240;
+let pixelScale=1;
+const entityPositions=new Map();
+// Scale in physical device pixels, not CSS pixels: a Retina phone may fit 3x even at 1x CSS.
+function pixelFit(w,h,nw,nh,dpr=1){
+ dpr=Math.max(1,Number(dpr)||1);
+ const limit=Math.min(Math.max(0,w)*dpr/nw,Math.max(0,h)*dpr/nh);
+ const k=Math.floor(limit+1e-8);
+ return {scale:k>=1?k/dpr:limit/dpr,integer:k>=1,physical:k};
+}
+function alignPixel(n,dpr){return Math.round(n*dpr)/dpr;}
+function fitPortrait(){
+ const img=el('scenePortrait'),box=img.parentElement;
+ if(img.hidden||!box||!img.naturalWidth||!img.naturalHeight)return;
+ const dpr=window.devicePixelRatio||1;
+ const f=pixelFit(Math.min(box.clientWidth*.65,180),Math.min(box.clientHeight,210),img.naturalWidth,img.naturalHeight,dpr);
+ if(f.scale>0){img.style.width=img.naturalWidth*f.scale+'px';img.style.height=img.naturalHeight*f.scale+'px';}
+}
+function fitIcons(root=document){
+ const dpr=window.devicePixelRatio||1;
+ root.querySelectorAll('.item-icon,.hud-icon').forEach(img=>{
+  if(!img.naturalWidth||!img.naturalHeight)return;
+  const target=img.classList.contains('hud-icon')?16:img.closest('.order-bubble')?24:window.innerHeight<=650?26:32;
+  const f=pixelFit(target,target,img.naturalWidth,img.naturalHeight,dpr);
+  if(f.scale>0){img.style.width=img.naturalWidth*f.scale+'px';img.style.height=img.naturalHeight*f.scale+'px';}
+ });
+}
 // All positions use world pixels; x/y are the bottom-center ground contact.
 const manifest=[
  {id:'shelf',file:'ke_hang.png',x:44,y:132,w:64,h:64,name:'Kệ hàng',panel:'market'},
@@ -26,15 +52,18 @@ function imageState(img,file){
 }
 function placeEntity(e,x=e.x,y=e.y){
  const node=sprites.get(e.id);if(!node)return;
- node.sprite.style.left=(100*x/W)+'%';node.sprite.style.top=(100*y/H)+'%';
- node.sprite.style.zIndex=String(Math.round(y)*16+manifest.indexOf(e)+1);
- node.label.style.left=(100*x/W)+'%';node.label.style.top=(100*(y-e.h-3)/H)+'%';
+ const px=Math.round(x),py=Math.round(y);entityPositions.set(e.id,[px,py]);
+ node.sprite.style.left=(px-Math.round(e.w/2))*pixelScale+'px';
+ node.sprite.style.top=(py-e.h)*pixelScale+'px';
+ node.sprite.style.width=e.w*pixelScale+'px';node.sprite.style.height=e.h*pixelScale+'px';
+ node.sprite.style.zIndex=String(py*16+manifest.indexOf(e)+1);
+ node.label.style.left=(px*pixelScale)+'px';node.label.style.top=((py-e.h-3)*pixelScale)+'px';
 }
 function initStage(){
  const bg=el('shopBackground');imageState(bg,'bg_shop.png');bg.src=assetURL('bg_shop.png');
  for(const e of manifest){
   const sprite=document.createElement('img');sprite.className='sprite';sprite.alt='';sprite.draggable=false;
-  sprite.width=e.w;sprite.height=e.h;sprite.style.width=(100*e.w/W)+'%';sprite.style.height=(100*e.h/H)+'%';
+  sprite.width=e.w;sprite.height=e.h;
   imageState(sprite,e.file);sprite.src=assetURL(e.file);el('entityLayer').appendChild(sprite);
   const label=document.createElement(e.panel||e.talk?'button':'div');label.className='entity-label';label.textContent=e.name;
   if(e.panel)label.dataset.panel=e.panel;if(e.talk)label.dataset.talk=e.talk;
@@ -54,8 +83,19 @@ function syncStage(){
  if(key!==guestKey){guestKey=key;const generation=++guestMotion;if(key&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){const start=performance.now();const move=t=>{if(generation!==guestMotion)return;const p=Math.min(1,(t-start)/650);placeEntity(e,290+(e.x-290)*p,238+(e.y-238)*p);if(p<1)requestAnimationFrame(move);};requestAnimationFrame(move);}else placeEntity(e);} 
 }
 function fitStage(){
- const box=el('world'),stage=el('stage');const w=Math.max(0,Math.min(box.clientWidth,box.clientHeight*W/H));
- stage.style.width=w+'px';stage.style.height=(w*H/W)+'px';
+ const box=el('world'),stage=el('stage'),dpr=window.devicePixelRatio||1;
+ const f=pixelFit(box.clientWidth,box.clientHeight,W,H,dpr);
+ if(f.scale<=0)return;
+ pixelScale=f.scale;
+ const width=W*pixelScale,height=H*pixelScale;
+ const rect=box.getBoundingClientRect(),ox=rect.left+box.clientLeft,oy=rect.top+box.clientTop;
+ stage.style.width=width+'px';stage.style.height=height+'px';
+ stage.style.left=(alignPixel(ox+(box.clientWidth-width)/2,dpr)-ox)+'px';
+ stage.style.top=(alignPixel(oy+(box.clientHeight-height)/2,dpr)-oy)+'px';
+ stage.dataset.pixelMode=f.integer?'integer-device':'small-screen-fallback';
+ stage.dataset.pixelScale=String(f.physical);
+ for(const e of manifest){const pos=entityPositions.get(e.id)||[e.x,e.y];placeEntity(e,...pos);}
+ fitPortrait();fitIcons();
 }
 const chapters=['Trúc: Mở tiệm thôi, đứa nào báo thì tự kiểm điểm.','Mơ: Khách là thượng đế, chứ không phải chủ nợ.','Trúc: Laiky, mày nhìn kho bằng ánh mắt gì đấy?','Mơ: Tiệm Mun sale rồi. Đừng hoảng, xem lại giá.','Laiky: Idol khu phố xin nhận đơn!','Thái: Tối nay mình cố thêm chút nhé em.','Trúc: Bà Bảy tới rồi, Mơ mở sổ cho chị.'];
 const lines={thai:['Thái: Anh sửa máy được, sửa tính con Mơ thì chịu.','Thái: Trúc ơi, anh đóng hàng xong rồi.'],truc:['Trúc: Laiky, mày tránh cái kho ra hộ chị.','Trúc: Anh yêu, khách đang cầm tiền kìa.'],mo:['Mơ: Ông Thái, con chó kia lại nhìn kho.','Mơ: Vào đây ngắm tao hay bán hàng?','Mơ: Đừng có manifest nữa, đi làm.'],laiky:['Laiky: Em không ăn vụng, em ăn công khai.','Laiky: Mẹ Trúc ơi, em xin vía giàu!','Laiky: Em đang kiểm định chất lượng bằng niềm tin.']};
@@ -107,7 +147,7 @@ function renderScene(){
  if(sceneResult){stopTyping();portrait.hidden=true;who.textContent=sceneResult.split(':')[0];speech.textContent=sceneResult.includes(':')?sceneResult.slice(sceneResult.indexOf(':')+1).trim():sceneResult;controls.innerHTML='<button class="primary wide" data-scene="resume">Tiếp tục chơi</button>';return;}
  if(done){stopTyping();portrait.hidden=true;who.textContent=sc.choices.length?'Sen quyết định':'Hết cảnh';speech.textContent=sc.choices.length?'Chọn cách xử lý của bạn.':'Tiếp tục câu chuyện.';controls.innerHTML=sc.choices.length?sc.choices.map((c,i)=>'<button class="story-choice wide" data-scene-choice="'+i+'" '+(busy||pending||s.cash<c.cost?'disabled':'')+'>'+esc(c.label)+'<small>'+fmt(c.cost)+' xu · Uy tín '+(c.rep>=0?'+':'')+c.rep+'</small></button>').join(''):'<button class="primary wide" data-scene-choice="0" '+(busy||pending?'disabled':'')+'>Tiếp tục</button>';
  }else{
- const [name,line]=sc.lines[sceneLine],file=portraits[name];who.textContent=name;portrait.hidden=!file;if(file){portrait.src=assetURL(file);portrait.alt=name;}
+ const [name,line]=sc.lines[sceneLine],file=portraits[name];who.textContent=name;portrait.hidden=!file;if(file){const url=assetURL(file);if(portrait.getAttribute('src')!==url){portrait.src=url;}portrait.alt=name;fitPortrait();}
  const key=sc.id+':'+sceneLine;
  if(typedText!==key){typedText=key;stopTyping();speech.textContent='';const chars=Array.from(line);let n=0;
  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)speech.textContent=line;
@@ -174,5 +214,8 @@ el('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function fit(){const v=window.visualViewport,h=v&&v.scale===1?v.height:window.innerHeight;if(h>0)document.documentElement.style.setProperty('--vh',Math.floor(h)+'px')}
 initStage();fit();fitStage();window.addEventListener('resize',()=>{fit();fitStage()},{passive:true});window.visualViewport?.addEventListener('resize',()=>{fit();fitStage()},{passive:true});if(window.ResizeObserver)new ResizeObserver(fitStage).observe(el('world'));
 el('app').addEventListener('error',e=>{if(e.target.classList?.contains('item-icon'))e.target.hidden=true;},true);
+el('app').addEventListener('load',e=>{if(e.target.id==='scenePortrait')fitPortrait();else if(e.target.classList?.contains('item-icon')||e.target.classList?.contains('hud-icon'))fitIcons(e.target.parentElement);},true);
+if(window.ResizeObserver){new ResizeObserver(fitPortrait).observe(el('scenePortrait').parentElement);}
+
 render();
  
