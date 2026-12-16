@@ -30,7 +30,7 @@ function scores(s){
   if(delta&&side&&tag){tag.textContent=(delta>0?'+':'−')+fmt(Math.abs(delta));tag.classList.toggle('loss',delta<0);tag.classList.remove('pop');side.classList.remove('mp2-score-pulse');void side.offsetWidth;tag.classList.add('pop');side.classList.add('mp2-score-pulse')}
  }
  hudPrevious=totals;
- const a=Math.max(0,totals.dog),b=Math.max(0,totals.cat),bar=$('.mp2-scorebar i');if(bar)bar.style.width=(a+b?100*a/(a+b):50)+'%';renderEvents();
+ const a=Math.max(0,totals.dog),b=Math.max(0,totals.cat),bar=$('.mp2-scorebar i');if(bar){bar.style.width=(a+b?100*a/(a+b):50)+'%';bar.parentElement.setAttribute('aria-label','Laiky '+fmt(a)+' điểm, Mơ '+fmt(b)+' điểm')}renderEvents();
 }
 function renderIdentity(){const team=state.logged&&['dog','cat'].includes(state.team)?state.team:'none',el=$('#mp2-my-team'),icon=$('#mp2-team-icon'),name=$('#mp2-team-name');if(el)el.dataset.team=team;if(name)name.textContent=team==='dog'?'Team Chó · Laiky':team==='cat'?'Team Mèo · Mơ':state.logged?'Chọn team':'Chưa đăng nhập';if(icon){icon.hidden=team==='none';if(team!=='none')icon.src=cfg.rankAssets[team+'Icon'];}document.body.dataset.myTeam=team;const status=$('#mp2-check-state');if(status){const done=!!state.daily?.tasks?.find(t=>t.id===1)?.claimed;status.textContent=done?'✓':'›';status.closest('button').classList.toggle('is-checked',done);}}
 function renderState(){renderIdentity();renderShields(state.shields);if(!state.logged){renderEvents();return}$('#mp2-days').textContent=fmt(state.streak);$('#mp2-balance').textContent=fmt(state.balance);$('#mp2-flame').replaceChildren(badge());scores(state.scores);renderTasks('daily',$('#mp2-daily'));renderTasks('weekly',$('#mp2-weekly'));renderHistory($('#mp2-history'));updateLiveSpin();if(dlg.open&&['check','daily','weekly','history','care'].includes(panel)&&!busy&&document.activeElement?.id!=='mp2-giftcode-input')renderPanel()}
@@ -169,7 +169,7 @@ const types=Object.fromEntries(prizeRows.map(n=>[n.dataset.id,n.dataset.type]));
 const stage=$('#mp2-gacha-stage'),reveal=$('.mp2-gacha-reveal');
 const log=node('div','mp2-result-log');log.hidden=true;log.setAttribute('aria-live','polite');$('.mp2-gacha-panel').append(log);
 function actualLabel(x){if(x.substituted)return '+'+fmt(x.amount)+' điểm · Quà hết hạn mức';if(x.type==='shield'&&Number(x.amount)===0)return 'Khiên đã đầy · Tối đa 5 khiên/đội';if(x.type==='points'&&Number.isFinite(Number(x.amount)))return '+'+fmt(x.amount)+' điểm'+(x.fever?' · X2':'');return (x.label||labels[x.id])+(x.blocked?' · Bị chặn':(['attack','steal','shield'].includes(x.type)&&Number(x.amount)===0?' · Không còn hiệu lực':(['attack','steal'].includes(x.type)?' · Thực tế '+fmt(x.amount)+' điểm'+(x.comeback?' · Lật kèo':'')+(x.fever?' · X2':''):'')))}
-function showResult(x,team=state.team){if(!labels[x.id])return;battleResult(x,team);const t=node('span','',actualLabel(x));log.append(t)}
+function showResult(x,team=state.team,scoreWeek=null){if(!labels[x.id])return;if(scoreWeek&&x.score_week===scoreWeek&&x.scores_after)scores(x.scores_after);battleResult(x,team);const t=node('span','',actualLabel(x));log.append(t)}
 let revealTimer=0,logTimer=0;
 function hideReveal(){clearTimeout(revealTimer);revealTimer=0;reveal.hidden=true}
 function showReveal(){hideReveal();reveal.hidden=false;revealTimer=setTimeout(hideReveal,3000)}
@@ -191,16 +191,16 @@ function setBatch(done,total,phase){batchDone=done;batchTotal=total;batchPhase=p
 function lockBatch(total){if(batchLocked||motion)return false;batchLocked=true;batchEpoch++;setBatch(0,total,'Đang chuẩn bị');return true}
 function unlockBatch(){batchLocked=false;batchDone=0;batchTotal=0;batchPhase='';updateLiveSpin()}
 function reactionTime(type){return type==='combo'?1850:type==='gift'?1550:1500}
-async function sequence(results,team){
+async function sequence(results,team,scoreWeek=null){
  if(!batchLocked||motion||!Array.isArray(results)||![1,3,5].includes(results.length)||results.some(x=>!slots.includes(x.id)))throw Error('Chuỗi quay không hợp lệ.');
  motion=true;clearCapsule();clearTimeout(logTimer);log.hidden=false;log.replaceChildren();const count=results.length;
  try{let i=0;while(i<count){
  const x=results[i];let n=1;
  while(i+n<count&&['attack','steal'].includes(x.type)&&['attack','steal'].includes(results[i+n].type)&&!x.blocked&&!results[i+n].blocked)n++;
- if(n>1){for(let j=0;j<n;j++){setBatch(i+j,count,'Đang mở viên '+(i+j+1)+'/'+count);await spinTo(results[i+j].id,count===5?850:1000,j===0?2:1,results[i+j]);showResult(results[i+j],team);reveal.querySelector('strong').textContent=actualLabel(results[i+j]);}
+ if(n>1){for(let j=0;j<n;j++){setBatch(i+j,count,'Đang mở viên '+(i+j+1)+'/'+count);await spinTo(results[i+j].id,count===5?850:1000,j===0?2:1,results[i+j]);showResult(results[i+j],team,scoreWeek);reveal.querySelector('strong').textContent=actualLabel(results[i+j]);}
  setBatch(i,count,'Đang diễn combo '+(i+1)+'–'+(i+n)+'/'+count);const combo=results.slice(i,i+n);const totalFor=type=>combo.filter(r=>r.type===type).reduce((sum,r)=>sum+Math.max(0,Number(r.amount)||0),0);reaction('combo',team,false,'',{attackAmount:totalFor('attack'),stealAmount:totalFor('steal')});await wait(reactionTime('combo'));i+=n;setBatch(i,count,'Đã hoàn tất');continue}
  setBatch(i,count,'Đang mở viên '+(i+1)+'/'+count);
- await spinTo(x.id,count===1?2000:count===3?1100:850,count===1?5:2,x);showResult(x,team);reveal.querySelector('strong').textContent=actualLabel(x);
+ await spinTo(x.id,count===1?2000:count===3?1100:850,count===1?5:2,x);showResult(x,team,scoreWeek);reveal.querySelector('strong').textContent=actualLabel(x);
  const type=x.type==='extra_spin'?'energy':x.type==='voucher'||x.type==='gift'?'gift':x.type;
  setBatch(i,count,'Đang diễn hiệu ứng '+(i+1)+'/'+count);reaction(type,team,!!x.blocked,x.id,{amount:x.amount});await wait(reactionTime(type));i++;setBatch(i,count,'Đã hoàn tất');
  }}finally{reset();motion=false;stage.classList.remove('is-mixing','is-dispensing','is-opening');}
@@ -258,9 +258,11 @@ async function runSpin(reconcile=false){
   if(!Array.isArray(res.results)||res.results.length!==pending.count||res.results.some(r=>!slots.includes(r.id)||!r.reward))throw Error('Chưa xác nhận được kết quả.');
   const next=res.state;
   if(next){state={...state,weeks:next.weeks||state.weeks,history:next.history||state.history,balance:(next.weeks||state.weeks||[]).reduce((n,w)=>n+Math.max(0,Number(w.remaining)||0),0)}}
-  scores(res.scores??next?.scores);if(res.shields){state.shields={...state.shields,...res.shields};renderShields(state.shields)}$('#mp2-balance').textContent=fmt(state.balance);giftInventory=null;
+  const scoreWeek=!recovering&&res.score_week&&res.results.every(r=>r.score_week===res.score_week&&r.scores_after)?res.score_week:null;
+  if(scoreWeek&&res.results[0].scores_before)scores(res.results[0].scores_before);
+  if(res.shields){state.shields={...state.shields,...res.shields};renderShields(state.shields)}$('#mp2-balance').textContent=fmt(state.balance);giftInventory=null;
   clearPending();
-  if(stage.dataset.renderer==='canvas2d-balanced')await sequence(res.results,state.team);else{log.hidden=false;log.replaceChildren();for(const r of res.results)showResult(r,state.team)}
+  try{if(stage.dataset.renderer==='canvas2d-balanced')await sequence(res.results,state.team,scoreWeek);else{log.hidden=false;log.replaceChildren();for(const r of res.results)showResult(r,state.team,scoreWeek)}}finally{scores(res.scores??next?.scores)}
   for(const r of res.results){if(r.reward.prize==='voucher'&&r.reward.status==='issued'&&r.reward.code){log.append(node('small','',r.reward.code),button('Sao chép mã',async()=>{try{await navigator.clipboard.writeText(r.reward.code);spinStatus.textContent='Đã sao chép mã.'}catch(e){spinStatus.textContent='Chọn mã để sao chép.'}}))}if(r.reward.status==='pending')log.append(node('small','','Quà đã ghi vào kho; kiểm tra trạng thái nhận.'))}
   spinStatus.textContent='Đã xác nhận '+res.results.length+' phần thưởng. Voucher và quà lưu trong Kho quà.';renderState();clearTimeout(logTimer);logTimer=setTimeout(()=>{log.hidden=true},6000);
  }catch(e){
