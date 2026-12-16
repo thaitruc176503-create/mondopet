@@ -35,3 +35,13 @@
 .scene-controls .story-choice small{color:#d3c4a2}
 .scene-controls .err{color:#ffb6a1}
 @media(max-height:550px){.cutscene{gap:4px;padding:6px 10px}.scene-head{padding:3px 0}.scene-settings button{min-height:24px}.scene-portrait-wrap{height:70px;flex-basis:70px}.scene-dialogue{padding:8px;max-height:74%}.scene-dialogue p{min-height:42px;font-size:14px;margin:5px 0}.scene-controls button{min-height:35px}}
+
+/* V2: name-free stage, invisible accessible hit areas, order bubble follows active guest. */
+.entity-hidden{display:none!important}
+.entity-hotspot,.entity-hotspot:active:not(:disabled){transform:translate(-50%,0);margin-top:3px;background:transparent;border:0;box-shadow:none;padding:0;min-height:0;max-width:none;border-radius:0;color:transparent;opacity:1}
+.entity-hotspot:focus-visible{outline:2px solid #fff6dd;outline-offset:-2px}
+.order-bubble{transform:translate(-50%,-100%);min-width:0;max-width:45%;padding:3px 5px;font-size:10px;white-space:nowrap}
+.order-bubble>div{gap:4px}.order-bubble .item-icon{width:18px;height:18px}
+.location-scene{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;image-rendering:pixelated;margin:0 0 8px;border:2px solid #65523c}
+.overlay[data-scene="market"],.overlay[data-scene="workshop"]{padding:0;background:#203e34}
+.overlay[data-scene="market"] .modal,.overlay[data-scene="workshop"] .modal{width:100%;height:100%;max-height:100%;border-radius:0;box-shadow:none}

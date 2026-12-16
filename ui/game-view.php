@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MondoPet Story · 0.5.3</title>
-<link rel="stylesheet" href="<?php echo esc_url(plugins_url('game.css',__FILE__).'?v=053'); ?>">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MondoPet Story · 0.5.4</title>
+<link rel="stylesheet" href="<?php echo esc_url(plugins_url('game.css',__FILE__).'?v=054'); ?>">
 </head><body>
 <main class="app" id="app">
 <header class="header"><div class="brand"><div><small>MONDOPET STORY</small><strong>Tiệm nhỏ, nợ to!</strong></div><button id="chapterBtn" data-panel="story">Chương</button><button id="mute" aria-label="Âm thanh">♫</button><a href="<?php echo esc_url(home_url('/?mondoplay=1')); ?>">Đại Chiến</a></div><div class="hud" id="hud"></div></header>
@@ -22,5 +22,5 @@
 </section>
 </main>
 <script>window.MPSTORY_BOOT=<?php echo $data; ?>;</script>
-<script src="<?php echo esc_url(plugins_url('game.js',__FILE__).'?v=053'); ?>"></script>
+<script src="<?php echo esc_url(plugins_url('game.js',__FILE__).'?v=054'); ?>"></script>
 </body></html>

@@ -46,6 +46,9 @@ const manifest=[
  {id:'waiting',file:'char_hanh.png',x:266,y:233,w:32,h:64,name:'Khách chờ'}
 ];
 const assetURL=file=>boot.art?.[file]||boot.assets+file;
+const guestArt={'Tú 1':'char_tu1.png','Tú 2':'char_tu2.png','Ly':'char_ly.png','Nga':'char_nga.png','Trang':'char_trang.png','Thảo':'char_thao.png','Phi':'char_phi.png'};
+function setGuestSprite(node,order){if(!node||!order)return;const file=guestArt[order.name];const url=assetURL(file&&boot.art?.[file]?file:'char_hanh.png');if(node.sprite.getAttribute('src')!==url)node.sprite.src=url;}
+function positionOrderBubble(x,y,h){const bubble=el('orderBubble');bubble.style.left=(Math.max(56,Math.min(W-56,x))*pixelScale)+'px';bubble.style.top=(Math.max(56,y-h-4)*pixelScale)+'px';}
 const missing=new Set(), sprites=new Map();
 function imageState(img,file){
  img.addEventListener('error',()=>{missing.add(file);img.hidden=true;el('assetNotice').hidden=false;});
@@ -58,7 +61,7 @@ function placeEntity(e,x=e.x,y=e.y){
  node.sprite.style.top=(py-e.h)*pixelScale+'px';
  node.sprite.style.width=e.w*pixelScale+'px';node.sprite.style.height=e.h*pixelScale+'px';
  node.sprite.style.zIndex=String(py*16+manifest.indexOf(e)+1);
- node.label.style.left=(px*pixelScale)+'px';node.label.style.top=((py-e.h-3)*pixelScale)+'px';
+ node.label.style.left=(px*pixelScale)+'px';node.label.style.top=((py-e.h-3)*pixelScale)+'px';node.label.style.width=e.w*pixelScale+'px';node.label.style.height=e.h*pixelScale+'px';if(e.id==='guest')positionOrderBubble(px,py,e.h);
 }
 function initStage(){
  const bg=el('shopBackground');imageState(bg,'bg_shop.png');bg.src=assetURL('bg_shop.png');
@@ -66,7 +69,7 @@ function initStage(){
   const sprite=document.createElement('img');sprite.className='sprite';sprite.alt='';sprite.draggable=false;
   sprite.width=e.w;sprite.height=e.h;
   imageState(sprite,e.file);sprite.src=assetURL(e.file);el('entityLayer').appendChild(sprite);
-  const label=document.createElement(e.panel||e.talk?'button':'div');label.className='entity-label';label.textContent=e.name;
+  const label=document.createElement(e.panel||e.talk?'button':'div');label.className='entity-label'+(e.panel||e.talk?' entity-hotspot':' entity-hidden');label.setAttribute('aria-label',e.name);label.title=e.name;label.textContent='';
   if(e.panel)label.dataset.panel=e.panel;if(e.talk)label.dataset.talk=e.talk;
   el('uiLayer').appendChild(label);sprites.set(e.id,{sprite,label});placeEntity(e);
  }
@@ -76,10 +79,10 @@ function itemIcon(i){return '<img class="item-icon" src="'+esc(assetURL(P[i].ass
 function syncStage(){
  const e=manifest.find(e=>e.id==='guest'),node=sprites.get('guest');if(!node)return;
  node.sprite.style.display=s.order?'':'none';node.label.style.display=s.order?'':'none';
- node.label.textContent=s.order?s.order.name:'Khách';
- const waiting=sprites.get('waiting');if(waiting){waiting.sprite.style.display=s.waiting?'':'none';waiting.label.style.display=s.waiting?'':'none';waiting.label.textContent=s.waiting?s.waiting.name:'Khách chờ';}
+ setGuestSprite(node,s.order);
+ const waiting=sprites.get('waiting');if(waiting){waiting.sprite.style.display=s.waiting?'':'none';waiting.label.style.display=s.waiting?'':'none';setGuestSprite(waiting,s.waiting);}
  const orderBubble=el('orderBubble');orderBubble.hidden=!s.order;
- if(s.order)orderBubble.innerHTML='<b>'+esc(s.order.name)+' gọi</b><div>'+s.order.qty.map((n,i)=>n?'<span>'+itemIcon(i)+' ×'+n+'</span>':'').join('')+'</div>';
+ if(s.order)orderBubble.innerHTML='<div>'+s.order.qty.map((n,i)=>n?'<span>'+itemIcon(i)+' '+bag[i]+'/'+n+'</span>':'').join('')+'</div>';
  const key=s.order?s.day+':'+s.idx:'';
  if(key!==guestKey){guestKey=key;const generation=++guestMotion;if(key&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){const start=performance.now();const move=t=>{if(generation!==guestMotion)return;const p=Math.min(1,(t-start)/650);placeEntity(e,290+(e.x-290)*p,238+(e.y-238)*p);if(p<1)requestAnimationFrame(move);};requestAnimationFrame(move);}else placeEntity(e);} 
 }
@@ -184,6 +187,7 @@ function renderScene(){
  if(error)controls.innerHTML+='<p class="err">'+esc(error)+'</p>';if(pending)controls.innerHTML+='<button class="wide" data-scene="retry">Kiểm tra lại giao dịch</button>';
 }
 function renderPanel(){
+ el('overlay').dataset.scene=(panel==='market'&&boot.art?.['bg_market.png'])?'market':(panel==='make'&&boot.art?.['bg_workshop.png'])?'workshop':'';
  const titles={story:'Chương '+s.day+' · '+(s.chapter?.title||'Ngày mới'),market:'Chợ đầu mối',make:'Máy sấy của Thái',price:'Bảng giá của Trúc',book:'Sổ sách của Mơ'};el('mtitle').textContent=titles[panel];let h='';
  if(panel==='story'){
  const ch=s.chapter;if(!ch){h='<p>Đã hoàn thành tuần đầu. Tiếp tục kinh doanh.</p>';}else{
@@ -192,7 +196,9 @@ function renderPanel(){
  else if(s.phase==='prep')h+=ch.choices.map((v,i)=>'<button class="wide story-choice" data-op="story" data-i="'+i+'">'+esc(v.label)+'<small>'+ (v.cost?fmt(v.cost)+' xu · ':'')+'Uy tín '+(v.rep>=0?'+':'')+v.rep+'</small></button>').join('');
  else h+='<p>Đã mở ca; có thể đọc lại chương, lựa chọn chỉ thực hiện trước ca.</p>';
  }
- }else if(panel==='market'||panel==='make'||panel==='price'){
+  }else if(panel==='market'||panel==='make'||panel==='price'){
+ const sceneFile=panel==='market'?'bg_market.png':panel==='make'?'bg_workshop.png':null;
+ if(sceneFile&&boot.art?.[sceneFile])h+='<img class="location-scene" src="'+esc(assetURL(sceneFile))+'" alt="'+(panel==='market'?'Chợ nguyên liệu':'Xưởng sấy đông khô')+'" draggable="false">';
  if(s.phase==='closed')h='<p>Đã đóng cửa. Sang ngày mới để tiếp tục.</p>';
  else P.forEach((p,i)=>{const q=panel==='market'?s.raw[i]:s.stock[i],cost=panel==='market'?p.raw+(s.phase==='open'?1000:0):p.make;h+='<div class="goods"><div><b>'+itemIcon(i)+' '+esc(p.name)+'</b><small>'+(panel==='price'?'Giá hiện tại '+fmt(s.prices[i]):panel==='market'?'Nguyên liệu '+q+' · '+fmt(cost)+'/phần':'Nguyên liệu '+s.raw[i]+' · Thành phẩm '+q+' · '+fmt(cost)+'/phần')+'</small></div><div class="buttons">';
  if(panel==='price')h+=s.phase==='prep'?'<input type="number" min="5000" max="50000" id="price'+i+'" value="'+s.prices[i]+'">'+btn('price','Lưu',i):'<small>Chỉnh trước ca</small>';
