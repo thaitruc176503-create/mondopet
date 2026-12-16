@@ -1,20 +1,19 @@
-# PNG art contract — MondoPet Story 0.3.0
+# MondoPet Story 0.5.0
+Mobile locked scene 320×240; PNG only. Layer 1 background, 2 entity ground-Y depth, 3 UI. Canonical replacement files below; place them in this plugin assets/ folder. Existing installed artwork is a fallback until replacements are supplied. Coin and heart icons are optional, text remains accessible.
 
-Native scene: 320×240 px, 4:3. Transparent PNG for every entity/prop/item; no SVG/CSS/emoji art. Keep background free of duplicate actors/props. Ground contact at bottom center of each sprite (no padding below feet). Use exact dimensions; nearest-neighbor pixel scaling.
+- `assets/bg_shop.png`
+- `assets/char_thai.png`
+- `assets/char_truc.png`
+- `assets/char_hanh.png`
+- `assets/char_laiky.png`
+- `assets/char_mo.png`
+- `assets/item_ga_say.png`
+- `assets/item_tim_say.png`
+- `assets/item_mix.png`
+- `assets/mach_say.png`
+- `assets/quay_tinh_tien.png`
+- `assets/ke_hang.png`
+- `assets/icon_coin.png`
+- `assets/icon_heart.png`
 
-| File | Dimensions | Ground anchor (x,y) |
-|---|---|---|
-| shop-bg.png | 320×240 | full stage |
-| prop-shelf.png | 64×64 | 49,108 |
-| prop-oven.png | 64×64 | 269,111 |
-| char-thai.png | 32×64 | 121,137 |
-| char-truc.png | 32×64 | 197,137 |
-| prop-counter.png | 192×48 | 160,167 |
-| char-mo.png | 32×32 | 231,177 |
-| char-laiky.png | 48×48 | 82,207 |
-| char-customer.png | 32×64 | 161,224 |
-| icon-ga-say.png | 32×32 | UI |
-| icon-tim-say.png | 32×32 | UI |
-| icon-mix.png | 32×32 | UI |
-
-Thái is Mơ's owner; Trúc is Laiky's owner; Thái and Trúc are a couple. Both pets are female. Missing PNGs are deliberately not replaced with fake graphics. The scene shows a missing-assets notice and usable interaction labels until art is supplied. Layer 1 background; layer 2 entities sorted by foot Y; layer 3 labels and dialogue. Native positions are independent of viewport.
+Extra assets char_mo.png and ke_hang.png retain Mơ and shelves. UI: ui/game-view.php, ui/game.css, ui/game.js. Seven chapters: story-chapters.php. Server state and accounting: mondopet-story.php. No customer access until owner pilot passes.
