@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MondoPet Story
  * Description: Independent account-bound shop simulation, private owner pilot.
- * Version: 0.5.4
+ * Version: 0.6.0
  */
 defined('ABSPATH') || exit;
 function mpstory_art_dir(){return WP_PLUGIN_DIR.'/mondopet-story-art/assets/';}
@@ -30,6 +30,15 @@ function mpstory_portraits(){
  foreach($files as $name){$file='portrait-'.$name.'.png';$local=WP_PLUGIN_DIR.'/mondopet-story-portraits/assets/'.$file;if(is_readable($local))$out[$name]=plugins_url('mondopet-story-portraits/assets/'.$file);}
  return $out;
 }
+function mpstory_motion_assets(){
+ $out=[];$roots=['thai'=>[32,64],'truc'=>[32,64],'laiky'=>[48,48],'mo'=>[32,32],'hanh'=>[32,64],'tu1'=>[32,64],'tu2'=>[32,64],'ly'=>[32,64],'nga'=>[32,64],'trang'=>[32,64],'thao'=>[32,64],'phi'=>[32,64],'cam'=>[32,64],'ba_bay'=>[32,64]];
+ foreach($roots as $name=>$size)foreach(['idle','walk','work'] as $mode){$file='char_'.$name.'_'.$mode.'.png';$path=__DIR__.'/assets/motion/'.$file;$info=is_readable($path)?@getimagesize($path):false;
+ if($info&&$info[2]===IMAGETYPE_PNG&&$info[0]%4===0&&$info[0]*$size[1]===4*$info[1]*$size[0])$out[$file]=plugin_dir_url(__FILE__).'assets/motion/'.$file;}
+ foreach(['think','exclaim','sweat','heart','coin','smoke'] as $name){$file='emote_'.$name.'.png';$path=__DIR__.'/assets/motion/'.$file;if(is_readable($path)&&@getimagesize($path))$out[$file]=plugin_dir_url(__FILE__).'assets/motion/'.$file;}
+ return $out;
+}
+function mpstory_oven_seconds($i,$n){return [20,28,35][$i]+[8,10,12][$i]*($n-1)+intdiv(($n-1)*($n-2),2);}
+function mpstory_oven_qty($s){return (int)($s['oven']['n']??0);}
 function mpstory_products(){return [
  ['name'=>'Vụn gà sấy','asset'=>'item_ga_say.png','raw'=>6000,'make'=>2000,'price'=>15000],
  ['name'=>'Tim gà sấy','asset'=>'item_tim_say.png','raw'=>9000,'make'=>3000,'price'=>22000],
@@ -48,7 +57,8 @@ function mpstory_order($s){
 }
 function mpstory_int($x,$lo,$hi){if(!is_int($x)||$x<$lo||$x>$hi)throw new DomainException('Thông số không hợp lệ.');return $x;}
 function mpstory_take_cost(&$qty,&$cost,$n){if($qty<$n)throw new DomainException('Kho không đủ hàng.');$v=$n===$qty?$cost:intdiv($cost*$n,$qty);$qty-=$n;$cost-=$v;return $v;}
-function mpstory_transition($s,$a){
+function mpstory_transition($s,$a,$now=null){
+ $now=$now??time();
  $p=mpstory_products();$op=$a['op']??'';$msg='';$d=$s['day'];$phase=$s['phase'];
  if($op==='story'){
   if($phase!=='prep')throw new DomainException('Đọc chương truyện trước giờ mở cửa.');
@@ -62,18 +72,23 @@ function mpstory_transition($s,$a){
   $stage=$scene['stage'];$choices=$scene['choices'];$msg='Thái: Mình tiếp tục nhé.';
   if($choices){$i=mpstory_int($a['i']??null,0,count($choices)-1);$choice=$choices[$i];$fee=$choice['cost'];if($s['cash']<$fee)throw new DomainException('Không đủ vốn cho lựa chọn này.');$s['cash']-=$fee;$s['expense']+=$fee;$s['rep']=max(0,min(100,$s['rep']+$choice['rep']));$s['story_mid_choices'][$d]=$i;$msg=$choice['reply'];}
   $s['story_seen'][$d][$stage]=true;
+ }elseif($op==='collect_oven'){
+  $job=$s['oven']??null;if(!$job)throw new DomainException('Máy sấy chưa có mẻ.');
+  if($now<$job['ready_at'])throw new DomainException('Mẻ sấy chưa hoàn thành.');
+  $s['stock'][$job['i']]+=$job['n'];$s['stockcost'][$job['i']]+=$job['cost'];unset($s['oven']);$msg='Thái: Mẻ sấy xong! Hàng lên kệ rồi.';
  }elseif($op==='batch'||$op==='starter'){
   if(!in_array($phase,['prep','open'],true))throw new DomainException('Đã đóng cửa.');
+  if(!empty($s['oven']))throw new DomainException('Máy sấy đang có mẻ. Thu hàng trước khi chạy mẻ mới.');
   if($op==='starter'){
    if($phase!=='prep'||$d!==1||$s['idx']!==0||array_sum($s['stock'])!==0||array_sum($s['raw'])!==0)throw new DomainException('Chỉ dùng khi tiệm ngày đầu còn trống.');
    $q=[6,3,3];
-  }else{$i=mpstory_int($a['i']??null,0,2);$n=mpstory_int($a['n']??null,1,10);$q=[0,0,0];$q[$i]=$n;}
+  }else{$i=mpstory_int($a['i']??null,0,2);$n=mpstory_int($a['n']??null,1,5);$q=[0,0,0];$q[$i]=$n;}
   $need=0;$cost=0;foreach($q as $i=>$n){$buy=max(0,$n-$s['raw'][$i]);$need+=$buy;$cost+=$buy*($p[$i]['raw']+($phase==='open'?1000:0))+$n*$p[$i]['make'];}
   if(array_sum($s['raw'])+array_sum($s['stock'])+$need>30)throw new DomainException('Kho tối đa 30 phần.');
   if($s['cash']<$cost)throw new DomainException('Không đủ vốn chuẩn bị mẻ này.');
-  foreach($q as $i=>$n){if(!$n)continue;$buy=max(0,$n-$s['raw'][$i]);$v=$buy*($p[$i]['raw']+($phase==='open'?1000:0));$s['raw'][$i]+=$buy;$s['rawcost'][$i]+=$v;$c=mpstory_take_cost($s['raw'][$i],$s['rawcost'][$i],$n);$s['stock'][$i]+=$n;$s['stockcost'][$i]+=$c+$n*$p[$i]['make'];}
+  foreach($q as $i=>$n){if(!$n)continue;$buy=max(0,$n-$s['raw'][$i]);$v=$buy*($p[$i]['raw']+($phase==='open'?1000:0));$s['raw'][$i]+=$buy;$s['rawcost'][$i]+=$v;$c=mpstory_take_cost($s['raw'][$i],$s['rawcost'][$i],$n);if($op==='starter'){$s['stock'][$i]+=$n;$s['stockcost'][$i]+=$c+$n*$p[$i]['make'];}else{$s['oven']=['i'=>$i,'n'=>$n,'cost'=>$c+$n*$p[$i]['make'],'started_at'=>$now,'ready_at'=>$now+mpstory_oven_seconds($i,$n)];}}
   $s['cash']-=$cost;
-  if($op==='starter'){$s['phase']='open';$msg='Trúc: Hàng sẵn rồi! Khách tới, chạm gói gà sấy để lấy hàng nhé.';}else{$msg='Thái: Hàng lên kệ rồi. Laiky, đừng kiểm định bằng mồm!';}
+  if($op==='starter'){$s['phase']='open';$msg='Trúc: Hàng sẵn rồi! Khách tới, chạm gói gà sấy để lấy hàng nhé.';}else{$msg='Thái: Đang sấy, chờ máy hoàn thành nhé.';}
  }elseif(in_array($op,['buy','make','price'],true)){
   if(!in_array($phase,['prep','open'],true))throw new DomainException('Đã đóng cửa.');
   $i=mpstory_int($a['i']??null,0,2);
@@ -83,13 +98,13 @@ function mpstory_transition($s,$a){
   }else{
    $n=mpstory_int($a['n']??null,1,10);
    if($op==='buy'){
-    if(array_sum($s['raw'])+array_sum($s['stock'])+$n>30)throw new DomainException('Kho tối đa 30 phần.');
+    if(array_sum($s['raw'])+array_sum($s['stock'])+mpstory_oven_qty($s)+$n>30)throw new DomainException('Kho tối đa 30 phần.');
     $unit=$p[$i]['raw']+($phase==='open'?1000:0);$v=$unit*$n;
     if($s['cash']<$v)throw new DomainException('Không đủ tiền nhập.');
     $s['cash']-=$v;$s['raw'][$i]+=$n;$s['rawcost'][$i]+=$v;$msg='Trúc: Nhập hàng rồi, Laiky tránh xa cái kho ra.';
    }else{
-    $v=$p[$i]['make']*$n;if($s['cash']<$v)throw new DomainException('Không đủ tiền chế biến.');
-    $c=mpstory_take_cost($s['raw'][$i],$s['rawcost'][$i],$n);$s['cash']-=$v;$s['stock'][$i]+=$n;$s['stockcost'][$i]+=$c+$v;$msg='Thái: Mẻ này xong rồi, đóng hàng thôi.';
+    if(!empty($s['oven']))throw new DomainException('Máy sấy đang bận.');if($n>5)throw new DomainException('Tối đa 5 phần mỗi mẻ thử nghiệm.');$v=$p[$i]['make']*$n;if($s['cash']<$v)throw new DomainException('Không đủ tiền chế biến.');
+    $c=mpstory_take_cost($s['raw'][$i],$s['rawcost'][$i],$n);$s['cash']-=$v;$s['oven']=['i'=>$i,'n'=>$n,'cost'=>$c+$v,'started_at'=>$now,'ready_at'=>$now+mpstory_oven_seconds($i,$n)];$msg='Thái: Máy đang chạy, đợi mẻ sấy nhé.';
    }
   }
  }elseif($op==='open'){
@@ -108,6 +123,7 @@ function mpstory_transition($s,$a){
   }else{$s['combo']=0;$s['rep']=max(0,$s['rep']-2);$msg='Mơ: Khách đi rồi. Thôi, lo đơn tiếp theo.';}
   $s['idx']++;
  }elseif($op==='close'){
+  if(!empty($s['oven']))throw new DomainException('Thu mẻ sấy trước khi đóng cửa.');
   if($phase!=='open'||$s['idx']<mpstory_limit($s))throw new DomainException('Phục vụ hoặc bỏ qua các đơn còn lại trước.');
   $fee=min($s['cash'],35000);$s['cash']-=$fee;$s['expense']+=35000;$s['debt']+=35000-$fee;
   $s['history'][]=['day'=>$d,'sales'=>$s['sold'],'revenue'=>$s['revenue'],'profit'=>$s['revenue']-$s['cogs']-$s['expense'],'cash'=>$s['cash']];
@@ -143,7 +159,7 @@ function mpstory_load($uid){
  return $s;
 }
 function mpstory_view($s){
- unset($s['log'],$s['receipt']);$s['order']=mpstory_order($s);$s['limit']=mpstory_limit($s);
+ unset($s['log'],$s['receipt']);$s['server_now']=time();$s['oven']=$s['oven']??null;$s['order']=mpstory_order($s);$s['limit']=mpstory_limit($s);
  $next=$s;$next['idx']++;$s['waiting']=mpstory_order($next);
  $s['chapter']=mpstory_chapter($s['day']);$s['story_choice']=$s['story_choices'][$s['day']]??null;$s['scene']=mpstory_scene($s);
  return $s;
@@ -172,9 +188,9 @@ function mpstory_test(){
   $s=mpstory_initial();$checks=0;
   try{mpstory_transition($s,['op'=>'buy','i'=>0,'n'=>11]);return 'FAIL invalid quantity';}catch(DomainException $e){$checks++;}
   for($d=1;$d<=7;$d++){
-   $s=mpstory_transition($s,['op'=>'buy','i'=>0,'n'=>1]);$s=mpstory_transition($s,['op'=>'make','i'=>0,'n'=>1]);$s=mpstory_transition($s,['op'=>'open']);
+   $s=mpstory_transition($s,['op'=>'buy','i'=>0,'n'=>1]);$s=mpstory_transition($s,['op'=>'make','i'=>0,'n'=>1],1000);$s=mpstory_transition($s,['op'=>'collect_oven'],1020);$s=mpstory_transition($s,['op'=>'open']);
    while($o=mpstory_order($s)){
-    foreach($o['qty'] as $i=>$n){$need=max(0,$n-$s['stock'][$i]);if($need){$s=mpstory_transition($s,['op'=>'buy','i'=>$i,'n'=>$need]);$s=mpstory_transition($s,['op'=>'make','i'=>$i,'n'=>$need]);}}
+    foreach($o['qty'] as $i=>$n){$need=max(0,$n-$s['stock'][$i]);if($need){$s=mpstory_transition($s,['op'=>'buy','i'=>$i,'n'=>$need]);$s=mpstory_transition($s,['op'=>'make','i'=>$i,'n'=>$need],1000);$s=mpstory_transition($s,['op'=>'collect_oven'],1000+mpstory_oven_seconds($i,$need));}}
     $before=$s['cash'];$s=mpstory_transition($s,['op'=>'serve','bag'=>$o['qty']]);if($s['cash']<=$before||min($s['stock'])<0)return 'FAIL sale';$checks++;
    }
    $s=mpstory_transition($s,['op'=>'close']);if($d===7)$s=mpstory_transition($s,['op'=>'pay']);else $s=mpstory_transition($s,['op'=>'next']);
@@ -185,7 +201,12 @@ function mpstory_test(){
   for($i=0;$i<3;$i++)$t=mpstory_transition($t,['op'=>'buy','i'=>0,'n'=>10]);try{mpstory_transition($t,['op'=>'buy','i'=>0,'n'=>1]);return 'FAIL capacity';}catch(DomainException $e){$checks++;}
   $starter=mpstory_transition(mpstory_initial(),['op'=>'starter']);if($starter['phase']!=='open'||$starter['stock']!==[6,3,3]||$starter['cash']!==171000)return 'FAIL starter accounting';
   $order=mpstory_order($starter);$sold=mpstory_transition($starter,['op'=>'serve','bag'=>$order['qty']]);if($sold['cash']!==186000||$sold['stock']!==[5,3,3])return 'FAIL first sale';
-  $b=mpstory_transition($sold,['op'=>'batch','i'=>0,'n'=>2]);if($b['cash']!==168000||$b['stock'][0]!==7||$b['stockcost'][0]!==58000)return 'FAIL batch accounting';
+  $b=mpstory_transition($sold,['op'=>'batch','i'=>0,'n'=>2],1000);
+  if($b['cash']!==168000||$b['stock'][0]!==5||$b['oven']['cost']!==18000||$b['oven']['ready_at']!==1028)return 'FAIL oven reservation';
+  foreach([['op'=>'collect_oven'],['op'=>'batch','i'=>0,'n'=>1],['op'=>'close']] as $bad){try{mpstory_transition($b,$bad,1001);return 'FAIL oven guard';}catch(DomainException $e){$checks++;}}
+  $b=mpstory_transition($b,['op'=>'collect_oven'],1028);if($b['stock'][0]!==7||$b['stockcost'][0]!==58000||isset($b['oven']))return 'FAIL batch accounting';
+  try{mpstory_transition($b,['op'=>'collect_oven'],1029);return 'FAIL duplicate collect';}catch(DomainException $e){$checks++;}
+  if(mpstory_oven_seconds(2,5)<=mpstory_oven_seconds(2,1))return 'FAIL duration';
   try{mpstory_transition($starter,['op'=>'starter']);return 'FAIL repeated starter';}catch(DomainException $e){$checks++;}
   $t=mpstory_transition(mpstory_initial(),['op'=>'story','i'=>1]);$chapter=mpstory_chapter(1);if($t['story_choices'][1]!==1||$t['cash']!==300000-$chapter['choices'][1]['cost']||$t['expense']!==$chapter['choices'][1]['cost'])return 'FAIL story ledger';
   try{mpstory_transition($t,['op'=>'story','i'=>0]);return 'FAIL duplicate story';}catch(DomainException $e){$checks++;}
@@ -198,8 +219,8 @@ add_action('admin_menu',function(){add_menu_page('MondoPet Story','MondoPet Stor
 add_action('template_redirect',function(){
  if(!isset($_GET['mondostory']))return;
  nocache_headers();header('X-Robots-Tag: noindex, nofollow',true);
- if(!mpstory_allowed()){status_header(200);echo '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MondoPet Story</title><body><h1>MondoPet Story · Hai Boss khởi nghiệp</h1><p>Bản chơi thử riêng dành cho quản trị viên.</p><h2>'.(strpos(mpstory_test(),'PASS ')===0?'Kiểm thử luật chơi: PASS':'Kiểm thử luật chơi: CHƯA ĐẠT').'</h2><h2>Đồ họa: '.esc_html(mpstory_art_status()).'</h2><h2>Chân dung: '.count(mpstory_portraits()).'/13 PNG</h2><h2>Đồ họa V2: '.count(mpstory_art_v2()).'/26 PNG</h2><a href="'.esc_url(wp_login_url(home_url('/?mondostory=1'))).'">Đăng nhập quản trị</a> · <a href="'.esc_url(home_url('/?mondoplay=1')).'">Boss Đại Chiến</a></body></html>';exit;}
+ if(!mpstory_allowed()){status_header(200);echo '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MondoPet Story</title><body><h1>MondoPet Story · Hai Boss khởi nghiệp</h1><p>Bản chơi thử riêng dành cho quản trị viên.</p><h2>'.(strpos(mpstory_test(),'PASS ')===0?'Kiểm thử luật chơi: PASS':'Kiểm thử luật chơi: CHƯA ĐẠT').'</h2><h2>Đồ họa: '.esc_html(mpstory_art_status()).'</h2><h2>Chân dung: '.count(mpstory_portraits()).'/13 PNG</h2><h2>Đồ họa V2: '.count(mpstory_art_v2()).'/26 PNG</h2><h2>Motion: '.count(mpstory_motion_assets()).' PNG</h2><a href="'.esc_url(wp_login_url(home_url('/?mondostory=1'))).'">Đăng nhập quản trị</a> · <a href="'.esc_url(home_url('/?mondoplay=1')).'">Boss Đại Chiến</a></body></html>';exit;}
  try{$s=mpstory_load(get_current_user_id());}catch(Throwable $e){status_header(503);echo 'Chưa khởi tạo được sổ game.';exit;}
- $data=wp_json_encode(['state'=>mpstory_view($s),'products'=>mpstory_products(),'nonce'=>wp_create_nonce('mpstory'),'url'=>admin_url('admin-ajax.php'),'assets'=>plugin_dir_url(__FILE__).'assets/','art'=>mpstory_asset_urls(),'portraits'=>mpstory_portraits()],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
+ $data=wp_json_encode(['state'=>mpstory_view($s),'products'=>mpstory_products(),'nonce'=>wp_create_nonce('mpstory'),'url'=>admin_url('admin-ajax.php'),'assets'=>plugin_dir_url(__FILE__).'assets/','art'=>mpstory_asset_urls(),'portraits'=>mpstory_portraits(),'motion'=>mpstory_motion_assets()],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
  ?><?php require __DIR__.'/ui/game-view.php'; exit;
 },-32700);

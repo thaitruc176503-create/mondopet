@@ -1,2 +1,4 @@
 # MondoPet Story
 PNG assets: bg_shop.png, char_thai.png, char_truc.png, char_hanh.png, char_laiky.png, char_mo.png, item_ga_say.png, item_tim_say.png, item_mix.png, mach_say.png, quay_tinh_tien.png, ke_hang.png, icon_coin.png, icon_heart.png. Existing art plugin fallback retained. Story 0.5.1: automatic intro, mid-shift and end-of-day scenes, server-validated choices.
+## Motion atlas 0.6.0
+Đặt vào assets/motion/. 4 frame ngang bằng nhau, PNG alpha, không chữ/viền sheet. Sprite hướng mặc định sang phải, lật trái qua CSS. Người 32x64/frame (atlas 128x64 hoặc bội nguyên), Laiky 48x48 (192x48), Mơ 32x32 (128x32). Các ID thai,truc,laiky,mo,hanh,tu1,tu2,cam,ly,nga,trang,thao,phi,ba_bay: char_<id>_idle.png, char_<id>_walk.png, char_<id>_work.png. Emote PNG 24x24 hoặc bội nguyên: emote_think.png, emote_exclaim.png, emote_sweat.png, emote_heart.png, emote_coin.png, emote_smoke.png. Sheet không tồn tại/không đúng tỷ lệ sẽ dùng ảnh tĩnh. Không vẽ rig, không SVG. 

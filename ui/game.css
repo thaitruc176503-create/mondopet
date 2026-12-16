@@ -45,3 +45,34 @@
 .location-scene{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;image-rendering:pixelated;margin:0 0 8px;border:2px solid #65523c}
 .overlay[data-scene="market"],.overlay[data-scene="workshop"]{padding:0;background:#203e34}
 .overlay[data-scene="market"] .modal,.overlay[data-scene="workshop"] .modal{width:100%;height:100%;max-height:100%;border-radius:0;box-shadow:none}
+
+/* 0.6.0: percent-positioned actors, feet-based depth, clipped 4-frame PNG strip. */
+.stage{aspect-ratio:4/3}
+.sprite-actor{position:absolute;pointer-events:none;isolation:isolate}
+.sprite-facing,.sprite-visual{position:absolute;inset:0;transform-origin:center bottom}
+.sprite-visual{overflow:hidden}
+.sprite-static,.sprite-strip{position:absolute;top:0;left:0;max-width:none;height:100%;image-rendering:crisp-edges;image-rendering:pixelated;object-fit:fill}
+.sprite-static{width:100%}.sprite-strip{width:400%;animation:sprite-frames 800ms steps(4,end) infinite}
+.sprite-actor[data-motion="walk"] .sprite-strip{animation-duration:480ms}
+.sprite-actor[data-motion="work"] .sprite-strip{animation-duration:640ms}
+@keyframes sprite-frames{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.sprite-actor[data-character="yes"][data-sheet="no"][data-motion="idle"] .sprite-visual{animation:idle-bob 1.2s steps(2,end) infinite}
+.sprite-actor[data-sheet="no"][data-motion="walk"] .sprite-visual{animation:walk-bob 420ms steps(2,end) infinite}
+.sprite-actor[data-sheet="no"][data-motion="work"] .sprite-visual{animation:work-bob 560ms steps(2,end) infinite}
+@keyframes idle-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes walk-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes work-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+.sprite-actor[data-running="yes"] .sprite-facing{animation:machine-shake 180ms steps(2,end) infinite}
+@keyframes machine-shake{0%,100%{transform:translateX(0)}50%{transform:translateX(1px)}}
+.entity-hotspot,.entity-hotspot:active:not(:disabled){transform:none;margin:0}
+.actor-emote{position:absolute;z-index:7;width:24px;height:24px;transform:translate(-50%,-100%);background:#fff6dd;border:2px solid #766044;border-radius:5px;display:grid;place-items:center;font-size:16px;line-height:1;font-weight:900}
+.actor-emote img{width:20px;height:20px;object-fit:contain;image-rendering:pixelated}
+.actor-emote[data-kind="sweat"],.actor-emote[data-kind="exclaim"]{border-color:#b46b4a;color:#a53426}
+.oven-meter{position:absolute;transform:translateX(-50%);z-index:6;width:19%;background:#fff6dd;border:2px solid #65523c;padding:2px;text-align:center;font-size:10px;line-height:1}
+.oven-track{height:5px;background:#a99b80}.oven-track>div{height:100%;background:#5c9a67;width:0}
+.oven-smoke{position:absolute;width:24px;height:24px;transform:translate(-50%,-100%);image-rendering:pixelated;z-index:6;animation:oven-smoke 1.5s steps(5,end) infinite}
+@keyframes oven-smoke{from{transform:translate(-50%,-80%);opacity:1}to{transform:translate(-50%,-160%);opacity:0}}
+.oven-status{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#f9e8c4;padding:4px 6px;border:2px solid #88704d;font-size:11px}
+.oven-status button{min-height:25px;font-size:10px;padding:2px 4px}
+.sprite-actor[hidden],.sprite-static[hidden],.sprite-strip[hidden],.actor-emote[hidden],.actor-emote img[hidden],.actor-emote span[hidden],.oven-meter[hidden],.oven-smoke[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.sprite-strip{animation:none!important;transform:none!important}.sprite-visual,.sprite-facing,.oven-smoke{animation:none!important}}
