@@ -1,6 +1,7 @@
 
 'use strict';
 const boot=window.MPSTORY_BOOT;
+let sceneId='',sceneLine=0,sceneResult='',sceneReply='',typeTimer=0,typedText='';
 let s=boot.state,bag=[0,0,0],busy=false,pending=null,panel='',error='',talk='',muted=false,audio,dialogueIndex=0,guestKey='',guestMotion=0;
 const el=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('vi-VN'),esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=boot.products, names=['Gà sấy','Tim sấy','Mix'];
@@ -90,6 +91,31 @@ function render(){
  el('game').innerHTML=h;
  if(busy||pending)el('game').querySelectorAll('[data-op],[data-local]').forEach(x=>x.disabled=true);
  if(panel)renderPanel();
+ renderScene();
+}
+const portraits={'Thái':'char_thai.png','Trúc':'char_truc.png','Mơ':'char_mo.png','Laiky':'char_laiky.png','Chị Hạnh':'char_hanh.png','Chị Linh':'char_hanh.png'};
+function stopTyping(){if(typeTimer){clearInterval(typeTimer);typeTimer=0;}}
+function renderScene(){
+ const sc=s.scene,root=el('cutscene');if(!sc&&!sceneResult){root.hidden=true;stopTyping();sceneId='';return;}
+ if(panel){panel='';el('overlay').hidden=true;}
+ root.hidden=false;
+ if(sc&&sceneId!==sc.id){sceneId=sc.id;sceneLine=0;typedText='';stopTyping();}
+ const done=!!sceneResult||sceneLine>=(sc?.lines.length||0);
+ el('sceneTitle').textContent=sceneResult?'Kết quả lựa chọn':('Ngày '+s.day+' · '+sc.label+' · '+sc.title);
+ el('sceneCounter').textContent=sceneResult?'':Math.min(sceneLine+1,sc.lines.length)+'/'+sc.lines.length;
+ const portrait=el('scenePortrait'),who=el('sceneWho'),speech=el('sceneText'),controls=el('sceneControls');
+ if(sceneResult){stopTyping();portrait.hidden=true;who.textContent=sceneResult.split(':')[0];speech.textContent=sceneResult.includes(':')?sceneResult.slice(sceneResult.indexOf(':')+1).trim():sceneResult;controls.innerHTML='<button class="primary wide" data-scene="resume">Tiếp tục chơi</button>';return;}
+ if(done){stopTyping();portrait.hidden=true;who.textContent=sc.choices.length?'Sen quyết định':'Hết cảnh';speech.textContent=sc.choices.length?'Chọn cách xử lý của bạn.':'Tiếp tục câu chuyện.';controls.innerHTML=sc.choices.length?sc.choices.map((c,i)=>'<button class="story-choice wide" data-scene-choice="'+i+'" '+(busy||pending||s.cash<c.cost?'disabled':'')+'>'+esc(c.label)+'<small>'+fmt(c.cost)+' xu · Uy tín '+(c.rep>=0?'+':'')+c.rep+'</small></button>').join(''):'<button class="primary wide" data-scene-choice="0" '+(busy||pending?'disabled':'')+'>Tiếp tục</button>';
+ }else{
+ const [name,line]=sc.lines[sceneLine],file=portraits[name];who.textContent=name;portrait.hidden=!file;if(file){portrait.src=assetURL(file);portrait.alt=name;}
+ const key=sc.id+':'+sceneLine;
+ if(typedText!==key){typedText=key;stopTyping();speech.textContent='';const chars=Array.from(line);let n=0;
+ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)speech.textContent=line;
+ else typeTimer=setInterval(()=>{speech.textContent=chars.slice(0,++n).join('');if(n>=chars.length)stopTyping();},22);
+ }
+ controls.innerHTML='<button data-scene="skip">Bỏ qua thoại</button><button class="primary" data-scene="advance">Tiếp lời</button>';
+ }
+ if(error)controls.innerHTML+='<p class="err">'+esc(error)+'</p>';if(pending)controls.innerHTML+='<button class="wide" data-scene="retry">Kiểm tra lại giao dịch</button>';
 }
 function renderPanel(){
  const titles={story:'Chương '+s.day+' · '+(s.chapter?.title||'Ngày mới'),market:'Chợ đầu mối',make:'Máy sấy của Thái',price:'Bảng giá của Trúc',book:'Sổ sách của Mơ'};el('mtitle').textContent=titles[panel];let h='';
@@ -119,12 +145,23 @@ function pop(v){const x=document.createElement('div');x.className='cashpop';x.te
 async function request(a){if(busy)return;busy=true;error='';render();
  try{const form=new URLSearchParams({action:'mpstory_action',nonce:boot.nonce,mode:a?'write':'read',payload:a?JSON.stringify(a):''}),ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);let j;
  try{const r=await fetch(boot.url,{method:'POST',credentials:'same-origin',body:form,signal:ctrl.signal});j=await r.json();}finally{clearTimeout(timer);}
- if(j.success){const old=s;s=j.data;pending=null;talk='';if(!a||a.op==='serve'||a.op==='skip'||s.idx!==old.idx)bag=[0,0,0];else bag=bag.map((n,i)=>Math.min(n,s.stock[i]));if(a?.op==='serve'&&s.cash>old.cash){pop(s.cash-old.cash);}if(a?.op==='next'&&s.chapter){panel='story';}sound(true);}
+ if(j.success){const old=s;s=j.data;pending=null;talk='';if(!a||a.op==='serve'||a.op==='skip'||s.idx!==old.idx)bag=[0,0,0];else bag=bag.map((n,i)=>Math.min(n,s.stock[i]));if(a?.op==='serve'&&s.cash>old.cash){pop(s.cash-old.cash);}if(a?.op==='story'||a?.op==='story_scene'){if(old.scene?.choices?.length){sceneResult=s.last;sceneId='';}panel='';el('overlay').hidden=true;}sound(true);}
  else{if(j.data?.state){s=j.data.state;bag=[0,0,0];pending=null;}else if(j.data?.message&&!j.data.message.startsWith('Chưa xác nhận'))pending=null;error=j.data?.message||'Chưa xác nhận được giao dịch.';sound(false);}
  }catch(e){error='Mất kết nối. Kiểm tra lại giao dịch trước khi chơi tiếp.';}finally{busy=false;render();}
 }
 function id(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')}
 el('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.scene||b.dataset.sceneChoice!==undefined){
+ const act=b.dataset.scene;
+ if(act==='retry'){request(pending||null);return;}
+ if(busy||pending)return;
+ if(act==='resume'){sceneResult='';renderScene();return;}
+ if(!s.scene)return;
+ if(act==='skip'){stopTyping();sceneLine=s.scene.lines.length;renderScene();return;}
+ if(act==='advance'){if(typeTimer){stopTyping();el('sceneText').textContent=s.scene.lines[sceneLine][1];}else{sceneLine++;typedText='';renderScene();}sound(true);return;}
+ const sc=s.scene;const a={op:sc.stage==='intro'?'story':'story_scene',scene:sc.id,i:Number(b.dataset.sceneChoice),rev:s.rev,id:id()};pending=a;request(a);return;
+ }
+ if(s.scene||sceneResult)return;
  if(b.id==='mute'){muted=!muted;b.textContent=muted?'♪ ×':'♫';return;}
  if(b.id==='mclose'){panel='';el('overlay').hidden=true;return;}
  if(b.id==='retry'||b.id==='retryModal'||b.id==='read'){request(pending||null);return;}

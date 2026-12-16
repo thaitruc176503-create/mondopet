@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MondoPet Story
  * Description: Independent account-bound shop simulation, private owner pilot.
- * Version: 0.5.0
+ * Version: 0.5.1
  */
 defined('ABSPATH') || exit;
 function mpstory_art_dir(){return WP_PLUGIN_DIR.'/mondopet-story-art/assets/';}
@@ -47,6 +47,11 @@ function mpstory_transition($s,$a){
   if($s['cash']<$fee)throw new DomainException('Không đủ vốn cho lựa chọn này.');
   $s['cash']-=$fee;$s['expense']+=$fee;$s['rep']=max(0,min(100,$s['rep']+$choice['rep']));
   $s['story_choices'][$d]=$i;$msg=$choice['reply'];
+ }elseif($op==='story_scene'){
+  $scene=mpstory_scene($s);if(!$scene||$scene['stage']==='intro'||($a['scene']??null)!==$scene['id'])throw new DomainException('Cảnh truyện đã thay đổi.');
+  $stage=$scene['stage'];$choices=$scene['choices'];$msg='Thái: Mình tiếp tục nhé.';
+  if($choices){$i=mpstory_int($a['i']??null,0,count($choices)-1);$choice=$choices[$i];$fee=$choice['cost'];if($s['cash']<$fee)throw new DomainException('Không đủ vốn cho lựa chọn này.');$s['cash']-=$fee;$s['expense']+=$fee;$s['rep']=max(0,min(100,$s['rep']+$choice['rep']));$s['story_mid_choices'][$d]=$i;$msg=$choice['reply'];}
+  $s['story_seen'][$d][$stage]=true;
  }elseif($op==='batch'||$op==='starter'){
   if(!in_array($phase,['prep','open'],true))throw new DomainException('Đã đóng cửa.');
   if($op==='starter'){
@@ -130,7 +135,7 @@ function mpstory_load($uid){
 function mpstory_view($s){
  unset($s['log'],$s['receipt']);$s['order']=mpstory_order($s);$s['limit']=mpstory_limit($s);
  $next=$s;$next['idx']++;$s['waiting']=mpstory_order($next);
- $s['chapter']=mpstory_chapter($s['day']);$s['story_choice']=$s['story_choices'][$s['day']]??null;
+ $s['chapter']=mpstory_chapter($s['day']);$s['story_choice']=$s['story_choices'][$s['day']]??null;$s['scene']=mpstory_scene($s);
  return $s;
 }
 function mpstory_ajax(){
@@ -174,7 +179,9 @@ function mpstory_test(){
   try{mpstory_transition($starter,['op'=>'starter']);return 'FAIL repeated starter';}catch(DomainException $e){$checks++;}
   $t=mpstory_transition(mpstory_initial(),['op'=>'story','i'=>1]);$chapter=mpstory_chapter(1);if($t['story_choices'][1]!==1||$t['cash']!==300000-$chapter['choices'][1]['cost']||$t['expense']!==$chapter['choices'][1]['cost'])return 'FAIL story ledger';
   try{mpstory_transition($t,['op'=>'story','i'=>0]);return 'FAIL duplicate story';}catch(DomainException $e){$checks++;}
-  return 'PASS '.($checks+6).' checks; 7 days; cash '.$s['cash'].'; debt 0';
+  $x=mpstory_initial();if(mpstory_scene($x)['id']!=='1:intro')return 'FAIL auto intro';$x=mpstory_transition($x,['op'=>'story','i'=>1]);if(mpstory_scene($x)!==null)return 'FAIL intro replay';$x=mpstory_transition($x,['op'=>'starter']);$x['idx']=4;if(mpstory_scene($x)['id']!=='1:mid')return 'FAIL mid trigger';$x=mpstory_transition($x,['op'=>'story_scene','scene'=>'1:mid','i'=>0]);if(mpstory_scene($x)!==null)return 'FAIL mid replay';$x['phase']='closed';if(mpstory_scene($x)['id']!=='1:end')return 'FAIL ending trigger';$x=mpstory_transition($x,['op'=>'story_scene','scene'=>'1:end','i'=>0]);if(mpstory_scene($x)!==null)return 'FAIL ending replay';
+  $y=mpstory_initial();$y['day']=3;$y['phase']='open';$y['idx']=4;$y['story_choices'][3]=1;$y=mpstory_transition($y,['op'=>'story_scene','scene'=>'3:mid','i'=>0]);if($y['cash']!==295000||$y['expense']!==5000||$y['rep']!==62)return 'FAIL mid ledger';
+  return 'PASS '.($checks+13).' checks; 7 days; cash '.$s['cash'].'; debt 0';
  }catch(Throwable $e){return 'FAIL '.$e->getMessage();}
 }
 add_action('admin_menu',function(){add_menu_page('MondoPet Story','MondoPet Story','manage_options','mpstory',function(){echo '<div class="wrap"><h1>MondoPet Story · Thử nghiệm riêng</h1><p>'.esc_html(mpstory_test()).'</p><p><a class="button button-primary" href="'.esc_url(home_url('/?mondostory=1')).'">Vào chơi</a></p><p>Chỉ quản trị viên. Không dùng kho hoặc quà thật.</p></div>';},'dashicons-store');});
