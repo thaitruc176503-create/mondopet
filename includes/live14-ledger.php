@@ -220,7 +220,7 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
    $r['reward']=$row;if($r['type']==='gift')$r['label']=mptr_snack_name((int)$row['value']);
   }unset($r);
   $scores=mp2_week_scores();$state=mptr_state();$state['scores']=$scores;
-  return ['results'=>$out,'state'=>$state,'scores'=>$scores,'shields'=>['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')]];
+  return ['results'=>$out,'state'=>$state,'scores'=>$scores,'score_week'=>mptr_week(),'shields'=>['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')]];
  });
 }
 add_action('wp_ajax_mp2_live14_spin',function(){
