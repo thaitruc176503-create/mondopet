@@ -57,3 +57,6 @@ Chưa triển khai bất cứ thay đổi runtime nào trong lượt thiết k�
 
 ## Sức chứa khách — quyết định bổ sung của chủ dự án
 Số khách có thể chờ đồng thời phụ thuộc số bàn ghế đã mua và đặt trong tiệm; mua thêm bàn ghế tạo vị trí chờ thực trên sân, không phải chỉ tăng chỉ số. Khởi đầu đề xuất 2 chỗ; mỗi bộ thêm 1–2 chỗ tùy loại, giới hạn theo mặt bằng. Khi hết chỗ khách mới không vào hàng chờ; khách ngồi có bong bóng món và thanh kiên nhẫn riêng. Tăng sức chứa không tự tăng nhu cầu thị trường hoặc kéo dài kiên nhẫn; nâng cấp quảng cáo, nước chờ, máy sấy, đóng gói là các trục riêng. Chi phí, số chỗ tối đa và lịch mở khóa cần cân bằng. Chưa triển khai runtime.
+
+## 0.7.0 triển khai thử
+Queue thật, ghế mua được và vị trí trên sân, đóng gói server, máy sấy/quầy/nước chờ nâng cấp. Giá thử theo đề xuất. Không đổi vốn nợ hay xóa save. Xem DESIGN-BIBLE mục 13 về giới hạn.

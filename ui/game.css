@@ -76,3 +76,12 @@
 .oven-status button{min-height:25px;font-size:10px;padding:2px 4px}
 .sprite-actor[hidden],.sprite-static[hidden],.sprite-strip[hidden],.actor-emote[hidden],.actor-emote img[hidden],.actor-emote span[hidden],.oven-meter[hidden],.oven-smoke[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.sprite-strip{animation:none!important;transform:none!important}.sprite-visual,.sprite-facing,.oven-smoke{animation:none!important}}
+
+/* Real seats and independent order bubbles. */
+.queue-bubble{position:absolute;transform:translate(-50%,-100%);z-index:9;background:#fff4db;border:1px solid #776048;border-radius:3px;padding:2px 3px;min-height:0;min-width:0;max-width:35%;box-shadow:1px 1px #766044;pointer-events:auto;line-height:1;font-size:9px}
+.queue-bubble[data-active="true"]{border:2px solid #277d53;background:#eef9dd}
+.queue-bubble:disabled{opacity:.9}.queue-bubble[hidden]{display:none!important}
+.queue-items{display:flex;gap:2px;white-space:nowrap}.queue-items span{display:flex;align-items:center;gap:1px}.queue-items .item-icon{width:14px!important;height:14px!important}
+.patience-track{height:4px;background:#bcab8c;margin-top:2px}.patience-track i{display:block;height:100%;background:#59965d}
+.queue-summary{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:10px}.queue-summary button{font-size:10px;min-height:23px;padding:2px 5px}
+.nav{grid-template-columns:repeat(5,minmax(0,1fr))}.nav button{font-size:10px;padding-inline:2px}

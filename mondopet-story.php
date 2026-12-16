@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MondoPet Story
  * Description: Independent account-bound shop simulation, private owner pilot.
- * Version: 0.6.0
+ * Version: 0.7.0
  */
 defined('ABSPATH') || exit;
 function mpstory_art_dir(){return WP_PLUGIN_DIR.'/mondopet-story-art/assets/';}
@@ -22,9 +22,10 @@ function mpstory_asset_urls(){
   if(is_readable($local))$out[$name]=plugin_dir_url(__FILE__).'assets/'.$name;
   elseif($old&&is_readable(mpstory_art_dir().$old))$out[$name]=plugins_url('mondopet-story-art/assets/'.$old);
   else $out[$name]=null;
- }return array_replace($out,mpstory_art_v2());
+ }$out['seat_wait.png']=plugin_dir_url(__FILE__).'assets/seat_wait.png';return array_replace($out,mpstory_art_v2());
 }
 require_once __DIR__.'/story-chapters.php';
+require_once __DIR__.'/live-engine.php';
 function mpstory_portraits(){
  $files=['thai-neutral','thai-surprise','thai-soft','truc-neutral','truc-surprise','truc-angry','truc-happy','laiky-neutral','laiky-surprise','laiky-happy','mo-neutral','mo-angry','mo-happy'];$out=[];
  foreach($files as $name){$file='portrait-'.$name.'.png';$local=WP_PLUGIN_DIR.'/mondopet-story-portraits/assets/'.$file;if(is_readable($local))$out[$name]=plugins_url('mondopet-story-portraits/assets/'.$file);}
@@ -82,7 +83,7 @@ function mpstory_transition($s,$a,$now=null){
   if($op==='starter'){
    if($phase!=='prep'||$d!==1||$s['idx']!==0||array_sum($s['stock'])!==0||array_sum($s['raw'])!==0)throw new DomainException('Chỉ dùng khi tiệm ngày đầu còn trống.');
    $q=[6,3,3];
-  }else{$i=mpstory_int($a['i']??null,0,2);$n=mpstory_int($a['n']??null,1,5);$q=[0,0,0];$q[$i]=$n;}
+  }else{$i=mpstory_int($a['i']??null,0,2);$n=mpstory_int($a['n']??null,1,24);$q=[0,0,0];$q[$i]=$n;}
   $need=0;$cost=0;foreach($q as $i=>$n){$buy=max(0,$n-$s['raw'][$i]);$need+=$buy;$cost+=$buy*($p[$i]['raw']+($phase==='open'?1000:0))+$n*$p[$i]['make'];}
   if(array_sum($s['raw'])+array_sum($s['stock'])+$need>30)throw new DomainException('Kho tối đa 30 phần.');
   if($s['cash']<$cost)throw new DomainException('Không đủ vốn chuẩn bị mẻ này.');
@@ -96,14 +97,14 @@ function mpstory_transition($s,$a,$now=null){
    if($phase!=='prep')throw new DomainException('Chỉ chỉnh giá trước ca.');
    $s['prices'][$i]=mpstory_int($a['value']??null,5000,50000);$msg='Mơ: Đặt giá cho tỉnh táo nhé.';
   }else{
-   $n=mpstory_int($a['n']??null,1,10);
+   $n=mpstory_int($a['n']??null,1,$op==='buy'?10:24);
    if($op==='buy'){
     if(array_sum($s['raw'])+array_sum($s['stock'])+mpstory_oven_qty($s)+$n>30)throw new DomainException('Kho tối đa 30 phần.');
     $unit=$p[$i]['raw']+($phase==='open'?1000:0);$v=$unit*$n;
     if($s['cash']<$v)throw new DomainException('Không đủ tiền nhập.');
     $s['cash']-=$v;$s['raw'][$i]+=$n;$s['rawcost'][$i]+=$v;$msg='Trúc: Nhập hàng rồi, Laiky tránh xa cái kho ra.';
    }else{
-    if(!empty($s['oven']))throw new DomainException('Máy sấy đang bận.');if($n>5)throw new DomainException('Tối đa 5 phần mỗi mẻ thử nghiệm.');$v=$p[$i]['make']*$n;if($s['cash']<$v)throw new DomainException('Không đủ tiền chế biến.');
+    if(!empty($s['oven']))throw new DomainException('Máy sấy đang bận.');$v=$p[$i]['make']*$n;if($s['cash']<$v)throw new DomainException('Không đủ tiền chế biến.');
     $c=mpstory_take_cost($s['raw'][$i],$s['rawcost'][$i],$n);$s['cash']-=$v;$s['oven']=['i'=>$i,'n'=>$n,'cost'=>$c+$v,'started_at'=>$now,'ready_at'=>$now+mpstory_oven_seconds($i,$n)];$msg='Thái: Máy đang chạy, đợi mẻ sấy nhé.';
    }
   }
@@ -159,8 +160,7 @@ function mpstory_load($uid){
  return $s;
 }
 function mpstory_view($s){
- unset($s['log'],$s['receipt']);$s['server_now']=time();$s['oven']=$s['oven']??null;$s['order']=mpstory_order($s);$s['limit']=mpstory_limit($s);
- $next=$s;$next['idx']++;$s['waiting']=mpstory_order($next);
+ unset($s['log'],$s['receipt']);$s['server_now']=time();$s['oven']=$s['oven']??null;$s=mpstory_live_normalize($s,(int)round(microtime(true)*1000));$s['order']=null;$s['waiting']=null;$s['limit']=mpstory_limit($s);$s['capacity']=mpstory_capacity($s);$s['batch_cap']=mpstory_batch_cap($s);$s['upgrade_defs']=mpstory_upgrade_defs();
  $s['chapter']=mpstory_chapter($s['day']);$s['story_choice']=$s['story_choices'][$s['day']]??null;$s['scene']=mpstory_scene($s);
  return $s;
 }
@@ -174,7 +174,7 @@ function mpstory_ajax(){
   if(!is_array($a)||!is_string($a['id']??null)||!preg_match('/^[a-f0-9]{32}$/D',$a['id']))throw new DomainException('Yêu cầu không hợp lệ.');
   if($s['receipt']===$a['id'])wp_send_json_success(mpstory_view($s));
   if(($a['rev']??null)!==$s['rev'])wp_send_json_error(['message'=>'Tiến độ đã thay đổi. Đã tải lại sổ game.','state'=>mpstory_view($s)],409);
-  $next=mpstory_transition($s,$a);$next['receipt']=$a['id'];
+  $next=mpstory_live_transition($s,$a);$next['receipt']=$a['id'];
   global $wpdb;$t=mpstory_table();
   $ok=$wpdb->query($wpdb->prepare("UPDATE $t SET rev=%d,state=%s WHERE uid=%d AND rev=%d",$next['rev'],wp_json_encode($next),$uid,$s['rev']));
   if($ok===false)throw new RuntimeException('Không ghi được sổ game.');
@@ -219,7 +219,7 @@ add_action('admin_menu',function(){add_menu_page('MondoPet Story','MondoPet Stor
 add_action('template_redirect',function(){
  if(!isset($_GET['mondostory']))return;
  nocache_headers();header('X-Robots-Tag: noindex, nofollow',true);
- if(!mpstory_allowed()){status_header(200);echo '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MondoPet Story</title><body><h1>MondoPet Story · Hai Boss khởi nghiệp</h1><p>Bản chơi thử riêng dành cho quản trị viên.</p><h2>'.(strpos(mpstory_test(),'PASS ')===0?'Kiểm thử luật chơi: PASS':'Kiểm thử luật chơi: CHƯA ĐẠT').'</h2><h2>Đồ họa: '.esc_html(mpstory_art_status()).'</h2><h2>Chân dung: '.count(mpstory_portraits()).'/13 PNG</h2><h2>Đồ họa V2: '.count(mpstory_art_v2()).'/26 PNG</h2><h2>Motion: '.count(mpstory_motion_assets()).' PNG</h2><a href="'.esc_url(wp_login_url(home_url('/?mondostory=1'))).'">Đăng nhập quản trị</a> · <a href="'.esc_url(home_url('/?mondoplay=1')).'">Boss Đại Chiến</a></body></html>';exit;}
+ if(!mpstory_allowed()){status_header(200);echo '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MondoPet Story</title><body><h1>MondoPet Story · Hai Boss khởi nghiệp</h1><p>Bản chơi thử riêng dành cho quản trị viên.</p><h2>'.(strpos(mpstory_test(),'PASS ')===0?'Kiểm thử luật chơi: PASS':'Kiểm thử luật chơi: CHƯA ĐẠT').'</h2><h2>Đồ họa: '.esc_html(mpstory_art_status()).'</h2><h2>Chân dung: '.count(mpstory_portraits()).'/13 PNG</h2><h2>Đồ họa V2: '.count(mpstory_art_v2()).'/26 PNG</h2><h2>Motion: '.count(mpstory_motion_assets()).' PNG</h2><h2>'.esc_html(mpstory_live_test()).'</h2><a href="'.esc_url(wp_login_url(home_url('/?mondostory=1'))).'">Đăng nhập quản trị</a> · <a href="'.esc_url(home_url('/?mondoplay=1')).'">Boss Đại Chiến</a></body></html>';exit;}
  try{$s=mpstory_load(get_current_user_id());}catch(Throwable $e){status_header(503);echo 'Chưa khởi tạo được sổ game.';exit;}
  $data=wp_json_encode(['state'=>mpstory_view($s),'products'=>mpstory_products(),'nonce'=>wp_create_nonce('mpstory'),'url'=>admin_url('admin-ajax.php'),'assets'=>plugin_dir_url(__FILE__).'assets/','art'=>mpstory_asset_urls(),'portraits'=>mpstory_portraits(),'motion'=>mpstory_motion_assets()],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
  ?><?php require __DIR__.'/ui/game-view.php'; exit;
