@@ -177,6 +177,8 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
       $p=$slots['p10'];$substituted=true;
      }
      $amount=(int)$p['amount'];$actual=$amount;$blocked=false;
+     // Persist the visual rank in the same committed response; no second economic draw.
+     $combat_rank='';if($p['id']==='a50'){$rank_draw=random_int(1,100);$combat_rank=$rank_draw<=20?'critical':($rank_draw<=90?'ultimate':'strong');}
      $kind=$p['type'];$prize='badge';$value=0;$cost=0;$boost=['amount'=>$amount,'comeback'=>false,'fever'=>false];
      if(in_array($kind,['points','attack','steal'],true)){
       $currentScores=mp2_week_scores();if($wpdb->last_error||!isset($currentScores[$team],$currentScores[$other]))throw new RuntimeException('Chưa đọc được điểm đội.');
@@ -204,7 +206,7 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
      // Read the authoritative score after each actual ledger write, before
      // advancing the next capsule. These snapshots are committed with the batch.
      $scoreAfter=mp2_week_scores($spinDay);
-     $out[]=['id'=>$p['id'],'type'=>$kind,'amount'=>$actual,'base_amount'=>(int)$p['amount'],'comeback'=>$boost['comeback'],'fever'=>$boost['fever'],'blocked'=>$blocked,'substituted'=>$substituted,'scores_after'=>$scoreAfter,'shields_after'=>['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')],'score_week'=>$spinDay,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
+     $out[]=['id'=>$p['id'],'combat_rank'=>$combat_rank,'type'=>$kind,'amount'=>$actual,'base_amount'=>(int)$p['amount'],'comeback'=>$boost['comeback'],'fever'=>$boost['fever'],'blocked'=>$blocked,'substituted'=>$substituted,'scores_after'=>$scoreAfter,'shields_after'=>['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')],'score_week'=>$spinDay,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
     }
     if(mptr_week()!==$spinDay)throw new RuntimeException('Tuần vừa thay đổi. Lượt được giữ nguyên.');
     if($out)$out[0]['scores_before']=$scoresBefore;

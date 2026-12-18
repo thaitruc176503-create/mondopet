@@ -76,5 +76,113 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden!important;overscr
 @keyframes ult-orbit{from{transform:scale(.65);opacity:.5}to{transform:scale(1.12);opacity:1}}
 @keyframes ult-out{from{opacity:1}to{opacity:0;transform:translateX(4%)}}
 #ultimateCard.reduced,#ultimateCard.reduced .ultPortrait,#ultimateCard.reduced .ultEnergy,#ultimateCard.reduced .ultOrbit{animation:none!important}@media(prefers-reduced-motion:reduce){#ultimateCard,.ultPortrait,.ultEnergy,.ultOrbit{animation:none!important}}
-</style></head><body><main id="game"><div class="scene" id="view"><canvas id="arena" width="780" height="1688" aria-label="Sân đấu hoạt hình"></canvas><div class="ribbon"><div class="tier" id="tier">ĐẠI CHIẾN CỘNG ĐỒNG</div><div class="skill" id="skill">Hai chị đại đối đầu</div><div class="call" id="call">Chờ sen mở Gacha!</div></div><div id="gachaReveal" class="gachaReveal" hidden></div><div id="rewardShow" class="rewardShow" hidden><div id="rewardMedal" class="rewardMedal">✦</div><div id="rewardRank" class="rewardRank"></div><strong id="rewardTitle"></strong><p id="rewardText"></p><span class="demoTag">PHẦN THƯỞNG ĐÃ XÁC NHẬN</span></div></div><div id="ultimateCard" class="ultimateCard" hidden aria-live="polite"><div class="ultArt"><div class="ultOrbit"></div><img id="ultEnergy" alt="" class="ultEnergy"><img id="ultPortrait" alt="" class="ultPortrait"></div><div class="ultCopy"><div id="ultTier" class="ultTier">ULTIMATE</div><div id="ultBoss" class="ultBoss"></div><strong id="ultName"></strong><div id="ultBonus" class="ultBonus"></div></div></div><div class="top"><button class="roundButton" id="liveExit" aria-label="Thoát về cửa hàng">‹</button><div class="title">BOSS ĐẠI CHIẾN</div><button class="roundButton" id="menu" aria-label="Danh mục">☰</button></div><span class="demoTag" id="liveBalance">Đang đồng bộ tài khoản…</span><div class="hud" id="hud"><div class="fighter" id="dogPanel"><div class="who"><span>Laiky ♀ <span class="badgeTeam" id="dogBadge">PHE BẠN</span></span><b id="doghp">—</b></div><div class="hp"><i id="dogbar"></i></div><div class="meta"><span>BĂNG LÔI</span><span id="dogshield">Khiên 0</span></div></div><div class="fighter right" id="catPanel"><div class="who"><span>Mơ ♀ <span class="badgeTeam" id="catBadge" hidden>PHE BẠN</span></span><b id="cathp">—</b></div><div class="hp"><i id="catbar"></i></div><div class="meta"><span>HỎA ẢO</span><span id="catshield">Khiên 0</span></div></div></div><div class="week" id="week"><span id="weekDate">Tuần đại chiến</span><button id="weekly">🏆 Quà tuần</button></div><div class="space"></div><section class="controls"><div class="queueHead"><span>HÀNG CHỜ GACHA</span><b id="progress">0/0</b></div><div id="skillQueue" class="skillQueue"><span class="quiet">Quay để triệu hồi kỹ năng</span></div><div class="queueTrack"><i id="queueFill"></i></div><p class="live-notice" id="liveNotice" role="status">Đang đồng bộ dữ liệu…</p><div class="readout"><span id="combo">COMBO —</span><span id="total">Sát thương 0</span><span id="status">Đang tải…</span><span id="fps" hidden>—</span></div><div class="spinRow" id="spinRow"><button data-n="1" aria-pressed="false">×1</button><button data-n="3" aria-pressed="false">×3</button><button data-n="5" aria-pressed="true">×5</button><button id="spin" disabled>QUAY</button></div></section>
-<div class="drawer" id="drawer" hidden><section class="sheet" role="dialog" aria-modal="true"><div class="head"><h2 id="sheetTitle">Danh mục</h2><button id="close" class="close" aria-label="Đóng">✕</button></div><div id="menus" class="menuGrid"><button class="bubble" data-page="team"><i>♟</i>Chọn phe</button><button class="bubble" data-page="missions"><i>✦</i>Nhiệm vụ</button><button class="bubble" data-page="weekly"><i>♛</i>Quà tuần</button><button class="bubble" data-page="wallet"><i>▣</i>Kho quà</button><button class="bubble" data-page="rank"><i>🏆</i>BXH</button><button class="bubble" data-page="history"><i>▤</i>Lịch sử</button><button class="bubble" data-page="settings"><i>⚙</i>Cài đặt</button></div><div id="page-team" hidden><p>Chọn đội theo thể lệ tuần.</p><div class="teamOptions"><button data-team="dog" aria-pressed="true">Laiky · Team Chó</button><button data-team="cat" aria-pressed="false">Mơ · Team Mèo</button></div></div><div id="page-missions" hidden><div class="worldProgress"><span id="careerText">Hành trình · 0 viên</span><i><b id="careerFill"></b></i></div><p style="font-size:11px;color:#74579c">Mốc cá nhân: 20 viên / cấp (lưu cục bộ, không thưởng thật).</p><p>Giới hạn nhận lượt nhiệm vụ dự kiến: ngày 30, tuần 50. Chưa kết nối nhiệm vụ thật.</p><div class="option">Gacha đầu tiên <b id="missionSpin">0/1</b></div><div class="option">Đóng góp phá điểm <b id="missionPoints">0</b></div></div><div id="page-weekly" hidden><p id="weekDetail"></p><div class="prizeGrid"><div class="prize"><img id="giftArt" alt="Quà"><b>Đội thắng</b>Quà đặc biệt cho toàn đội đủ điều kiện</div><div class="prize"><img id="ticketArt" alt="Voucher"><b>Voucher 30.000đ</b>Đội thua</div></div><p>Áp dụng khi đặt hàng. Sản phẩm, điều kiện đơn và thời hạn cần lấy từ Seller Center. Chưa công bố kết quả thật.</p></div><div id="page-wallet" hidden><div class="wallet"><div>Voucher 5K<b id="v5">0</b></div><div>Voucher 20K<b id="v20">0</b></div><div>Quà Gacha<b id="giftCount">0</b></div></div><p id="recap">Chưa mở viên nang.</p><p>Dữ liệu kho quà được đọc từ tài khoản.</p></div><div id="page-rank" hidden><p>Điểm đóng góp thật.</p><div class="option">Team Chó<b id="rankDog"></b></div><div class="option">Team Mèo<b id="rankCat"></b></div></div><div id="page-history" hidden><p>Nhật ký phiên chơi thử · kết quả tuần thật chưa đồng bộ.</p><div class="log" id="log"></div></div><div id="page-settings" hidden><label class="option">Âm thanh hiệu ứng <input id="sound" type="checkbox" checked></label><label class="option">Nhạc nền <input id="music" type="checkbox" checked></label><label class="option">Giọng diễn xuất <input id="voice" type="checkbox" checked></label><label class="option">Giảm hiệu ứng <input id="lite" type="checkbox"></label><label class="option">Rung thiết bị <input id="vibrate" type="checkbox"></label></div></section></div><div class="tutorialMask" id="tMask" hidden aria-hidden="true"></div><div class="tut" id="tutorial" hidden><img class="portrait" id="portrait" alt=""><h3 id="tName"></h3><p id="tLine" aria-live="polite"></p><div class="guide-audio"><button id="tListen" type="button">🔊 Nghe lại</button><button id="tVoiceToggle" type="button">Tắt thoại</button></div><p id="tVoiceStatus" role="status" hidden></p><div class="foot"><button id="skipStep" type="button">Bỏ mục</button><small id="tCount"></small><button id="tNext" type="button" hidden>Tiếp tục</button><button id="skipAll" type="button">Bỏ tất cả</button></div></div></main><script type="module" src="combat.mjs?v=4"></script></body></html>
+</style><style>
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#game .top{height:clamp(36px,5.9cqh,49px);padding:3px 9px;border-bottom-width:2px}
+#game .roundButton{width:clamp(30px,4.8cqh,40px);height:clamp(30px,4.8cqh,40px);font-size:19px;box-shadow:0 1px #4c326e}
+#game .title{font-size:clamp(15px,4.5cqw,22px);letter-spacing:-.02em}
+#game .demoTag{padding:2px 8px;font-size:11px;line-height:1.15;margin:3px 0}
+#game .hud{gap:5px;margin:1px 7px 0}
+#game .fighter{padding:3px 6px;border-radius:9px;box-shadow:0 2px #2c5795;border-width:1.5px}
+#game .fighter.selected{border-width:2px;box-shadow:0 0 0 1px #b98632,0 2px #5c4b84}
+#game .who,#game .who b{font-size:clamp(12px,3.35cqw,16px)}
+#game .badgeTeam{font-size:8px;padding:1px 3px}
+#game .hp{height:6px;margin:3px 0}
+#game .meta{font-size:10px;line-height:1.15}
+#game .week{font-size:11px;margin:5px 7px 0;padding:2px 5px;min-height:26px;border-radius:7px}
+#game .week button{font-size:11px;padding:4px 6px}
+#game .ribbon{width:88%;padding:3px 6px;border-radius:12px;border-width:1.5px}
+#game .ribbon .tier{font-size:9px;letter-spacing:.11em}
+#game .ribbon .skill{font-size:clamp(13px,3.8cqw,18px);line-height:1.05}
+#game .ribbon .call{font-size:10.5px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+#game .controls{margin:auto 7px 6px;padding:5px 7px 7px;border-radius:11px;box-shadow:0 2px #c69668}
+#game .queueHead{font-size:10px;line-height:1.2}
+#game #skillQueue{height:clamp(30px,5.9cqh,43px);min-height:0;margin:2px 0 3px;gap:3px}
+#game #skillQueue:has(.quiet){height:clamp(22px,3.5cqh,29px)}
+#game .quiet{font-size:10px}
+#game .qcard{font-size:clamp(9px,2.55cqw,11px);border-radius:5px;padding:1px}
+#game .qcard img{width:17px;height:17px;object-fit:contain}
+#game .queueTrack{height:3px}
+#game .live-notice{font-size:10px;line-height:1.18;margin:3px 0 1px;min-height:0}
+#game .readout{font-size:10px;gap:3px;margin:3px 0;color:#4b3c44;line-height:1.1}
+#game .readout #combo{font-size:11px;white-space:nowrap}
+#game #status{font-size:10px;max-width:48%;text-align:right;line-height:1.13}
+#game .spinRow{display:grid;grid-template-columns:repeat(3,minmax(32px,42px)) minmax(0,1fr);gap:5px;align-items:center;padding-top:2px}
+#game .spinRow button[data-n]{width:100%;min-height:32px;height:32px;border-radius:10px;font-size:13px;box-shadow:0 2px #8e8db3;padding:0}
+#game .spinRow #spin{grid-column:4;width:100%;height:38px;min-height:38px;font-size:clamp(15px,4.1cqw,20px);margin:0 0 3px;letter-spacing:0;border-radius:10px;border:2px solid #fff0a3;box-shadow:0 2px #e1a23a,0 4px #a45d21,inset 0 1px 2px #fff7c0}
+#game .spinRow #spin:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px #a45d21}
+#game .drawer{padding:9px}
+#game .sheet{width:min(100%,345px);padding:12px;border:2px solid #e8b75d;border-radius:15px;max-height:85cqh;font-size:13px;max-width:345px}
+#game .sheet .head{margin-bottom:9px}
+#game .sheet h2{font-size:18px}
+#game .sheet .option{padding:9px 0;font-size:13px;line-height:1.2}
+#game .sheet .close{width:30px;height:30px}
+#game .menuGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 5px}
+#game .bubble{font-size:12px;gap:3px;padding:2px 0}
+#game .bubble i{width:46px;height:46px}
+#game .bubble i img{width:37px!important;height:37px!important}
+.guideHero{display:flex;gap:9px;align-items:center;background:linear-gradient(120deg,#e3f5ff,#fff0e2);border-radius:12px;padding:5px}
+#guidePortrait{width:94px;height:78px;object-fit:contain;flex:none}
+.guideHero h3{margin:2px 0 0;font-size:16px;line-height:1.15}
+.guideBoss{font-size:11px;color:#386e86;font-weight:900}
+#guideText{font-size:13px;line-height:1.45;min-height:58px}
+.guideVisual{background:#f4efe6;border:1px solid #e4d7b9;border-radius:8px;padding:9px 8px;font-size:12px;font-weight:800;color:#4b5161;min-height:34px;line-height:1.35}
+.guideNav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:9px;margin-top:12px}
+.guideNav button{background:#17647e;color:white;border:0;padding:8px 9px;border-radius:8px;font-weight:800;min-height:36px}
+.guideNav button:first-child{background:#f2e3c1;color:#60472c}
+.guideSkip{display:block;background:none;border:0;color:#5a5764;text-decoration:underline;margin:8px auto 0;padding:5px;font-size:12px}
+#ultimateCard{--accent:#75eaff;--glow:#d1faff;left:0;right:0;top:34%;height:clamp(105px,25cqh,210px);border:0;border-radius:0;clip-path:polygon(0 10%,100% 0,100% 89%,0 100%);background:#121b35;box-shadow:none;isolation:isolate}
+#ultimateCard:before,#ultimateCard:after{content:'';position:absolute;pointer-events:none;left:-3%;right:-3%;height:4px;background:linear-gradient(90deg,transparent,var(--glow),var(--accent),transparent);box-shadow:0 0 9px var(--accent);transform:rotate(-3deg);z-index:3}
+#ultimateCard:before{top:7%}#ultimateCard:after{bottom:6%}
+.ultArt{z-index:-1}
+.ultBackdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.14);opacity:.93;transform:scale(1.03)}
+.ultArt:after{content:'';position:absolute;inset:0;background:linear-gradient(111deg,#0c132bf0 0%,#0e1b35c4 34%,transparent 64%,#0d123530 100%);pointer-events:none}
+.ultPortrait{z-index:2;right:-2%;bottom:-5%;width:57%;height:115%;object-fit:contain;filter:drop-shadow(0 0 2px var(--glow)) drop-shadow(0 0 11px var(--accent))}
+.ultEnergy{z-index:1;right:-12%;width:68%;opacity:.48;filter:drop-shadow(0 0 8px var(--accent))}
+.ultOrbit{z-index:1;right:3%;opacity:.65}
+.ultCopy{z-index:4;width:58%;padding-left:5%;transform:skewX(-4deg)}
+.ultTier{transform:skewX(-8deg);font-size:clamp(10px,2.8cqw,14px);padding:3px 9px;letter-spacing:.09em;background:linear-gradient(120deg,#fff,var(--glow));border-radius:0}
+.ultBoss{font-size:11px;letter-spacing:.11em;margin:5px 0 3px}
+#ultName{font-size:clamp(16px,5.1cqw,24px);line-height:1.03;text-shadow:0 2px 1px #16142b,0 0 8px #061229;letter-spacing:-.025em}
+.ultBonus{font-size:10px;margin-top:5px;text-shadow:0 1px 3px #100b25}
+#ultimateCard[data-crit=true]{--accent:#fbd05c;--glow:#fff6c1;border:0;background:#24133a;box-shadow:none;height:clamp(120px,29cqh,234px)}
+#ultimateCard[data-crit=true]:before,#ultimateCard[data-crit=true]:after{height:7px;background:linear-gradient(90deg,#ffb92c,#fff8c6,#ffce56,#ab5e1c);box-shadow:0 0 10px #ffcb52}
+#ultimateCard[data-crit=true] .ultTier{background:linear-gradient(120deg,#fdf6c1,#ffb92c);font-size:clamp(10px,3cqw,15px)}
+#ultimateCard[data-crit=true] .ultPortrait{filter:drop-shadow(0 0 2px #fff4c4) drop-shadow(0 0 15px #f9bc53)}
+#ultimateCard[data-crit=true] #ultName{color:#fff5d3}
+@keyframes ult-in{from{opacity:0;transform:translateX(-12%) skewY(-2deg)}to{opacity:1;transform:none}}
+@keyframes ult-out{from{opacity:1}to{opacity:0;transform:translateX(8%) skewY(-2deg)}}
+@media(max-height:470px){#game .top{height:32px}#game .week{margin-top:2px}#game .controls{margin-bottom:3px}#game .spinRow #spin{height:32px;min-height:32px}#game .spinRow button[data-n]{height:28px;min-height:28px}}
+/* Single-screen portrait: use available phone width, not fixed tall aspect ratio. */
+#game{width:min(100vw,520px);height:100dvh;max-height:100dvh;aspect-ratio:auto}
+#game .ribbon{padding:3px 5px;width:85%;box-shadow:0 2px 5px #1d324a60}
+#game .ribbon .tier{font-size:8.5px}
+#game .ribbon .call{margin-top:1px}
+@media (min-aspect-ratio: 6/5){
+ #game{width:min(100vw,calc(100dvh * 2.05),960px);height:100dvh;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-rows:36px auto auto auto 1fr;align-content:stretch;border-radius:0;background:#16445d}
+ #game .top{grid-column:1/-1;grid-row:1;height:36px}
+ #game .scene{left:0;right:38%;top:36px;bottom:0;border-right:2px solid #fbd78c}
+ #game .demoTag{grid-column:2;grid-row:2;justify-self:center;align-self:center}
+ #game .hud{grid-column:2;grid-row:3;margin:2px 5px;gap:3px}
+ #game .week{grid-column:2;grid-row:4;margin:4px 5px}
+ #game .controls{grid-column:2;grid-row:5;margin:4px 5px 7px;align-self:end;min-width:0}
+ #game .ribbon{top:6px!important}
+ #game .title{font-size:17px}
+ #game .who{flex-wrap:wrap;font-size:11px}
+ #game .who b{font-size:12px}
+ #game .badgeTeam{font-size:8px}
+ #game .meta{font-size:9px}
+ #game .spinRow{gap:3px;grid-template-columns:repeat(3,minmax(24px,1fr))}
+ #game .spinRow #spin{grid-column:1/-1}
+ #game .spinRow button[data-n]{height:27px;min-height:27px}
+ #game .spinRow #spin{height:31px;min-height:31px}
+ #game #skillQueue{height:34px}
+ #game .qcard{font-size:8px}
+ #game .qcard img{width:13px;height:13px}
+ #game .readout{font-size:9px}
+ #game .sheet{max-height:90cqh}
+ #ultimateCard{top:30%;height:45%}
+ #ultimateCard[data-crit=true]{height:50%}
+}
+</style></head><body><main id="game"><div class="scene" id="view"><canvas id="arena" width="780" height="1688" aria-label="Sân đấu hoạt hình"></canvas><div class="ribbon"><div class="tier" id="tier">ĐẠI CHIẾN CỘNG ĐỒNG</div><div class="skill" id="skill">Hai chị đại đối đầu</div><div class="call" id="call">Chờ sen mở Gacha!</div></div><div id="gachaReveal" class="gachaReveal" hidden></div><div id="rewardShow" class="rewardShow" hidden><div id="rewardMedal" class="rewardMedal">✦</div><div id="rewardRank" class="rewardRank"></div><strong id="rewardTitle"></strong><p id="rewardText"></p><span class="demoTag">PHẦN THƯỞNG ĐÃ XÁC NHẬN</span></div></div><div id="ultimateCard" class="ultimateCard" hidden aria-live="polite"><div class="ultArt"><img id="ultBackdrop" class="ultBackdrop" alt=""><div class="ultOrbit"></div><img id="ultEnergy" alt="" class="ultEnergy"><img id="ultPortrait" alt="" class="ultPortrait"></div><div class="ultCopy"><div id="ultTier" class="ultTier">ULTIMATE</div><div id="ultBoss" class="ultBoss"></div><strong id="ultName"></strong><div id="ultBonus" class="ultBonus"></div></div></div><div class="top"><button class="roundButton" id="liveExit" aria-label="Thoát về cửa hàng">‹</button><div class="title">BOSS ĐẠI CHIẾN</div><button class="roundButton" id="menu" aria-label="Danh mục">☰</button></div><span class="demoTag" id="liveBalance">Đang đồng bộ tài khoản…</span><div class="hud" id="hud"><div class="fighter" id="dogPanel"><div class="who"><span>Laiky ♀ <span class="badgeTeam" id="dogBadge">PHE BẠN</span></span><b id="doghp">—</b></div><div class="hp"><i id="dogbar"></i></div><div class="meta"><span>BĂNG LÔI</span><span id="dogshield">Khiên 0</span></div></div><div class="fighter right" id="catPanel"><div class="who"><span>Mơ ♀ <span class="badgeTeam" id="catBadge" hidden>PHE BẠN</span></span><b id="cathp">—</b></div><div class="hp"><i id="catbar"></i></div><div class="meta"><span>HỎA ẢO</span><span id="catshield">Khiên 0</span></div></div></div><div class="week" id="week"><span id="weekDate">Tuần đại chiến</span><button id="weekly">🏆 Quà tuần</button></div><div class="space"></div><section class="controls"><div class="queueHead"><span>HÀNG CHỜ GACHA</span><b id="progress">0/0</b></div><div id="skillQueue" class="skillQueue"><span class="quiet">Quay để triệu hồi kỹ năng</span></div><div class="queueTrack"><i id="queueFill"></i></div><p class="live-notice" id="liveNotice" role="status">Đang đồng bộ dữ liệu…</p><div class="readout"><span id="combo">COMBO —</span><span id="total">Sát thương 0</span><span id="status">Đang tải…</span><span id="fps" hidden>—</span></div><div class="spinRow" id="spinRow"><button data-n="1" aria-pressed="false">×1</button><button data-n="3" aria-pressed="false">×3</button><button data-n="5" aria-pressed="true">×5</button><button id="spin" disabled>QUAY</button></div></section>
+<div class="drawer" id="drawer" hidden><section class="sheet" role="dialog" aria-modal="true"><div class="head"><h2 id="sheetTitle">Danh mục</h2><button id="close" class="close" aria-label="Đóng">✕</button></div><div id="menus" class="menuGrid"><button class="bubble" data-page="team"><i>♟</i>Chọn phe</button><button class="bubble" data-page="missions"><i>✦</i>Nhiệm vụ</button><button class="bubble" data-page="weekly"><i>♛</i>Quà tuần</button><button class="bubble" data-page="wallet"><i>▣</i>Kho quà</button><button class="bubble" data-page="rank"><i>🏆</i>BXH</button><button class="bubble" data-page="history"><i>▤</i>Lịch sử</button><button class="bubble" data-page="guide"><i>?</i>Sen tân thủ</button><button class="bubble" data-page="settings"><i>⚙</i>Cài đặt</button></div><div id="page-team" hidden><p>Chọn đội theo thể lệ tuần.</p><div class="teamOptions"><button data-team="dog" aria-pressed="true">Laiky · Team Chó</button><button data-team="cat" aria-pressed="false">Mơ · Team Mèo</button></div></div><div id="page-missions" hidden><div class="worldProgress"><span id="careerText">Hành trình · 0 viên</span><i><b id="careerFill"></b></i></div><p style="font-size:11px;color:#74579c">Mốc cá nhân: 20 viên / cấp (lưu cục bộ, không thưởng thật).</p><p>Giới hạn nhận lượt nhiệm vụ dự kiến: ngày 30, tuần 50. Chưa kết nối nhiệm vụ thật.</p><div class="option">Gacha đầu tiên <b id="missionSpin">0/1</b></div><div class="option">Đóng góp phá điểm <b id="missionPoints">0</b></div></div><div id="page-weekly" hidden><p id="weekDetail"></p><div class="prizeGrid"><div class="prize"><img id="giftArt" alt="Quà"><b>Đội thắng</b>Quà đặc biệt cho toàn đội đủ điều kiện</div><div class="prize"><img id="ticketArt" alt="Voucher"><b>Voucher 30.000đ</b>Đội thua</div></div><p>Áp dụng khi đặt hàng. Sản phẩm, điều kiện đơn và thời hạn cần lấy từ Seller Center. Chưa công bố kết quả thật.</p></div><div id="page-wallet" hidden><div class="wallet"><div>Voucher 5K<b id="v5">0</b></div><div>Voucher 20K<b id="v20">0</b></div><div>Quà Gacha<b id="giftCount">0</b></div></div><p id="recap">Chưa mở viên nang.</p><p>Dữ liệu kho quà được đọc từ tài khoản.</p></div><div id="page-rank" hidden><p>Điểm đóng góp thật.</p><div class="option">Team Chó<b id="rankDog"></b></div><div class="option">Team Mèo<b id="rankCat"></b></div></div><div id="page-history" hidden><p>Nhật ký phiên chơi thử · kết quả tuần thật chưa đồng bộ.</p><div class="log" id="log"></div></div><div id="page-guide" hidden><div class="guideHero"><img id="guidePortrait" alt=""><div><span id="guideBoss" class="guideBoss"></span><h3 id="guideTitle"></h3></div></div><p id="guideText" aria-live="polite"></p><div id="guideVisual" class="guideVisual"></div><div class="guideNav"><button id="guidePrev" type="button">Quay lại</button><span id="guideCount"></span><button id="guideNext" type="button">Tiếp</button></div><button id="guideSkip" class="guideSkip" type="button">Đóng hướng dẫn</button></div><div id="page-settings" hidden><label class="option">Âm thanh hiệu ứng <input id="sound" type="checkbox" checked></label><label class="option">Nhạc nền <input id="music" type="checkbox" checked></label><label class="option">Giọng diễn xuất <input id="voice" type="checkbox" checked></label><label class="option">Giảm hiệu ứng <input id="lite" type="checkbox"></label><label class="option">Rung thiết bị <input id="vibrate" type="checkbox"></label></div></section></div><div class="tutorialMask" id="tMask" hidden aria-hidden="true"></div><div class="tut" id="tutorial" hidden><img class="portrait" id="portrait" alt=""><h3 id="tName"></h3><p id="tLine" aria-live="polite"></p><div class="guide-audio"><button id="tListen" type="button">🔊 Nghe lại</button><button id="tVoiceToggle" type="button">Tắt thoại</button></div><p id="tVoiceStatus" role="status" hidden></p><div class="foot"><button id="skipStep" type="button">Bỏ mục</button><small id="tCount"></small><button id="tNext" type="button" hidden>Tiếp tục</button><button id="skipAll" type="button">Bỏ tất cả</button></div></div></main><script type="module" src="combat.mjs?v=5"></script></body></html>

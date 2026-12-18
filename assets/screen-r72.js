@@ -162,7 +162,7 @@ const stage=$('#mp2-gacha-stage'),reveal=$('.mp2-gacha-reveal');
 const r72Frame=document.createElement('iframe');r72Frame.id='mp2-r72-frame';r72Frame.title='Boss Đại Chiến R7.2';r72Frame.src=cfg.r72Url;r72Frame.allow='autoplay';stage.prepend(r72Frame);
 let r72Ready=false,r72Batch=null,r72Serial=0;
 function r72Send(type,data={}){r72Frame.contentWindow?.postMessage({mpR72:true,type,...data},location.origin)}
-function r72State(){if(!r72Ready)return;r72Send('state',{state:{...state,nonce:undefined,rewardNonce:undefined,history:undefined},enabled:!!spinButton&&!spinButton.disabled,busy:batchLocked||spinning||motion||busy,hint:$('#mp2-arena-hint')?.textContent||''})}
+function r72State(){if(!r72Ready)return;r72Send('state',{guideKey:String(cfg.player||''),feverMs:clockData?.fever?Math.max(0,(Number(clockData.until)-Number(clockData.now))*1000-(performance.now()-clockAt)):0,state:{...state,nonce:undefined,rewardNonce:undefined,history:undefined},enabled:!!spinButton&&!spinButton.disabled,busy:batchLocked||spinning||motion||busy,hint:$('#mp2-arena-hint')?.textContent||''})}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==r72Frame.contentWindow||!e.data?.mpR72)return;let d=e.data;
  if(d.type==='music'){audioPreferences.music=!!d.enabled;window.MP2Audio?.set(audioPreferences.music)}
  else if(d.type==='duck'){window.MP2Audio?.duck(d.ms)}
