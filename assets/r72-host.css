@@ -1,0 +1,9 @@
+/* R7.2 is a separate original portrait game surface, not a skin on the R7.3 arena. */
+html,body.mp2-anime{background:#163e5a!important;height:100%;overflow:hidden!important;overscroll-behavior:none}
+#mp2-r72-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;z-index:10;background:#163e5a;display:block}
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage{position:fixed!important;inset:auto!important;top:var(--mp2-focus-top,0px)!important;left:var(--mp2-focus-left,0px)!important;width:var(--mp2-focus-width,100vw)!important;height:var(--mp2-focus-height,100dvh)!important;max-width:none!important;max-height:none!important;border:0!important;padding:0!important;margin:0!important;background:#163e5a!important}
+#mp2-gacha-stage:has(#mp2-r72-frame)>:not(#mp2-r72-frame):not(#mp2-render-status){visibility:hidden!important;pointer-events:none!important}
+#mp2-gacha-stage #mp2-render-status{position:absolute!important;z-index:11!important;top:42%;left:5%;right:5%;width:auto;background:#fff9ed;color:#48355e;border-radius:12px;padding:10px}
+#mp2-panel{background:#fff9ed!important;color:#44365d!important;border:3px solid #e8b75d!important;border-radius:20px!important;max-height:85dvh!important;overflow:auto!important}
+#mp2-panel::backdrop{background:#2d385bbb}
+#mp2-entry-gate{z-index:2147483646!important}

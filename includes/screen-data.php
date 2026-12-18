@@ -43,9 +43,27 @@ add_action('wp_ajax_mp2_reward_inventory','mp2_reward_inventory_ajax');
 function mp2_screen_shield_state(){
   return ['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat'),'cap'=>(int)mp2_live14_config()['legacy_limits']['shield_cap']];
 }
+/* Same eligibility and remaining balance as the transactional spin route.
+ * No new reward rows, no inferred credits, no verification bypass. */
+function mp2_screen_live_weeks($uid,$existing=[]){
+ if(!$uid||!mpw_customer($uid))return ['weeks'=>[],'balance'=>null,'valid'=>false];
+ global $wpdb;
+ try{
+  $settings=mptr_settings();$allowed=mpe_live_weeks($uid);$out=[];
+  if(!is_array($allowed)||$wpdb->last_error)throw new RuntimeException('Chưa đọc được tuần thưởng.');
+  foreach($allowed as $week){
+   if(!is_string($week)||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$week))continue;
+   $e=mptr_eligible($uid,$week,$settings);
+   if($wpdb->last_error||!is_array($e)||!isset($e['remaining'])||!is_numeric($e['remaining']))throw new RuntimeException('Chưa đọc được số lượt.');
+   $row=[];foreach($existing as $w)if(($w['week']??'')===$week){$row=$w;break;}
+   $out[]=array_merge($row,$e,['week'=>$week,'remaining'=>max(0,(int)$e['remaining'])]);
+  }
+  return ['weeks'=>$out,'balance'=>array_sum(array_column($out,'remaining')),'valid'=>true];
+ }catch(Throwable $e){return ['weeks'=>is_array($existing)?$existing:[],'balance'=>null,'valid'=>false];}
+}
 function mp2_screen_snapshot(){
- $s=mpts_state();$r=mptr_state();$uid=get_current_user_id();$weeks=$r['weeks']??[];
- return ['team'=>$s['team']??'','logged'=>!empty($s['logged']),'streak'=>(int)($s['streak']??0),'flame_preview'=>!empty($s['flame_preview']),'checked'=>!empty($s['checked']),'today'=>$s['today']??'','days'=>$s['days']??[],'week'=>$s['week']??'','scores'=>mp2_week_scores(),'shields'=>mp2_screen_shield_state(),'nonce'=>$s['nonce']??'','rewardNonce'=>$r['nonce']??'','prizes'=>$r['prizes']??[],'enabled'=>!empty($r['enabled']),'daily'=>$uid?mp2_mission_daily($uid):[],'weekly'=>$uid?mp2_mission_weekly($uid):[],'history'=>$r['history']??[],'weeks'=>$weeks,'balance'=>array_sum(array_map(static fn($w)=>max(0,(int)($w['remaining']??0)),$weeks)),'can_choose'=>!empty($s['can_choose']),'care_product'=>$uid?mp2_care_product_url():''];
+ $s=mpts_state();$r=mptr_state();$uid=get_current_user_id();$ledger=mp2_screen_live_weeks($uid,$r['weeks']??[]);$weeks=$ledger['weeks'];$customer=$uid&&mpw_customer($uid);$verified=$customer&&mpp_verified($uid);
+ return ['team'=>$s['team']??'','logged'=>!empty($s['logged']),'streak'=>(int)($s['streak']??0),'flame_preview'=>!empty($s['flame_preview']),'checked'=>!empty($s['checked']),'today'=>$s['today']??'','days'=>$s['days']??[],'week'=>$s['week']??'','scores'=>mp2_week_scores(),'shields'=>mp2_screen_shield_state(),'nonce'=>$s['nonce']??'','rewardNonce'=>$r['nonce']??'','prizes'=>$r['prizes']??[],'enabled'=>!empty($r['enabled']),'daily'=>$uid?mp2_mission_daily($uid):[],'weekly'=>$uid?mp2_mission_weekly($uid):[],'history'=>$r['history']??[],'weeks'=>$weeks,'balance'=>$ledger['balance'],'balance_verified'=>$ledger['valid'],'customer'=>(bool)$customer,'verified'=>(bool)$verified,'can_choose'=>!empty($s['can_choose']),'care_product'=>$uid?mp2_care_product_url():''];
 }
 function mp2_screen_feed(){
  global $wpdb;
@@ -98,7 +116,7 @@ function mp2_screen_read(){
  nocache_headers();
  try{
   $uid=get_current_user_id();$out=['event_clock'=>mp2_event_clock()];try{$out['live_ready']=mp2_live14_open_status()['ready'];}catch(Throwable $e){$out['live_ready']=false;}
-  if($uid&&isset($_POST['private'])&&$_POST['private']==='1'&&check_ajax_referer('mp2_screen','nonce',false))$out['state']=mp2_screen_snapshot();
+  if(isset($_POST['private'])&&$_POST['private']==='1'){if(!$uid||!check_ajax_referer('mp2_screen','nonce',false))wp_send_json_error(['message'=>'Phiên đăng nhập đã hết hạn. Tải lại trang.'],403);$out['state']=mp2_screen_snapshot();}
   try{$out['rank']=mp2_screen_rank($uid);}catch(Throwable $e){}
   try{$out['feed']=mp2_screen_feed();}catch(Throwable $e){}
   try{$out['scores']=$out['state']['scores']??mp2_week_scores();}catch(Throwable $e){}

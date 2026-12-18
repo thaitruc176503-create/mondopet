@@ -204,7 +204,7 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
      // Read the authoritative score after each actual ledger write, before
      // advancing the next capsule. These snapshots are committed with the batch.
      $scoreAfter=mp2_week_scores($spinDay);
-     $out[]=['id'=>$p['id'],'type'=>$kind,'amount'=>$actual,'base_amount'=>(int)$p['amount'],'comeback'=>$boost['comeback'],'fever'=>$boost['fever'],'blocked'=>$blocked,'substituted'=>$substituted,'scores_after'=>$scoreAfter,'score_week'=>$spinDay,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
+     $out[]=['id'=>$p['id'],'type'=>$kind,'amount'=>$actual,'base_amount'=>(int)$p['amount'],'comeback'=>$boost['comeback'],'fever'=>$boost['fever'],'blocked'=>$blocked,'substituted'=>$substituted,'scores_after'=>$scoreAfter,'shields_after'=>['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')],'score_week'=>$spinDay,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
     }
     if(mptr_week()!==$spinDay)throw new RuntimeException('Tuần vừa thay đổi. Lượt được giữ nguyên.');
     if($out)$out[0]['scores_before']=$scoresBefore;
@@ -219,7 +219,7 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
    if(!$row||$wpdb->last_error)throw new RuntimeException('Giao dịch đã ghi nhận; chưa đọc được phần thưởng.');
    $r['reward']=$row;if($r['type']==='gift')$r['label']=mptr_snack_name((int)$row['value']);
   }unset($r);
-  $scores=mp2_week_scores();$state=mptr_state();$state['scores']=$scores;
+  $scores=mp2_week_scores();$state=mptr_state();$state['scores']=$scores;if(function_exists('mp2_screen_live_weeks')){$ledger=mp2_screen_live_weeks($uid,$state['weeks']??[]);$state['weeks']=$ledger['weeks'];$state['balance']=$ledger['balance'];$state['balance_verified']=$ledger['valid'];}
   return ['results'=>$out,'state'=>$state,'scores'=>$scores,'score_week'=>mptr_week(),'shields'=>['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')]];
  });
 }
