@@ -7,3 +7,5 @@ html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage{position:fixed!important;ins
 #mp2-panel{background:#fff9ed!important;color:#44365d!important;border:3px solid #e8b75d!important;border-radius:20px!important;max-height:85dvh!important;overflow:auto!important}
 #mp2-panel::backdrop{background:#2d385bbb}
 #mp2-entry-gate{z-index:2147483646!important}
+html.mp2-focus-mode,html.mp2-focus-mode body.mp2-anime{overflow:hidden!important;position:fixed!important;inset:0;width:100%;height:100%;overscroll-behavior:none}
+#mp2-gacha-stage #mp2-render-status{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(90%,360px)!important}

@@ -143,20 +143,12 @@ function renderPanel(){body.replaceChildren();const title=$('#mp2-panel-title');
 function open(which){panel=which;feedback.textContent='';renderPanel();if(!dlg.open)dlg.showModal();if(which==='history'&&!giftInventory&&!giftLoading)loadGiftInventory(false)}
 document.addEventListener('click',e=>{const jump=e.target.closest('[data-arena-jump]');if(jump){const target=jump.dataset.arenaJump==='prizes'?document.querySelector('.mp2-gacha-prizes'):document.querySelector('.mp2-ranking');if(target){if(target.tagName==='DETAILS')target.open=true;target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}return}const b=e.target.closest('[data-dialog]');if(b){open(b.dataset.dialog);return}if(e.target.closest('[data-close]'))dlg.close()});
 $('#mp2-menu').addEventListener('click',()=>open('menu'));dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
-let muted=false;try{muted=localStorage.getItem('mp2-sound')==='off'}catch(e){}
-function soundLabel(){sound.setAttribute('aria-pressed',String(!muted));sound.setAttribute('aria-label',muted?'Bật nhạc và hiệu ứng':'Tắt nhạc và hiệu ứng');sound.textContent=muted?'♫̸':'♫'}soundLabel();
-function play(kind){if(!muted)window.MP2Audio?.play(kind)}
-sound.addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('mp2-sound',muted?'off':'on')}catch(e){}soundLabel();window.MP2Audio?.set(!muted);if(!muted)play('point')});
-
-// iOS requires a genuine gesture before audio can begin. Preserve explicit mute preferences.
-document.addEventListener('click',e=>{
- if(muted||e.target.closest('#mp2-sound'))return;
- window.MP2Audio?.set(true);
- const control=e.target.closest('button,a[href],summary,label,[role=button],select');
- if(!control||control.disabled||control.getAttribute('aria-disabled')==='true'||control.matches('select,[data-close]')||control.matches('label')&&control.querySelector('input[type=radio]'))return;
- play(control.matches('summary,[data-dialog],#mp2-menu')?'menu':control.matches('[data-close]')?'close':'tap');
-},true);
-document.addEventListener('change',e=>{if(!muted&&e.target.matches('select,input[type=radio]'))play('tap')});
+// Music is the original shop track, in one parent player. All combat/voice SFX are in the renderer.
+let audioPreferences={sound:true,music:true};try{Object.assign(audioPreferences,JSON.parse(localStorage.getItem('mp72-audio-v2')||'{}'))}catch{}
+let muted=false;
+function play(kind){if(['tap','menu','close','check','energy'].includes(kind)&&r72Ready)r72Send('uiSound')}
+function unlockAudio(){try{Object.assign(audioPreferences,JSON.parse(localStorage.getItem('mp72-audio-v2')||'{}'))}catch{};window.MP2Audio?.set(!!audioPreferences.music);window.MP2Audio?.unlock();try{r72Frame.contentWindow?.mp72Unlock?.()}catch{}}
+document.addEventListener('click',e=>{unlockAudio();const control=e.target.closest('button,a[href],summary,label,[role=button],select');if(control&&!control.disabled)play('tap')},true);
 dlg.addEventListener('close',()=>play('close'));
 
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -172,7 +164,9 @@ let r72Ready=false,r72Batch=null,r72Serial=0;
 function r72Send(type,data={}){r72Frame.contentWindow?.postMessage({mpR72:true,type,...data},location.origin)}
 function r72State(){if(!r72Ready)return;r72Send('state',{state:{...state,nonce:undefined,rewardNonce:undefined,history:undefined},enabled:!!spinButton&&!spinButton.disabled,busy:batchLocked||spinning||motion||busy,hint:$('#mp2-arena-hint')?.textContent||''})}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==r72Frame.contentWindow||!e.data?.mpR72)return;let d=e.data;
- if(d.type==='ready'){r72Ready=true;stage.dataset.renderer='canvas2d-balanced';$('#mp2-render-status').hidden=true;updateLiveSpin();}
+ if(d.type==='music'){audioPreferences.music=!!d.enabled;window.MP2Audio?.set(audioPreferences.music)}
+ else if(d.type==='duck'){window.MP2Audio?.duck(d.ms)}
+ else if(d.type==='ready'){r72Ready=true;stage.dataset.renderer='canvas2d-balanced';$('#mp2-render-status').hidden=true;updateLiveSpin();}
  else if(d.type==='error'){r72Ready=false;delete stage.dataset.renderer;$('#mp2-render-status').hidden=false;$('#mp2-render-retry').hidden=false;updateLiveSpin()}
  else if(d.type==='count'&&[1,3,5].includes(d.count)&&!batchLocked&&!busy){for(const n of counts)n.checked=Number(n.value)===d.count;changeSpinSelection()}
  else if(d.type==='spin'){if(!batchLocked&&!busy&&[1,3,5].includes(d.count)){for(const n of counts)n.checked=Number(n.value)===d.count;changeSpinSelection();if(spinButton&&!spinButton.disabled)runSpin(!!pending);else r72State()}else r72State()}
