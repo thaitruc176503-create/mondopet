@@ -16,7 +16,7 @@ function mp2_recovery_game_route(){
  $scores=$st['scores']??[];$dog=(int)($scores['dog']??0);$cat=(int)($scores['cat']??0);
  $weeks=is_array($rewards['weeks']??null)?$rewards['weeks']:[];
  $balance=0;foreach($weeks as $w)$balance+=max(0,(int)($w['remaining']??0));
- $member=is_user_logged_in();$r72=($_GET['mp_version']??'')==='r72';
+ $member=is_user_logged_in();$r72=($_GET['mp_version']??'')!=='r73';
  $early=home_url('/?mpe_join=1');
  $account=home_url('/?mp=account');
  $labels=MondoPlay_V2_Wheel::LABELS;
