@@ -611,3 +611,7 @@ html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage .mp2-arena-secondary button{
 html.mp2-focus-mode #mp2-gacha-stage .mp2-arena-hint{display:block!important;min-height:12px!important}
 #mp2-full-stats{display:none}
 html.mp2-focus-mode #mp2-full-stats{display:block;align-self:center;color:#fff0c4;font-size:11px;font-weight:700;white-space:nowrap}
+/* Keep the actual menu available in focus mode, including signed-out visitors. */
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage.mp2-rebuilt .mp2-arena-controls .mp2-arena-secondary,
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage.mp2-rebuilt:not(:has(#mp2-live-spin)) .mp2-arena-controls .mp2-arena-secondary{display:flex!important;align-items:center;justify-content:center;gap:6px;width:auto;max-width:100%;margin:0 auto!important}
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage.mp2-rebuilt:not(:has(#mp2-live-spin)) .mp2-arena-controls .mp2-arena-secondary button:not(#mp2-practice-spin){display:inline-flex!important;align-items:center;justify-content:center}
