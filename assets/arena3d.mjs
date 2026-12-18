@@ -1,6 +1,7 @@
+import {loadR73} from './r73-render.mjs?v=73';
 /* MondoPlay 2.5D arena. Presentation only; server reward ledger remains authoritative. */
 const host=document.querySelector('#mp2-gacha-stage');
-const ROOT='https://mondopet.shopping/wp-content/uploads/2026/12/';
+const ROOT=new URL('./r73/',import.meta.url).href;
 const W=420,H=480,TAU=Math.PI*2,clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)),ease=p=>p*p*(3-2*p),bell=p=>Math.sin(Math.PI*clamp(p));
 const book={
  dog:{attack:[['dash','Phong Nha'],['wave','Gâu Chấn'],['slam','Cước Dấu Chân'],['orbit','Xương Lốc']],shield:[['guard','Khiên Xương'],['dome','Phong Hộ'],['parry','Phản Phong']],steal:[['sneak','Lén Tha Túi'],['hook','Xương Hút'],['blink','Chớp Vồ']],combo:[['dash','Bão Xương'],['slam','Liên Hoàn Cước'],['orbit','Lốc Samoyed']]},
@@ -34,7 +35,7 @@ function rendererStatus(ready){
 }
 if(host)boot().catch(()=>{host.querySelector('.mp2-3d-host')?.remove();host.classList.remove('mp2-rebuilt');document.documentElement.classList.remove('mp2-webgl');rendererStatus(false)});
 async function boot(){
- const [bg,cab,pets,sen,caps]=await Promise.all([load('mondoplay-anime-festival-arena-1024x1024.png'),load('mondoplay-royal-gacha-empty-768x1024.png'),load('mondoplay-balanced-boss-atlas.png'),load('mondoplay-sen-fullbody.png'),load('mondoplay-royal-capsules.png')]);
+ const [bg,cab,pets,sen,caps,r73]=await Promise.all([load('arena.webp'),load('cabinet.webp'),Promise.resolve(null),load('bay.webp'),load('capsules.webp'),loadR73()]);
  const mount=document.createElement('div'),cv=document.createElement('canvas'),g=cv.getContext('2d',{alpha:false});if(!g)throw Error('Canvas unavailable');mount.className='mp2-3d-host';cv.setAttribute('role','img');cv.setAttribute('aria-label','Laiky và Mơ đối diện nhau trong sân Gacha');mount.append(cv);host.prepend(mount);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const overlay=document.createElement('canvas');overlay.className='mp2-vfx-overlay';overlay.setAttribute('aria-hidden','true');mount.append(overlay);const vg=overlay.getContext('2d');if(!vg)throw Error('VFX canvas unavailable');
@@ -85,10 +86,8 @@ async function boot(){
  }
  // Twelve individual full-body supporters, using the existing verified 1536x1024 atlas.
  // Keep source proportions, align on foot anchors, mirror the right stand toward combat.
- const senRects=[[20,0,253,511],[255,32,271,479],[530,0,247,511],[20,520,258,500],[280,520,194,500],[475,514,270,506],[778,0,280,511],[1061,35,219,476],[1300,0,228,511],[745,520,278,500],[1024,522,233,498],[1258,514,262,506]];
- const fanSeats=[
- {x:22,y:153,h:60},{x:57,y:153,h:59},{x:91,y:153,h:57},
- {x:20,y:223,h:68},{x:56,y:223,h:69},{x:91,y:223,h:67}];
+ const senRects=[[3,727,210,289],[213,785,167,231],[380,727,198,289],[578,785,176,231],[754,727,217,289],[971,785,170,231],[1141,727,209,289],[1350,785,184,231]];
+ const fanSeats=[{x:30,y:168,h:61},{x:79,y:168,h:58},{x:30,y:232,h:68},{x:79,y:232,h:68}];
  function audience(t,mode,winner){
   if(!sen)return;
   const sx=sen.width/1536,sy=sen.height/1024,anticipate=mode==='anticipate',reveal=mode==='reveal',active=['attack','steal','combo','shield','gift','points','energy'].includes(mode);
@@ -103,8 +102,8 @@ async function boot(){
     round(left,base-4,w,4,2,'#ebc591','#b28565');
     g.restore();
    }
-   for(let i=0;i<6;i++){
-    const [ax,ay,aw,ah]=senRects[row*6+i],seat=fanSeats[i],x=row?W-seat.x:seat.x,h=seat.h,w=h*aw/ah;
+   for(let i=0;i<4;i++){
+    const [ax,ay,aw,ah]=senRects[row*4+i],seat=fanSeats[i],x=row?W-seat.x:seat.x,h=seat.h,w=h*aw/ah;
     // Different cheer rhythms: swaying flag-bearers, springing supporters, and energetic chants.
     const beat=t*(cheering?11:reveal?9:anticipate?7:2.3)+i*1.79+row*.72;
     const energy=cheering?1:reveal?.8:anticipate?.5:active?.18:.12;
@@ -125,12 +124,7 @@ async function boot(){
    const teams=reveal?['dog','cat']:[winner];for(const team of teams){const x=team==='dog'?55:365;round(x-39,87,78,18,8,team==='dog'?'#275b83e8':'#93476ee8','#f4d59b');label(team==='dog'?'LAIKY!':'MƠ!',x,96,'#fff5db',10);}
   }
  }
- function actor(team,pose,now){const state=frames[team];if(state.to!==pose.frame){state.from=state.to;state.to=pose.frame;state.at=now}const sz=174,row=team==='dog'?0:1;
-  shade(pose.x,400,58,8);g.save();g.globalAlpha=.17;g.drawImage(shadow,pose.x-63,pose.y-32,126,30);g.restore();g.save();g.translate(pose.x,pose.y);g.rotate(pose.tilt);g.scale(pose.scale,pose.scale);
-  function sprite(index,alpha){g.globalAlpha=alpha*pose.alpha;g.drawImage(pets,index*pets.width/8,row*pets.height/2,pets.width/8,pets.height/2,-sz/2,-sz*310/320,sz,sz)}
-  // Never blend two overlapping character silhouettes; movement remains interpolated by choreo.
-  sprite(state.to,1);g.restore()
- }
+ function actor(team,pose,now){shade(pose.x,400,58,8);r73.auraDraw(g,team,pose,false,now/1000,reduced);r73.sprite(g,team,pose);r73.auraDraw(g,team,pose,true,now/1000,reduced)}
  // Pooled visual effects, never mutate gameplay or rewards. Same rAF as the arena.
  const pool=Array.from({length:60},()=>({life:0,x:0,y:0,vx:0,vy:0,ttl:0,size:0,color:'',kind:0}));
  let cursor=0,clock=0,fxHit=false,fxWin=false,fxCrack=false,shakeUntil=0,quality=1,slowFrames=0;
@@ -175,7 +169,7 @@ async function boot(){
   if(kind==='idle'&&phaseKind==='idle'&&!reduced&&now>nextTease&&!document.querySelector('#mp2-panel[open]')){teaseTeam=teaseTeam==='dog'?'cat':'dog';action={kind:'tease',team:teaseTeam,start:now,ms:1800};nextTease=now+18000}
   const a=p>=1&&action.kind!=='tease'?{...action,kind:'idle'}:{...action,kind:p>=1?'idle':action.kind};const winner=a.blocked?(a.team==='dog'?'cat':'dog'):a.team;
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(viewScale,0,0,viewScale,viewX,viewY);cover(bg);audience(t,phaseKind==='mix'||phaseKind==='drop'?'anticipate':phaseKind==='open'?'reveal':a.kind,winner);machine(t,q,phaseKind,phase.type);
-  const dp=choreo('dog',a,p,phaseKind,t,reduced),cp=choreo('cat',a,p,phaseKind,t,reduced);if(!reduced&&(a.kind==='gift'||a.rewardId==='p100')&&a.kind!=='idle'){const z=a.team==='cat'?cp:dp;z.y-=8*bell(p);z.scale+=.035*bell(p)}actor('dog',dp,now);actor('cat',cp,now);fx(a,p,t,phaseKind,q,now,dp,cp);
+  r73.tick(now);const dp=r73.pose('dog',a,p,t,reduced),cp=r73.pose('cat',a,p,t,reduced);if(!reduced&&(a.kind==='gift'||a.rewardId==='p100')&&a.kind!=='idle'){const z=a.team==='cat'?cp:dp;z.y-=8*bell(p);z.scale+=.035*bell(p)}actor('dog',dp,now);actor('cat',cp,now);fx(a,p,t,phaseKind,q,now,dp,cp);r73.vfx(vg,a,p,a.team==='dog'?dp:cp,a.team==='dog'?cp:dp,reduced);
   name('dog',105);name('cat',315);label('VS',210,422,'#a05d48',17);
   banner(a.kind==='tease'?(a.team==='dog'?'Mơ ơi, nhìn nè!':'Laiky, coi chừng đó!'):a.kind==='idle'?'':a.skill?.[1]||(a.kind==='gift'?'Quà đặc biệt!':a.kind==='points'?'Điểm đội':a.kind==='energy'?'Thêm lượt':''));
  }
@@ -187,7 +181,7 @@ async function boot(){
  // Crop only decorative floor below the nameplates; all actors retain their aspect ratio.
  const logicalHeight=focusView?440:H;viewScale=Math.min(cv.width/W,cv.height/logicalHeight);viewX=(cv.width-W*viewScale)/2;viewY=(cv.height-logicalHeight*viewScale)/2;render(performance.now());
  }
- function event(e){const d=e.detail||{},now=performance.now();nextTease=now+17000;if(d.phase){fxCrack=false;phase={kind:d.phase,start:now,ms:Math.max(1,Number(d.ms)||500),type:d.type||'points'};return}const team=d.team==='cat'?'cat':'dog',kind=d.kind||'idle',blocked=!!d.blocked;fxHit=false;fxWin=false;if(kind!=='idle'&&kind!=='tease'){cheerTeam=blocked?(team==='dog'?'cat':'dog'):team;cheerUntil=now+1500;}action={kind,team,blocked,rewardId:d.rewardId||'',amount:d.amount,attackAmount:d.attackAmount,stealAmount:d.stealAmount,start:now,ms:Math.max(1,Number(d.ms)||1000),skill:pick(blocked?(team==='dog'?'cat':'dog'):team,blocked?'shield':kind),attackSkill:blocked?pick(team,kind):null};if(['attack','steal','combo','shield','gift','points','energy'].includes(kind))window.MP2Audio?.cheer?.(kind==='gift'||kind==='combo')}
+ function event(e){const d=e.detail||{},now=performance.now();nextTease=now+17000;if(d.phase){fxCrack=false;phase={kind:d.phase,start:now,ms:Math.max(1,Number(d.ms)||500),type:d.type||'points'};return}const team=d.team==='cat'?'cat':'dog',kind=d.kind||'idle',blocked=!!d.blocked;fxHit=false;fxWin=false;if(kind!=='idle'&&kind!=='tease'){cheerTeam=blocked?(team==='dog'?'cat':'dog'):team;cheerUntil=now+1500;}action={kind,team,blocked,rewardId:d.rewardId||'',amount:d.amount,attackAmount:d.attackAmount,stealAmount:d.stealAmount,start:now,ms:Math.max(1,Number(d.ms)||1000),skill:['attack','steal','combo'].includes(kind)?r73.choose(team,kind):pick(team,kind),attackSkill:null};if(blocked||kind==='shield')r73.sound('r7:'+(blocked?(team==='dog'?'cat':'dog'):team)+':raise');else if(['attack','steal','combo'].includes(kind))r73.sound(team+'_strike');if(['attack','steal','combo','shield','gift','points','energy'].includes(kind))window.MP2Audio?.cheer?.(kind==='gift'||kind==='combo')}
  function tap(e){if(reduced||performance.now()<action.start+action.ms||performance.now()<phase.start+phase.ms||document.querySelector('#mp2-panel[open]'))return;const rect=cv.getBoundingClientRect(),x=((e.clientX-rect.left)/rect.width*cv.width-viewX)/viewScale,y=((e.clientY-rect.top)/rect.height*cv.height-viewY)/viewScale;if(y<252||y>405||x>176&&x<244)return;const team=x<210?'dog':'cat';action={kind:'tease',team,start:performance.now(),ms:1800};nextTease=performance.now()+18000;window.MP2Audio?.play?.(team)}
  function stop(){if(!alive)return;alive=false;visibilityObserver?.disconnect();sizeObserver?.disconnect();cancelAnimationFrame(raf);document.removeEventListener('mp2:3d',event);cv.removeEventListener('click',tap);mount.remove();host.classList.remove('mp2-rebuilt');document.documentElement.classList.remove('mp2-webgl');rendererStatus(false)}
  let onScreen=true;const visibilityObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{onScreen=entries.some(e=>e.isIntersecting)},{rootMargin:'80px'}):null;visibilityObserver?.observe(mount);

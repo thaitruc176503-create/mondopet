@@ -594,3 +594,20 @@ body.mp2-anime .mp2-result-log[hidden],body.mp2-anime .mp2-gacha-reveal[hidden]{
 /* Score changes remain readable through the capsule reveal. */
 .mp2-score-delta.pop{animation-duration:1.7s}.mp2-floating-score [data-side].mp2-score-pulse b{animation-duration:.7s}body.mp2-anime .mp2-floating-score .mp2-score-delta{top:12px;z-index:4;font-size:13px}body.mp2-anime .mp2-floating-score{overflow:visible}body.mp2-anime .mp2-floating-score .mp2-scorebar{overflow:hidden;border-radius:3px}
 @media(prefers-reduced-motion:reduce){.mp2-score-delta.pop{animation:none!important}}
+
+/* R7.3 mandatory entry, viewport-safe game. The root store handles Coming Soon. */
+#mp2-entry-gate{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding: max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 25%,#3b5479,#111d31 80%);color:#fff5db;text-align:center;box-sizing:border-box}
+#mp2-entry-gate[hidden]{display:none!important}
+#mp2-entry-gate>div{width:min(100%,340px);display:grid;gap:12px}
+#mp2-entry-gate h1{font-size:32px;margin:0;color:#fff5db}
+#mp2-entry-gate p{margin:0;color:#dce8ff}
+#mp2-entry-gate button,#mp2-entry-gate a{display:block;padding:14px 12px;border-radius:12px;font-weight:800;text-decoration:none;border:1px solid #eccb81}
+#mp2-entry-gate button{background:#ffdf91;color:#302341;font-size:17px;cursor:pointer}
+#mp2-entry-gate a{color:#fff5db}
+html:not(.mp2-focus-mode):has(#mp2-entry-gate:not([hidden])),html:not(.mp2-focus-mode):has(#mp2-entry-gate:not([hidden])) body{overflow:hidden!important;overscroll-behavior:none}
+html.mp2-focus-mode #mp2-gacha-stage{box-sizing:border-box!important;overflow:hidden!important;min-height:0!important}
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage .mp2-arena-secondary{display:flex!important;justify-content:center;gap:6px;margin:0!important}
+html.mp2-focus-mode body.mp2-anime #mp2-gacha-stage .mp2-arena-secondary button{min-height:28px!important;padding:2px 10px;font-size:12px}
+html.mp2-focus-mode #mp2-gacha-stage .mp2-arena-hint{display:block!important;min-height:12px!important}
+#mp2-full-stats{display:none}
+html.mp2-focus-mode #mp2-full-stats{display:block;align-self:center;color:#fff0c4;font-size:11px;font-weight:700;white-space:nowrap}
