@@ -8,9 +8,12 @@ async function loadSource(){const parts=await Promise.all(Array.from({length:16}
 async function loadPack(){const p=await fetch(new URL('pack.json',atlasRoot)).then(r=>r.json());p.audio=await fetch(new URL('shield-audio.json',root72)).then(r=>r.json());return p}
 async function atlasImages(p){let sheets=new Map();await Promise.all([...new Set([...Object.values(p.frames),...Object.values(p.fx)].map(v=>v.sheet))].map(async name=>{let i=new Image();i.src=new URL(name,atlasRoot);await i.decode();sheets.set(name,i)}));const cut=(v,w,h)=>{let c=document.createElement('canvas');c.width=w||v.rect[2];c.height=h||v.rect[3];c.getContext('2d').drawImage(sheets.get(v.sheet),...v.rect,0,0,c.width,c.height);return c};for(let [k,v] of Object.entries(p.frames))R7_IMAGES[k]=cut(v,v.width,v.height);for(let [k,v] of Object.entries(p.fx))R7_FX_IMAGES[k]=cut(v);R7_READY=true;}
 const send=(type,data={})=>parent.postMessage({mpR72:true,type,...data},location.origin);
+const loadProgress=(progress,label)=>send('loadProgress',{progress,label});loadProgress(5,'Đang tải dữ liệu game…');
+window.addEventListener('error',()=>{if(!document.documentElement.dataset.bossArt)send('error',{message:'Không tải được tài nguyên game'})});
 let live={logged:false,team:'',balance:null},goldUntil=0,liveEnabled=false,liveBusy=false,liveBatchId=null,liveEnd=null;
 
 const [SRC,mp3Banks]=await Promise.all([loadSource(),Promise.all([0,1,2,3].map(i=>fetch(new URL('audio-'+i+'.json?v=2',root72)).then(r=>{if(!r.ok)throw Error('Audio bank '+i);return r.json()})))]);
+loadProgress(30,'Đã tải dữ liệu và âm thanh');
 const mp3Bank=Object.assign({},...mp3Banks);
 Object.assign(SRC.sounds,mp3Bank,...await Promise.all(['laiky','mo'].map(b=>fetch(new URL('bosses/'+b+'/voice-point.json',root72)).then(r=>r.json()))));
 
@@ -344,7 +347,7 @@ function magicArc(a,ps){
 }
 
 
-const R7_PACK=await loadPack();
+const R7_PACK=await loadPack();loadProgress(44,'Đang tải đồ họa Laiky & Mơ…');
 // MondoPlay R7 visual runtime: consumes the original R7.2 action clock.
 // No changes to next(), impact(), update(), rewards, skill probabilities, or progression.
 const R7_IMAGES={},R7_FX_IMAGES={};let R7_READY=false;
@@ -511,8 +514,8 @@ const R8_BOUNDS={"dog/ready":[508,478,0,0,508,478],"dog/crouch":[604,436,0,0,604
 async function loadR84(){
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);
  try{
- const packs=await Promise.all(Array.from({length:40},(_,i)=>fetch(new URL('r84/poses-'+String(i).padStart(2,'0')+'.json',root72),{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('R84 art');return r.json()})));
- const loaded=await Promise.all(Object.entries(Object.assign({},...packs)).map(async ([key,url])=>{const im=new Image();im.src=url;await im.decode();return [key,im]}));
+ let loadedParts=0,decoded=0;const packs=await Promise.all(Array.from({length:40},(_,i)=>fetch(new URL('r84/poses-'+String(i).padStart(2,'0')+'.json',root72),{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('R84 art');return r.json().then(p=>{loadProgress(44+Math.round(++loadedParts/40*28),'Đang tải đồ họa Laiky & Mơ…');return p})})));
+ const loaded=await Promise.all(Object.entries(Object.assign({},...packs)).map(async ([key,url])=>{const im=new Image();im.src=url;await im.decode();loadProgress(72+Math.round(++decoded/56*17),'Đang dựng hình hai boss…');return [key,im]}));
  Object.assign(R8_IMAGES,Object.fromEntries(loaded));R84_READY=true;document.documentElement.dataset.bossArt='r84';
  }catch(e){console.warn('R84 art fallback',e);document.documentElement.dataset.bossArt='r72'}finally{clearTimeout(timer)}
 }
@@ -735,7 +738,7 @@ cutinImage=(key)=>{if(!R84_READY)return r84OldCutin(key);let [t,p]=key.split('/'
 const load=s=>new Promise((ok,fail)=>{let i=new Image;i.onload=()=>ok(i);i.onerror=fail;i.src=s});
 initBalls();
 Promise.all([loadR84(),atlasImages(R7_PACK),...Object.values(bossArt).flatMap(o=>Object.values(o).map(i=>i.decode().catch(()=>{}))),bay.decode(),sheet.decode(),...ballImages.map(i=>i.decode()),...Object.entries(SRC.fx).map(async ([k,v])=>{fxArt[k]=await load(v)})]).then(()=>{
-assemble();for(const key of ['dog/crouch','dog/howl','cat/cast','cat/angry'])cutinImage(key);for(let t of ['dog','cat']){let tr=document.createElement('i');tr.id=t+'trail';tr.className='trail';$(t+'bar').before(tr)}ready=true;initUI();resizeArena();initVoice();buttons();sync();$('status').textContent='Sẵn sàng';send('ready');maybeGuide();requestAnimationFrame(loop)
+loadProgress(95,'Đang dựng sân đấu…');assemble();for(const key of ['dog/crouch','dog/howl','cat/cast','cat/angry'])cutinImage(key);for(let t of ['dog','cat']){let tr=document.createElement('i');tr.id=t+'trail';tr.className='trail';$(t+'bar').before(tr)}ready=true;initUI();resizeArena();initVoice();buttons();sync();$('status').textContent='Sẵn sàng';send('ready');maybeGuide();requestAnimationFrame(loop)
 }).catch(e=>{$('status').textContent='Không tải được ảnh nhân vật';send('error',{message:String(e)})});
 function fromResult(r,i,t){const kind=r.type==='steal'||r.type==='attack'?'attack':r.type==='extra_spin'?'points':r.type;let s=null,crit=false;if(kind==='attack'){const pool=skills[t].filter(x=>r.type==='steal'?x.steal:!x.steal),id=Number(r.reward_id)||i;const rank=['critical','ultimate','strong'].includes(r.combat_rank)?r.combat_rank:null;crit=r.id==='a50'&&(rank?rank==='critical':!r.blocked&&Number(r.amount)>Number(r.base_amount||50)&&!!(r.fever||r.comeback));const ultimate=r.id==='a50'&&(rank?rank!=='strong':crit||id%2===0);const tier=r.id==='a50'?1:0;const choices=pool.filter(x=>x.tier===tier);s=r.type==='steal'?pool[0]:ultimate?pool.find(x=>x.tier===2):choices[id%choices.length]}return {kind,team:t,s,crit,extraSpin:r.type==='extra_spin',fever:!!r.fever,comeback:!!r.comeback,damage:Math.max(0,Number(r.amount)||0),value:r.amount,blocked:!!r.blocked,label:r.label||r.id,reward:r.reward,scores_after:r.scores_after,shields_after:r.shields_after}}
 let skillSerial=0;
