@@ -25,3 +25,6 @@
 .mp2-thai-guide{display:grid;grid-template-columns:50px 1fr;gap:7px;padding:9px;margin:0 0 8px;border:1px solid #e1bf76;background:#fff5d9;border-radius:10px;color:#31475d;line-height:1.35}.mp2-thai-guide img{width:50px;height:66px;image-rendering:pixelated;object-fit:contain}.mp2-thai-guide strong{font-size:13px;color:#1c586e}.mp2-thai-guide p{margin:3px 0;font-size:12px!important}.mp2-thai-guide>button{grid-column:2;justify-self:end;background:#e7ac39!important;color:#38250d!important;border:1px solid #af782a;border-radius:7px;font-weight:800}.mp2-guide-highlight{outline:2px solid #f4b928!important;outline-offset:2px!important;box-shadow:0 0 10px #eac06083!important;position:relative!important}
 
 .mp2-thai-guide img{width:76px!important;height:70px!important;image-rendering:auto!important;object-fit:contain!important;object-position:center bottom;border-radius:9px;background:linear-gradient(#fff0d1,#dceef3)}
+
+.mp2-thai-guide{grid-template-columns:76px minmax(0,1fr);gap:9px;}
+@media(max-width:360px){.mp2-thai-guide{grid-template-columns:60px minmax(0,1fr)}.mp2-thai-guide img{width:60px!important;height:58px!important}}
