@@ -1,0 +1,164 @@
+{
+  "voice_dog_frostwall": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "vYnMuinClqfOOpN98jlU",
+    "tempo": 1.15,
+    "preservePitch": true,
+    "duration": 1.176,
+    "sha256": "0d893c5652f9d085e133b9d8a55dde97b2aff4a9a24d2064d85bdc101ec543f8"
+  },
+  "voice_dog_storm": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "vYnMuinClqfOOpN98jlU",
+    "tempo": 1.15,
+    "preservePitch": true,
+    "duration": 1.272,
+    "sha256": "2c9e89dd6b22072d4f09611ad3210ab8a7dd49cbaadb3bcf4518cd7ff829e7c5"
+  },
+  "voice_dog_steal": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "vYnMuinClqfOOpN98jlU",
+    "tempo": 1.15,
+    "preservePitch": true,
+    "duration": 1.104,
+    "sha256": "779391c22f6c89aece70a23c9df908fe60a97e93db13b07cccd318a880d88c89"
+  },
+  "voice_dog_dash": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "vYnMuinClqfOOpN98jlU",
+    "tempo": 1.15,
+    "preservePitch": true,
+    "duration": 1.056,
+    "sha256": "e1b0477b68f6b72b5af7a695077468de82770fdbb59401a664be16c08c120e29"
+  },
+  "voice_dog_ice": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "vYnMuinClqfOOpN98jlU",
+    "tempo": 1.15,
+    "preservePitch": true,
+    "duration": 1.104,
+    "sha256": "2e53946c05565b1c345a7b5a28e4180d14bb2c7e6388a24af92480cdd2d92525"
+  },
+  "voice_dog_claw": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "vYnMuinClqfOOpN98jlU",
+    "tempo": 1.15,
+    "preservePitch": true,
+    "duration": 1.296,
+    "sha256": "a05049405e74ef4d2cef4ddf3593001f7d303241e5a499cdd8fcfdca6d69605c"
+  },
+  "voice_dog_thunder": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "vYnMuinClqfOOpN98jlU",
+    "tempo": 1.15,
+    "preservePitch": true,
+    "duration": 1.152,
+    "sha256": "5c91a4af33665976698a2895006c419e3b6823ba01fce6c0cf0f27ca2556173c"
+  },
+  "voice_dog_chargecall": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "vYnMuinClqfOOpN98jlU",
+    "tempo": 1.15,
+    "preservePitch": true,
+    "duration": 1.464,
+    "sha256": "316f2003c5c0a85504ef2d85b55ceea90ecf01c435b70f0c707821f0c2c12628"
+  },
+  "voice_dog_iceult": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "vYnMuinClqfOOpN98jlU",
+    "tempo": 1.15,
+    "preservePitch": true,
+    "duration": 1.368,
+    "sha256": "803f893fbc8de64f832c4e8992808d97e9c703970b3532f6e4a07d6f4e349fb4"
+  },
+  "voice_cat_meteor": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "mqUFuKPOFCIdUubk2RVb",
+    "tempo": 1.1,
+    "preservePitch": true,
+    "duration": 1.296,
+    "sha256": "505800f0ef8439d634ae469496f15de91bd92c12fe18658d0b90142cd0ca407f"
+  },
+  "voice_cat_steal": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "mqUFuKPOFCIdUubk2RVb",
+    "tempo": 1.1,
+    "preservePitch": true,
+    "duration": 1.344,
+    "sha256": "13a0615bc1a462bcf520db836e533f385dd595db149c1590ab022ddeea72c9b3"
+  },
+  "voice_cat_mirror": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "mqUFuKPOFCIdUubk2RVb",
+    "tempo": 1.1,
+    "preservePitch": true,
+    "duration": 1.296,
+    "sha256": "55519d4d6712ee909dbee2208e3b73c175cc46e6c9a45efe46fff40ff7e9093f"
+  },
+  "voice_cat_claw": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "mqUFuKPOFCIdUubk2RVb",
+    "tempo": 1.1,
+    "preservePitch": true,
+    "duration": 1.32,
+    "sha256": "dbdeafb64bc13e7fa6cda14f730899c7b8c8fcfb7503cc3af2f77748110ce2e1"
+  },
+  "voice_cat_fire": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "mqUFuKPOFCIdUubk2RVb",
+    "tempo": 1.1,
+    "preservePitch": true,
+    "duration": 1.272,
+    "sha256": "784c2fa69551886babcc130528903d9b28e54b97ad8d77d59f7841d98196d876"
+  },
+  "voice_cat_illusion": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "mqUFuKPOFCIdUubk2RVb",
+    "tempo": 1.1,
+    "preservePitch": true,
+    "duration": 1.152,
+    "sha256": "eb658ad4f9b7b262bc6cd2be56360e4a9c2f185448fc381a9c901d142d1bcb9c"
+  },
+  "voice_cat_firetail": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "mqUFuKPOFCIdUubk2RVb",
+    "tempo": 1.1,
+    "preservePitch": true,
+    "duration": 1.2,
+    "sha256": "21ca1af5234fba2d0928d9492c4c647a6c13ff18b7e00f078cb64210f6aa604a"
+  },
+  "voice_cat_chargecall": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "mqUFuKPOFCIdUubk2RVb",
+    "tempo": 1.1,
+    "preservePitch": true,
+    "duration": 0.504,
+    "sha256": "d043c8d8709ca639e79461edb5d2993587d322b7891492a674a1a108d74729ed"
+  },
+  "voice_cat_fireult": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice_id": "mqUFuKPOFCIdUubk2RVb",
+    "tempo": 1.1,
+    "preservePitch": true,
+    "duration": 1.248,
+    "sha256": "39562bb9ed77c726b767eb4c320a9c963b1218487e830262af7db313f7166205"
+  }
+}
