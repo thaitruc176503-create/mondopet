@@ -98,6 +98,32 @@ function mp2_live14_cancel($uid,$week,$count,$request,$message){
  if(!$ok||$wpdb->last_error)throw new RuntimeException('Chưa xác minh được giao dịch. Vui lòng kiểm tra lại.');
  return ['not_committed'=>true,'message'=>$message];
 }
+// Server selects the same visual skill as the existing renderer; never trust a client skill or amount.
+function mp2_r92_skill($team,$type,$id,$rank,$reward){
+ $side=$team==='dog'?'dog':'cat';
+ if($type==='steal')return $side.'/steal';
+ if($id==='a50'&&in_array($rank,['critical','ultimate'],true))return $side.($side==='dog'?'/iceult':'/fireult');
+ $pool=$id==='a50'?($side==='dog'?['frostwall','claw','thunder']:['meteor','illusion','firetail']):($side==='dog'?['storm','dash','ice']:['mirror','claw','fire']);
+ return $side.'/'.$pool[$reward%count($pool)];
+}
+function mp2_r92_counter_policy($skill){
+ $pairs=[
+ 'dog/frostwall'=>['cat/meteor',50],'dog/storm'=>['cat/mirror',30],'dog/steal'=>['cat/steal',42],
+ 'dog/dash'=>['cat/claw',24],'dog/ice'=>['cat/fire',32],'dog/claw'=>['cat/firetail',54],
+ 'dog/thunder'=>['cat/illusion',46],'dog/iceult'=>['cat/fireult',90],
+ 'cat/meteor'=>['dog/frostwall',50],'cat/mirror'=>['dog/storm',30],'cat/steal'=>['dog/steal',42],
+ 'cat/claw'=>['dog/dash',24],'cat/fire'=>['dog/ice',32],'cat/illusion'=>['dog/thunder',54],
+ 'cat/firetail'=>['dog/claw',46],'cat/fireult'=>['dog/iceult',90]];
+ return $pairs[$skill]??null;
+}
+function mp2_r92_counter_plan($skill,$attacker,$scores,$shields){
+ $policy=mp2_r92_counter_policy($skill);
+ if(!$policy)throw new RuntimeException('Kỹ năng phản đòn không hợp lệ.');
+ [$key,$base]=$policy;$actor=$attacker==='dog'?'cat':'dog';
+ $blocked=$shields[$attacker]>0;$steal=str_ends_with($key,'/steal');
+ $actual=$blocked?0:min($base,max(0,(int)$scores[$attacker]));
+ return ['skill_key'=>$key,'actor_team'=>$actor,'base_amount'=>$base,'amount'=>$actual,'blocked'=>$blocked,'type'=>$steal?'steal':'attack'];
+}
 function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
  global $wpdb;
  if(!in_array($count,[1,3,5],true)||!preg_match('/^[a-zA-Z0-9_-]{16,64}$/D',$request))throw new RuntimeException('Yêu cầu quay không hợp lệ.');
@@ -165,7 +191,7 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
    if($wpdb->query('START TRANSACTION')===false)throw new RuntimeException('Chưa mở được giao dịch.');
    try{
     $out=[];$slots=array_column($cfg['outcomes'],null,'id');
-    $spinDay=mptr_week();$eventClock=mp2_event_clock();$scoresBefore=mp2_week_scores($spinDay);
+    $spinDay=mptr_week();$eventClock=mp2_event_clock();$scoresBefore=mp2_week_scores($spinDay);$shieldsBefore=['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')];
    for($i=0;$i<$count;$i++){
     if(mptr_week()!==$spinDay)throw new RuntimeException('Tuần vừa thay đổi. Lượt được giữ nguyên.');
      $slot=(int)$e['used']+1+$i;
@@ -206,10 +232,32 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
      // Read the authoritative score after each actual ledger write, before
      // advancing the next capsule. These snapshots are committed with the batch.
      $scoreAfter=mp2_week_scores($spinDay);
-     $out[]=['id'=>$p['id'],'combat_rank'=>$combat_rank,'type'=>$kind,'amount'=>$actual,'base_amount'=>(int)$p['amount'],'comeback'=>$boost['comeback'],'fever'=>$boost['fever'],'blocked'=>$blocked,'substituted'=>$substituted,'scores_after'=>$scoreAfter,'shields_after'=>['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')],'score_week'=>$spinDay,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
+     $shieldsAfter=['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')];
+     $entry=['id'=>$p['id'],'combat_rank'=>$combat_rank,'type'=>$kind,'amount'=>$actual,'base_amount'=>(int)$p['amount'],'comeback'=>$boost['comeback'],'fever'=>$boost['fever'],'blocked'=>$blocked,'substituted'=>$substituted,'scores_after'=>$scoreAfter,'shields_after'=>$shieldsAfter,'score_week'=>$spinDay,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
+     if(in_array($kind,['attack','steal'],true)){
+      $entry['skill_key']=mp2_r92_skill($team,$kind,$p['id'],$combat_rank,$id);
+      if($blocked&&get_option('mp2_r92_counter_enabled','1')==='1'){
+       $counter=mp2_r92_counter_plan($entry['skill_key'],$team,$scoreAfter,$shieldsAfter);
+       $entry['combat_initial']=['scores_after'=>$scoreAfter,'shields_after'=>$shieldsAfter];
+       // A counter is a team action, not another spin or reward. Debit uses the original ledger.
+       if($counter['blocked'])mp2_live14_event($uid,$week,'mp2_shield',3000000+$slot,'shield_use_'.$team,1);
+       elseif($counter['amount']){
+        mp2_live14_event($uid,$week,'mission',3000000+$slot,'team_debit_'.$team,$counter['amount']);
+        // A defender's steal belongs to the team, never the triggering attacker's personal balance.
+        if($counter['type']==='steal')mp2_live14_event(0,$week,'mission',$id,'team_points_'.$other,$counter['amount']);
+       }
+       $entry['scores_after']=mp2_week_scores($spinDay);
+       $entry['shields_after']=['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')];
+       $expected=$scoreAfter;$expectedShields=$shieldsAfter;
+       if($counter['blocked'])$expectedShields[$team]--;else{$expected[$team]-=$counter['amount'];if($counter['type']==='steal')$expected[$other]+=$counter['amount'];}
+       if($entry['scores_after']!==$expected||$entry['shields_after']!==$expectedShields)throw new RuntimeException('Chưa đồng bộ được phản đòn. Lượt được giữ nguyên.');
+       $entry['counter_result']=array_merge($counter,['id'=>$counter['type']==='steal'?'s20':($counter['base_amount']>=46?'a50':'a20'),'label'=>'Phản đòn','is_counter'=>true,'counter_of'=>$id,'scores_after'=>$entry['scores_after'],'shields_after'=>$entry['shields_after'],'score_week'=>$spinDay]);
+      }
+     }
+     $out[]=$entry;
     }
     if(mptr_week()!==$spinDay)throw new RuntimeException('Tuần vừa thay đổi. Lượt được giữ nguyên.');
-    if($out)$out[0]['scores_before']=$scoresBefore;
+    if($out){$out[0]['scores_before']=$scoresBefore;$out[0]['shields_before']=$shieldsBefore;}
    $ok=$wpdb->insert($btable,['user_id'=>$uid,'request_id'=>$request,'week'=>$week,'response'=>wp_json_encode($out),'created_at'=>current_time('mysql',true)]);
     if(!$ok||$wpdb->query('COMMIT')===false)throw new RuntimeException('Chưa xác nhận được giao dịch.');
    }catch(Throwable $err){$wpdb->query('ROLLBACK');throw $err;}
@@ -252,3 +300,4 @@ add_action('admin_menu',function(){
 add_action('wp_ajax_mptr_action',function(){
  if(($_POST['op']??'')==='spin'&&mp2_live14_enabled())wp_send_json_error(['message'=>'Vòng 6 ô đã ngừng. Hãy mở MondoPlay 14 ô.'],409);
 },-10);
+

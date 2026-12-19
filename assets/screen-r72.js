@@ -201,7 +201,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==
 
 const log=node('div','mp2-result-log');log.hidden=true;log.setAttribute('aria-live','polite');$('.mp2-gacha-panel').append(log);
 function actualLabel(x){if(x.substituted)return '+'+fmt(x.amount)+' điểm · Quà hết hạn mức';if(x.type==='shield'&&Number(x.amount)===0)return 'Khiên đã đầy · Tối đa 5 khiên/đội';if(x.type==='points'&&Number.isFinite(Number(x.amount)))return '+'+fmt(x.amount)+' điểm'+(x.fever?' · X2':'');return (x.label||labels[x.id])+(x.blocked?' · Bị chặn':(['attack','steal','shield'].includes(x.type)&&Number(x.amount)===0?' · Không còn hiệu lực':(['attack','steal'].includes(x.type)?' · Thực tế '+fmt(x.amount)+' điểm'+(x.comeback?' · Lật kèo':'')+(x.fever?' · X2':''):'')))}
-function showResult(x,team=state.team,scoreWeek=null){if(!labels[x.id])return;if(scoreWeek&&x.score_week===scoreWeek&&x.scores_after)scores(x.scores_after);battleResult(x,team);const t=node('span','',actualLabel(x));log.append(t)}
+function showResult(x,team=state.team,scoreWeek=null){team=x.actor_team||team;if(!labels[x.id])return;if(scoreWeek&&x.score_week===scoreWeek&&x.scores_after){scores(x.scores_after);if(x.shields_after){state.shields={...x.shields_after};renderShields(state.shields)}}if(x.is_counter){battlePush('Team '+(team==='dog'?'Laiky':'Mơ')+' phản đòn · '+(x.blocked?'Bị chặn':'−'+fmt(x.amount)+' điểm'));}else battleResult(x,team);const t=node('span','',actualLabel(x));log.append(t)}
 let revealTimer=0,logTimer=0;
 function hideReveal(){clearTimeout(revealTimer);revealTimer=0;reveal.hidden=true}
 function showReveal(){hideReveal();reveal.hidden=false;revealTimer=setTimeout(hideReveal,3000)}
@@ -225,8 +225,9 @@ function unlockBatch(){batchLocked=false;batchDone=0;batchTotal=0;batchPhase='';
 function reactionTime(type){return matchMedia('(prefers-reduced-motion: reduce)').matches?500:type==='combo'?3800:['attack','steal'].includes(type)?2500:type==='gift'?1800:1500}
 async function sequence(results,team,scoreWeek=null){
  if(!batchLocked||motion||!Array.isArray(results)||![1,3,5].includes(results.length)||results.some(x=>!slots.includes(x.id)))throw Error('Chuỗi quay không hợp lệ.');
+ results=results.flatMap(x=>x.counter_result&&x.combat_initial?[{...x,...x.combat_initial},x.counter_result]:[x]);
  motion=true;clearCapsule();clearTimeout(logTimer);log.hidden=false;log.replaceChildren();setBatch(0,results.length,'Đang mở Gacha');
- try{if(r72Ready){await new Promise(resolve=>{const id=++r72Serial;const timer=setTimeout(resolve,Math.min(45000,7000+results.length*6500));r72Batch={id,results,team,scoreWeek,shown:new Set(),resolve:()=>{clearTimeout(timer);resolve()}};r72Send('batch',{id,team,results:results.map(x=>({...x,scores_after:scoreWeek?x.scores_after:null,scores_before:scoreWeek?x.scores_before:null,label:actualLabel(x)}))})});for(let i=0;i<results.length;i++)if(!r72Batch?.shown.has(i))showResult(results[i],team,scoreWeek)}
+ try{if(r72Ready){await new Promise(resolve=>{const id=++r72Serial;const timer=setTimeout(resolve,Math.min(90000,9000+results.length*7500));r72Batch={id,results,team,scoreWeek,shown:new Set(),resolve:()=>{clearTimeout(timer);resolve()}};r72Send('batch',{id,team,results:results.map(x=>({...x,scores_after:scoreWeek?x.scores_after:null,scores_before:scoreWeek?x.scores_before:null,shields_before:scoreWeek?x.shields_before:null,shields_after:scoreWeek?x.shields_after:null,label:actualLabel(x)}))})});for(let i=0;i<results.length;i++)if(!r72Batch?.shown.has(i))showResult(results[i],team,scoreWeek)}
  else for(const x of results)showResult(x,team,scoreWeek);
  }finally{r72Batch=null;motion=false;}
 }
@@ -285,9 +286,9 @@ async function runSpin(reconcile=false){
   if(next){state={...state,weeks:next.weeks||state.weeks,history:next.history||state.history,balance:next.balance_verified===false?state.balance:(next.balance??(next.weeks||state.weeks||[]).reduce((n,w)=>n+Math.max(0,Number(w.remaining)||0),0)),balance_verified:next.balance_verified??state.balance_verified}}
   const scoreWeek=!recovering&&res.score_week&&res.results.every(r=>r.score_week===res.score_week&&r.scores_after)?res.score_week:null;
   if(scoreWeek&&res.results[0].scores_before)scores(res.results[0].scores_before);
-  if(res.shields){state.shields={...state.shields,...res.shields};renderShields(state.shields)}$('#mp2-balance').textContent=fmt(state.balance);giftInventory=null;
+  if(res.shields){state.shields={...state.shields,...(scoreWeek&&res.results[0].shields_before?res.results[0].shields_before:res.shields)};renderShields(state.shields)}$('#mp2-balance').textContent=fmt(state.balance);giftInventory=null;
   clearPending();
-  try{if(stage.dataset.renderer==='canvas2d-balanced')await sequence(res.results,state.team,scoreWeek);else{log.hidden=false;log.replaceChildren();for(const r of res.results)showResult(r,state.team,scoreWeek)}}finally{scores(res.scores??next?.scores)}
+  try{if(stage.dataset.renderer==='canvas2d-balanced')await sequence(res.results,state.team,scoreWeek);else{log.hidden=false;log.replaceChildren();for(const r of res.results){if(r.counter_result&&r.combat_initial){showResult({...r,...r.combat_initial},state.team,scoreWeek);showResult(r.counter_result,state.team,scoreWeek)}else showResult(r,state.team,scoreWeek)}}}finally{scores(res.scores??next?.scores);if(res.shields){state.shields={...res.shields};renderShields(state.shields)}}
   for(const r of res.results){if(r.reward.prize==='voucher'&&r.reward.status==='issued'&&r.reward.code){log.append(node('small','',r.reward.code),button('Sao chép mã',async()=>{try{await navigator.clipboard.writeText(r.reward.code);spinStatus.textContent='Đã sao chép mã.'}catch(e){spinStatus.textContent='Chọn mã để sao chép.'}}))}if(r.reward.status==='pending')log.append(node('small','','Quà đã ghi vào kho; kiểm tra trạng thái nhận.'))}
   spinStatus.textContent='Đã xác nhận '+res.results.length+' phần thưởng. Voucher và quà lưu trong Kho quà.';renderState();clearTimeout(logTimer);logTimer=setTimeout(()=>{log.hidden=true},6000);
  }catch(e){
