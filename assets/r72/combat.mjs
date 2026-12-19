@@ -19,8 +19,14 @@ const [SRC,mp3Banks]=await Promise.all([loadSource(),Promise.all([0,1,2,3].map(i
 loadProgress(30,'Đã tải dữ liệu và âm thanh');
 const mp3Bank=Object.assign({},...mp3Banks);
 Object.assign(SRC.sounds,mp3Bank,...await Promise.all(['laiky','mo'].map(b=>fetch(new URL('bosses/'+b+'/voice-point.json',root72)).then(r=>r.json()))));
+const cinemaCtl=new AbortController(),cinemaTimer=setTimeout(()=>cinemaCtl.abort(),5000);
+const cinemaReady=Promise.allSettled([0,1,2,3].map(i=>fetch(new URL('cinema-sfx-r844-'+i+'.json',root72),{signal:cinemaCtl.signal}).then(r=>{if(!r.ok)throw Error('Cinema sound bank');return r.json()}))).then(packs=>{
+ for(const result of packs)if(result.status==='fulfilled')Object.assign(SRC.sounds,result.value);
+ document.documentElement.dataset.combatSound=String(Object.keys(SRC.sounds).filter(k=>k.startsWith('cin_')).length);
+}).finally(()=>clearTimeout(cinemaTimer));
 const voiceCtl=new AbortController(),voiceTimer=setTimeout(()=>voiceCtl.abort(),6000);
 try{const packs=await Promise.allSettled(['dog','cat'].map(t=>fetch(new URL('voice-'+t+'-r843.json',root72),{signal:voiceCtl.signal}).then(r=>{if(!r.ok)throw Error('Voice bank');return r.json()})));for(const v of packs)if(v.status==='fulfilled')Object.assign(SRC.sounds,v.value);document.documentElement.dataset.skillVoice=String(Object.keys(SRC.sounds).filter(k=>/^voice_(dog|cat)_(?!point$|strike$|taunt$)/.test(k)).length)}finally{clearTimeout(voiceTimer)}
+await cinemaReady;
 
 
 let tStep=-1,training=false,currentPage='menu',spins=0,career={rolls:0,damage:0,prizes:0};
@@ -96,7 +102,7 @@ function saveAudioSettings(){try{localStorage.setItem(audioPrefKey,JSON.stringif
 function applyAudioPrefs(gesture=true){saveAudioSettings();if(fxBus)fxBus.gain.value=$('sound').checked?1:0;if(voiceBus)voiceBus.gain.value=$('voice').checked?1:0;if(!$('voice').checked){voiceSeq++;try{voiceSource?.stop()}catch{}}send('music',{enabled:$('music').checked});if(gesture){try{parent.MP2Audio?.set($('music').checked);parent.MP2Audio?.unlock()}catch{};unlock()}}
 function decodeSound(k){if(soundBank[k])return Promise.resolve(soundBank[k]);if(decoding[k])return decoding[k];const url=SRC.sounds[k];if(!url||!audio)return Promise.resolve(null);let buf;try{buf=Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0)).buffer}catch{return Promise.resolve(null)};decoding[k]=new Promise(resolve=>{try{audio.decodeAudioData(buf,v=>{soundBank[k]=v;resolve(v)},()=>resolve(null))}catch{resolve(null)}}).finally(()=>{delete decoding[k]});return decoding[k]}
 function initSound(){if(!audio)return;for(const k of Object.keys(SRC.sounds))decodeSound(k)}
-function playBuffer(buffer,bus,vol,rate=1){if(!buffer||!audio||audio.state!=='running'||!bus)return null;try{const s=audio.createBufferSource(),v=audio.createGain();s.buffer=buffer;s.playbackRate.value=rate;v.gain.value=vol;s.connect(v);v.connect(bus);activeSounds.add(s);s.onended=()=>{activeSounds.delete(s);try{s.disconnect();v.disconnect()}catch{}};s.start();return s}catch{return null}}
+function playBuffer(buffer,bus,vol,rate=1,pan=0){if(!buffer||!audio||audio.state!=='running'||!bus)return null;try{const s=audio.createBufferSource(),v=audio.createGain();s.buffer=buffer;s.playbackRate.value=rate;v.gain.value=vol;s.connect(v);let stereo=null;if(pan&&audio.createStereoPanner){stereo=audio.createStereoPanner();stereo.pan.value=pan;v.connect(stereo);stereo.connect(bus)}else v.connect(bus);activeSounds.add(s);s.onended=()=>{activeSounds.delete(s);try{s.disconnect();v.disconnect();stereo?.disconnect()}catch{}};s.start();return s}catch{return null}}
 function sfx(kind,gain,rate=1){if(!$('sound').checked||!audio||audio.state!=='running')return;let vol=gain??({roll:.35,open:.52,critical:.53,charge:.43,fire:.35,ice:.35,icehit:.31,firehit:.31,steal:.38,points:.44,click:.31}[kind]||.39);if(soundBank[kind])playBuffer(soundBank[kind],fxBus,vol,rate);else{let started=performance.now();decodeSound(kind).then(b=>{if(performance.now()-started<160&&$('sound').checked&&!document.hidden)playBuffer(b,fxBus,vol,rate)})}}
 const skillMaterial=id=>({dash:'body',claw:'paw',mirror:'shadow',illusion:'shadow',firetail:'fire',meteor:'fire',fire:'fire',fireult:'fire',storm:'electric',thunder:'electric',ice:'ice',iceult:'ice',frostwall:'ice',steal:'shadow'}[id]||'body');
 const combatFoley={};
@@ -114,18 +120,48 @@ function layeredCombat(mat,phase,variant,vol,duration=0){
  }catch(e){console.warn('Combat sound fallback',e);return null}
 }
 function skillVariant(a,i=0){return ([...a.team+a.s.id].reduce((n,c)=>n+c.charCodeAt(0),0)+i*3)%9}
+function cinemaPlay(a,mat,phase,variant,vol,pan=0,rate=1){
+ if(!$('sound').checked||!audio||audio.state!=='running'||document.hidden)return false;
+ const key='cin_'+mat+'_'+phase+'_'+(phase==='hit'||phase==='cast'?variant%2:0);
+ if(!SRC.sounds[key])return false;
+ const start=performance.now(),id=a.id;
+ const play=b=>{
+  if(!b||document.hidden||!$('sound').checked||action?.id!==id||performance.now()-start>110)return;
+  const speaking=voiceSource&&activeSounds.has(voiceSource);
+  const duck=speaking?(phase==='final'||phase==='block'?.82:.55):1;
+  playBuffer(b,fxBus,vol*duck,rate,pan);
+ };
+ if(soundBank[key])play(soundBank[key]);else decodeSound(key).then(play);
+ return true;
+}
+const arenaPan=t=>t==='dog'?-.30:.30;
+function cinemaWindup(a){
+ const m=skillMaterial(a.s.id),v=skillVariant(a);
+ if(!cinemaPlay(a,m,'windup',v,.27,arenaPan(a.team)))layeredCombat(m,'cast',v,.13,.19);
+}
 function combatContact(a,i){
  const mat=skillMaterial(a.s.id),final=i===a.hitTimes.length-1,strong=final&&(a.s.tier>0||a.crit);
  const phase=strong?'final':'hit',vol=strong?.59: a.s.tier===2?.37:.44;
- const source=layeredCombat(mat,phase,skillVariant(a,i),vol);
+ const v=skillVariant(a,i),pan=arenaPan(other(a.team));
+ const energy=a.s.tier===2?(final?.78:i===0?.61:.40+(i%2)*.06):strong?.68:.53;
+ const rateVariation=1+((v%5)-2)*.035;
+ const source=cinemaPlay(a,mat,phase,v,energy,pan,rateVariation)||layeredCombat(mat,phase,v,vol);
+ // Second material is a quiet detail, never a duplicated full-volume impact.
+ if(source&&a.s.tier===2&&final)cinemaPlay(a,a.team==='dog'?'electric':'shadow','after',v,.19,pan*.6);
+
  const rate=(attackPitch[a.s.id]||1)*(strong?.91:1);
  if(mat==='paw'||mat==='body'){if(!source)physicalFoley(mat,.35,rate);return;}
  const key={ice:'icehit',fire:'firehit',electric:'lightning',shadow:'steal'}[mat];
- sfx(key,source?(strong?.12:.08):.33,rate);
- if(a.s.id==='firetail')physicalFoley('paw',.14,rate);
+ if(!source)sfx(key,.25,rate);
+ if(a.s.id==='firetail')cinemaPlay(a,'paw','hit',v,.16,pan,1.1);
 }
-function combatCharge(a){const mat=skillMaterial(a.s.id);layeredCombat(mat,'charge',skillVariant(a),.46,(a.hitTimes[0]-950)/1000)}
-function combatCast(a){const mat=skillMaterial(a.s.id),source=layeredCombat(mat,'cast',skillVariant(a),a.s.tier===2?.54:.39);sfx(({ice:'ice',fire:'fire',electric:'wind',shadow:'wind',paw:'wind',body:'wind'})[mat],source?.09:.24,attackPitch[a.s.id]||1)}
+function combatCharge(a){const mat=skillMaterial(a.s.id),sec=(a.hitTimes[0]-950)/1000;
+ if(!cinemaPlay(a,mat,'charge',skillVariant(a),.51,arenaPan(a.team),1.8/sec))layeredCombat(mat,'charge',skillVariant(a),.46,sec);
+ send('duck',{ms:Math.round(sec*1000+420)});
+}
+function combatCast(a){const mat=skillMaterial(a.s.id),v=skillVariant(a),source=cinemaPlay(a,mat,'cast',v,a.s.tier===2?.70:.51,arenaPan(a.team)*.42,a.s.tier===2?1.13:1.35);
+ if(!source){layeredCombat(mat,'cast',v,a.s.tier===2?.54:.39);sfx(({ice:'ice',fire:'fire',electric:'wind',shadow:'wind',paw:'wind',body:'wind'})[mat],.09,attackPitch[a.s.id]||1)}
+}
 function capsuleClack(strength=2){sfx('clack'+Math.floor(Math.random()*4),Math.min(.28,.09+strength*.027))}
 function startMusic(){/* parent plays the original shop theme; there is only one music player */}
 function initVoice(){}
@@ -226,15 +262,15 @@ const bossAsset=(t,file)=>new URL('bosses/'+assetDir[t]+'/'+file,root72).href;
 const bossArt=Object.fromEntries(['dog','cat'].map(t=>[t,Object.fromEntries(['ultimate','critical','shield-raise','shield-hold','shield-impact','shield-fade'].map(k=>[k,imageFrom(bossAsset(t,k+'.webp'))]))]));
 
 function cutinImage(key){if(!cutinCache[key]&&R7_IMAGES[key])cutinCache[key]=R7_IMAGES[key].toDataURL();return cutinCache[key]||''}
-function showCutin(a){if(R84_READY){if(a.crit)sfx('critical',.28);return;}const box=$('ultimateCard');const t=a.team,v=bossVisuals[t].cutin,pose=a.crit?v.critical:v.normal;$('ultBackdrop').src=bossArt[t][a.crit?'critical':'ultimate'].src;
+function showCutin(a){if(R84_READY){if(a.crit)sfx('critical',.15);return;}const box=$('ultimateCard');const t=a.team,v=bossVisuals[t].cutin,pose=a.crit?v.critical:v.normal;$('ultBackdrop').src=bossArt[t][a.crit?'critical':'ultimate'].src;
  box.dataset.team=t;box.dataset.crit=String(a.crit);box.dataset.out='false';$('ultTier').textContent=a.crit?'ULTIMATE · CHÍ MẠNG':'ULTIMATE';$('ultBoss').textContent=nm(t).toUpperCase();$('ultName').textContent=a.s.name;$('ultBonus').textContent=a.blocked?'KHIÊN ĐÃ CHẶN':a.crit?(a.fever?'GIỜ VÀNG ×2':a.comeback?'LẬT KÈO · CƯỜNG HÓA':'TUYỆT KỸ CHÍ MẠNG'):'TUYỆT KỸ NGUYÊN TỐ';$('ultPortrait').src=cutinImage(t+'/'+pose);$('ultEnergy').src=SRC.fx[v.energy];box.hidden=false;box.classList.toggle('reduced',reduced());a.cutinEnd=a.crit?1120:850;if(a.crit)sfx('critical',.45)
 }
 function hideCutin(){$('ultimateCard').hidden=true}
 function next(){hideCutin();if(action){applyConfirmed(action);action.state='done';$('rewardShow').hidden=true;updateQueue()}if(!queue.length){action=null;send('batchDone',{id:liveBatchId});liveBatchId=null;if(guideSpinWait){guideSpinWait=false;guideNextStep()}$('recap').textContent='Tổng kết: '+total+' điểm phá'+(batchRewards.length?' · '+batchRewards.join(' · '):' · Không có quà trong lượt này');buttons();$('status').textContent=total?'Kết thúc · '+total+' điểm đã phá':'Lượt kết thúc';ribbon('ĐẤU TRƯỜNG NGUYÊN TỐ','Sẵn sàng đại chiến','Chờ kết quả tuần · Quay tiếp nào!');return}let a=queue.shift();a.id=++serial;a.t=sim;a.done=0;a.impacts=[];a.hitTimes=[];action=a;a.state='active';updateQueue();if(a.kind==='attack'){let h=a.blocked?1:a.s.hits;a.duration=a.s.tier===2?(a.team==='dog'?4700:4400)+(a.crit?120:0):a.s.tier===1?1850:1300;let voiced=$('voice').checked;const voiceKey='voice_'+a.team+'_'+voiceClip(a);const expectedVoiceMs=({voice_dog_taunt:1968,voice_dog_strike:2592,voice_cat_taunt:2232,voice_cat_strike:2016,voice_dog_iceult:1350,voice_cat_fireult:1250})[voiceKey]||1600;if(voiced&&a.s.tier===2)a.duration=Math.max(a.duration,expectedVoiceMs+280);let first=a.s.tier===2?(650+(a.team==='dog'?1800:1500)+300):450,last=a.duration-(a.s.tier===2?720:a.s.steal?650:370);if(a.blocked&&a.s.tier===2){a.duration=first+880;last=first;}for(let i=0;i<h;i++)a.hitTimes.push(h===1?first:lerp(first,last,i/(h-1)));a.amounts=Array.from({length:h},(_,i)=>Math.floor(a.damage/h)+(i<a.damage%h?1:0));ribbon(a.crit?'ULTIMATE · CHÍ MẠNG':a.s.tier===2?'ULTIMATE':a.s.tier===1?'SKILL MẠNH':'SKILL NGUYÊN TỐ',a.s.name,nm(a.team)+': “'+(voiced?(voiceClip(a)===a.s.id?a.s.name+'!':voiceLines[a.team][voiceClip(a)]||a.s.say):a.s.say)+'”');speak(a.team,a.s.say);if(a.s.tier===2){showCutin(a)}a.castSound=false;$('status').textContent=nm(a.team)+' đang tung chiêu'}else if(a.kind==='voucher'||a.kind==='gift'){a.duration=a.kind==='gift'?3100:2300;ribbon('GACHA TÀI LỘC','Chúc mừng sen!','Hai boss cùng ăn mừng');showPrize(a);speak(a.team,a.kind==='gift'?'Quà lớn về tay sen rồi!':'Có voucher rồi sen ơi!');sfx(a.kind==='gift'?'jackpot':'reward');$('status').textContent='Đang hiển thị quà đã xác nhận'}else{a.duration=a.kind==='points'?1300:1000;const pointSpoken=a.kind==='points'&&!a.extraSpin&&playVoice(a.team,'point');ribbon('KẾT QUẢ GACHA',a.kind==='shield'&&!a.value?'Khiên đã đầy':a.label,pointSpoken?nm(a.team)+': '+voiceLines[a.team].point:nm(a.team)+' nhận thưởng');$('status').textContent='Đang nhận kết quả'}buttons()}
 function burst(t,x,y,col,kind){const k=reduced()?8:kind==='ult'?32:18;for(let i=0;i<k;i++){let a=TAU*i/k+Math.random()*.5,v=40+Math.random()*130;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-28,t:sim,life:300+Math.random()*380,col,sz:2+Math.random()*6,kind:i%3===0?'shard':'spark',rot:a})}if(particles.length>150)particles.splice(0,particles.length-150)}
 function applyConfirmed(a){if(a.r84Confirmed)return;a.r84Confirmed=true;if(a.scores_after){pts={...a.scores_after};live.scores=pts}if(a.shields_after)shield={...a.shields_after};sync();send('resultShown',{id:liveBatchId,index:a.queueIndex})}
-function impact(a,i){if(!reduced()&&i===a.hitTimes.length-1)freeze=Math.max(freeze,a.blocked?16:a.s.tier===2?32:16);const target=other(a.team),aim=R84_READY?r82TargetPoint(target,pose(target,a)):{x:anchor[target],y:H*.665},x=aim.x,y=aim.y;a.impacts.push(sim);(a.contactPoints??=[]).push(aim);if(a.blocked){combo=0;floaters.push({x,y,t:sim,txt:'CHẶN!',col:'#b4edff',size:25});burst(other(a.team),x,y,C[other(a.team)],'block');if(a.shields_after)shield={...a.shields_after};layeredCombat('shield','block',skillVariant(a),.47);sfx('block',.17)}else{let d=a.amounts[i]||0;if(d>0){combo++;total+=d;if(a.scores_after&&i<a.hitTimes.length-1){pts={...pts,[other(a.team)]:Math.max(0,(Number(pts[other(a.team)])||0)-d)};if(a.s.steal)pts[a.team]=(Number(pts[a.team])||0)+d;}}floaters.push({x:x+(i%2?17:-10),y:y-8,t:sim,txt:'−'+d,col:'#fff2da',size:27});if(a.s.steal&&d>0)floaters.push({x:anchor[a.team],y:y-10,t:sim+180,txt:'+'+d,col:'#b0ffb3',size:26});burst(a.team,x,y,C[a.team],a.s.tier===2?'ult':'hit');combatContact(a,i);if(a.crit&&i===a.hitTimes.length-1)sfx('critical',.22)}if($('vibrate').checked&&navigator.vibrate)navigator.vibrate(a.crit?35:15);if(i===a.hitTimes.length-1)applyConfirmed(a);else sync()}
-function update(){if(!action)return;let a=action,t=sim-a.t;if(a.kind==='attack'){if(a.cutinEnd&&t>=a.cutinEnd-170)$('ultimateCard').dataset.out='true';if(a.cutinEnd&&t>=a.cutinEnd)hideCutin();if(a.blocked&&!a.shieldRaise&&t>=a.hitTimes[0]-240){a.shieldRaise=true;sfx('r7:'+other(a.team)+':raise',.34)}if(a.blocked&&!a.shieldFade&&t>=a.hitTimes[0]+330){a.shieldFade=true;sfx('r7:'+other(a.team)+':fade',.27)}if(a.s.tier===2&&a.voiceAt!==undefined&&!a.skillVoicePlayed&&t>=a.voiceAt){a.skillVoicePlayed=true;playVoice(a.team,voiceClip(a))}if(a.s.tier===2&&!a.chargeSound&&t>=650){a.chargeSound=true;combatCharge(a)}if(!a.castSound&&t>=a.hitTimes[0]-(a.s.tier===2?300:240)){a.castSound=true;combatCast(a)}while(a.done<a.hitTimes.length&&t>=a.hitTimes[a.done])impact(a,a.done++)}else if(a.kind==='shield'&&a.value>0&&!a.shieldRaise&&t>=30){a.shieldRaise=true;sfx('r7:'+a.team+':raise',.4)}if(a.kind!=='attack'&&!a.done&&t>300){a.done=1;if(['gift','voucher'].includes(a.kind)){burst(a.team,210,170,'#ffdb8a','ult')}else{floaters.push({x:anchor[a.team],y:H*.62,t:sim,txt:a.kind==='shield'&&!a.value?'Khiên đã đầy':a.label,col:a.kind==='shield'?C[a.team]:'#70ffac',size:23});if(a.kind==='shield'){if(a.shields_after)shield={...a.shields_after};sync()}else sfx('points')}applyConfirmed(a)}if(a.kind==='shield'&&a.value>0&&!a.shieldFade&&t>=a.duration-190){a.shieldFade=true;sfx('r7:'+a.team+':fade',.27)}if(t>=a.duration)next()}
+function impact(a,i){if(!reduced()&&i===a.hitTimes.length-1)freeze=Math.max(freeze,a.blocked?16:a.s.tier===2?32:16);const target=other(a.team),aim=R84_READY?r82TargetPoint(target,pose(target,a)):{x:anchor[target],y:H*.665},x=aim.x,y=aim.y;a.impacts.push(sim);(a.contactPoints??=[]).push(aim);if(a.blocked){combo=0;floaters.push({x,y,t:sim,txt:'CHẶN!',col:'#b4edff',size:25});burst(other(a.team),x,y,C[other(a.team)],'block');if(a.shields_after)shield={...a.shields_after};if(!cinemaPlay(a,'shield','block',skillVariant(a),.68,arenaPan(other(a.team)))){layeredCombat('shield','block',skillVariant(a),.47);sfx('block',.17)}}else{let d=a.amounts[i]||0;if(d>0){combo++;total+=d;if(a.scores_after&&i<a.hitTimes.length-1){pts={...pts,[other(a.team)]:Math.max(0,(Number(pts[other(a.team)])||0)-d)};if(a.s.steal)pts[a.team]=(Number(pts[a.team])||0)+d;}}floaters.push({x:x+(i%2?17:-10),y:y-8,t:sim,txt:'−'+d,col:'#fff2da',size:27});if(a.s.steal&&d>0)floaters.push({x:anchor[a.team],y:y-10,t:sim+180,txt:'+'+d,col:'#b0ffb3',size:26});burst(a.team,x,y,C[a.team],a.s.tier===2?'ult':'hit');combatContact(a,i);if(a.crit&&i===a.hitTimes.length-1)sfx('critical',.10)}if($('vibrate').checked&&navigator.vibrate)navigator.vibrate(a.crit?35:15);if(i===a.hitTimes.length-1)applyConfirmed(a);else sync()}
+function update(){if(!action)return;let a=action,t=sim-a.t;if(a.kind==='attack'){if(a.cutinEnd&&t>=a.cutinEnd-170)$('ultimateCard').dataset.out='true';if(a.cutinEnd&&t>=a.cutinEnd)hideCutin();if(a.blocked&&!a.shieldRaise&&t>=a.hitTimes[0]-240){a.shieldRaise=true;sfx('r7:'+other(a.team)+':raise',.34)}if(a.blocked&&!a.shieldFade&&t>=a.hitTimes[0]+330){a.shieldFade=true;sfx('r7:'+other(a.team)+':fade',.27)}if(a.s.tier===2&&a.voiceAt!==undefined&&!a.skillVoicePlayed&&t>=a.voiceAt){a.skillVoicePlayed=true;playVoice(a.team,voiceClip(a))}if(a.s.tier!==2&&!a.windupSound&&t>=35){a.windupSound=true;cinemaWindup(a)}if(a.s.tier===2&&!a.chargeSound&&t>=650){a.chargeSound=true;combatCharge(a)}if(!a.castSound&&t>=a.hitTimes[0]-(a.s.tier===2?300:240)){a.castSound=true;combatCast(a)}while(a.done<a.hitTimes.length&&t>=a.hitTimes[a.done])impact(a,a.done++)}else if(a.kind==='shield'&&a.value>0&&!a.shieldRaise&&t>=30){a.shieldRaise=true;sfx('r7:'+a.team+':raise',.4)}if(a.kind!=='attack'&&!a.done&&t>300){a.done=1;if(['gift','voucher'].includes(a.kind)){burst(a.team,210,170,'#ffdb8a','ult')}else{floaters.push({x:anchor[a.team],y:H*.62,t:sim,txt:a.kind==='shield'&&!a.value?'Khiên đã đầy':a.label,col:a.kind==='shield'?C[a.team]:'#70ffac',size:23});if(a.kind==='shield'){if(a.shields_after)shield={...a.shields_after};sync()}else sfx('points')}applyConfirmed(a)}if(a.kind==='shield'&&a.value>0&&!a.shieldFade&&t>=a.duration-190){a.shieldFade=true;sfx('r7:'+a.team+':fade',.27)}if(t>=a.duration)next()}
 function drawImageFit(im,x,y,w,h){let r=Math.max(w/im.width,h/im.height);g.drawImage(im,x+(w-im.width*r)/2,y+(h-im.height*r)/2,im.width*r,im.height*r)}
 function shadow(x,y,w,alpha=.3){g.save();g.globalAlpha=alpha;g.fillStyle='#251831';g.beginPath();g.ellipse(x,y,w*.38,8,0,0,TAU);g.fill();g.restore()}
 function pose(t,a){let x=anchor[t],y=groundY,w=t==='dog'?144:133,rot=0,sx=1,sy=1,f=0,lift=0;let D=dir(t),idle=sim/1000+(t==='dog'?0:1.6);if(!reduced()&&(!a||['voucher','gift'].includes(a.kind))){
