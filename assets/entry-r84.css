@@ -21,3 +21,5 @@
 #mp2-entry-gate #mp2-load-retry[hidden]{display:none!important}
 @media(max-height:480px) and (orientation:landscape){#mp2-entry-gate>.mp2-load-scene{height:90dvh;max-width:560px;gap:4px}.mp2-load-art{height:44dvh}.mp2-load-title span{font-size:13px}#mp2-entry-gate .mp2-load-title h1{font-size:30px}.mp2-load-info{padding:9px 14px}.mp2-load-row{margin-bottom:7px}}
 @media(prefers-reduced-motion:reduce){#mp2-load-progress::-webkit-progress-value{transition:none}}
+
+.mp2-thai-guide{display:grid;grid-template-columns:50px 1fr;gap:7px;padding:9px;margin:0 0 8px;border:1px solid #e1bf76;background:#fff5d9;border-radius:10px;color:#31475d;line-height:1.35}.mp2-thai-guide img{width:50px;height:66px;image-rendering:pixelated;object-fit:contain}.mp2-thai-guide strong{font-size:13px;color:#1c586e}.mp2-thai-guide p{margin:3px 0;font-size:12px!important}.mp2-thai-guide>button{grid-column:2;justify-self:end;background:#e7ac39!important;color:#38250d!important;border:1px solid #af782a;border-radius:7px;font-weight:800}.mp2-guide-highlight{outline:2px solid #f4b928!important;outline-offset:2px!important;box-shadow:0 0 10px #eac06083!important;position:relative!important}
