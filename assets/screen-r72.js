@@ -159,7 +159,7 @@ const prizeRows=[...document.querySelectorAll('#mp2-prize-list [data-id]')],slot
 const labels=Object.fromEntries(prizeRows.map(n=>[n.dataset.id,n.dataset.label]));
 const types=Object.fromEntries(prizeRows.map(n=>[n.dataset.id,n.dataset.type]));
 const stage=$('#mp2-gacha-stage'),reveal=$('.mp2-gacha-reveal');
-const r72Frame=document.createElement('iframe');r72Frame.id='mp2-r72-frame';r72Frame.title='Boss Đại Chiến R7.2';r72Frame.src=cfg.r72Url;r72Frame.allow='autoplay';stage.prepend(r72Frame);
+const r72Frame=document.createElement('iframe');r72Frame.id='mp2-r72-frame';r72Frame.title='Boss Đại Chiến R8.4';r72Frame.src=cfg.r72Url;r72Frame.allow='autoplay';stage.prepend(r72Frame);
 let r72Ready=false,r72Batch=null,r72Serial=0;
 function r72Send(type,data={}){r72Frame.contentWindow?.postMessage({mpR72:true,type,...data},location.origin)}
 function r72State(){if(!r72Ready)return;r72Send('state',{guideKey:String(cfg.player||''),feverMs:clockData?.fever?Math.max(0,(Number(clockData.until)-Number(clockData.now))*1000-(performance.now()-clockAt)):0,state:{...state,nonce:undefined,rewardNonce:undefined,history:undefined},enabled:!!spinButton&&!spinButton.disabled,busy:batchLocked||spinning||motion||busy,hint:$('#mp2-arena-hint')?.textContent||''})}

@@ -1,0 +1,1 @@
+R8.4 approved art pack. No changes to score or reward ledger.
