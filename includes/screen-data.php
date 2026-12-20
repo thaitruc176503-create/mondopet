@@ -62,8 +62,8 @@ function mp2_screen_live_weeks($uid,$existing=[]){
  }catch(Throwable $e){return ['weeks'=>is_array($existing)?$existing:[],'balance'=>null,'valid'=>false];}
 }
 function mp2_screen_snapshot(){
- $s=mpts_state();$r=mptr_state();$uid=get_current_user_id();$ledger=mp2_screen_live_weeks($uid,$r['weeks']??[]);$weeks=$ledger['weeks'];$customer=$uid&&mpw_customer($uid);$verified=$customer&&mpp_verified($uid);
- return ['team'=>$s['team']??'','logged'=>!empty($s['logged']),'streak'=>(int)($s['streak']??0),'flame_preview'=>!empty($s['flame_preview']),'checked'=>!empty($s['checked']),'today'=>$s['today']??'','days'=>$s['days']??[],'week'=>$s['week']??'','scores'=>mp2_week_scores(),'shields'=>mp2_screen_shield_state(),'nonce'=>$s['nonce']??'','rewardNonce'=>$r['nonce']??'','prizes'=>$r['prizes']??[],'enabled'=>!empty($r['enabled']),'daily'=>$uid?mp2_mission_daily($uid):[],'weekly'=>$uid?mp2_mission_weekly($uid):[],'history'=>$r['history']??[],'weeks'=>$weeks,'balance'=>$ledger['balance'],'balance_verified'=>$ledger['valid'],'customer'=>(bool)$customer,'verified'=>(bool)$verified,'can_choose'=>!empty($s['can_choose']),'care_product'=>$uid?mp2_care_product_url():''];
+ $s=mpts_state();$r=mptr_state();$battle=mp2_r94_battle_snapshot();$battle['shields']['cap']=(int)mp2_live14_config()['legacy_limits']['shield_cap'];$uid=get_current_user_id();$ledger=mp2_screen_live_weeks($uid,$r['weeks']??[]);$weeks=$ledger['weeks'];$customer=$uid&&mpw_customer($uid);$verified=$customer&&mpp_verified($uid);
+ return ['team'=>$s['team']??'','logged'=>!empty($s['logged']),'streak'=>(int)($s['streak']??0),'flame_preview'=>!empty($s['flame_preview']),'checked'=>!empty($s['checked']),'today'=>$s['today']??'','days'=>$s['days']??[],'week'=>$s['week']??'','scores'=>$battle['scores'],'shields'=>$battle['shields'],'score_week'=>$battle['score_week'],'nonce'=>$s['nonce']??'','rewardNonce'=>$r['nonce']??'','prizes'=>$r['prizes']??[],'enabled'=>!empty($r['enabled']),'daily'=>$uid?mp2_mission_daily($uid):[],'weekly'=>$uid?mp2_mission_weekly($uid):[],'history'=>$r['history']??[],'weeks'=>$weeks,'balance'=>$ledger['balance'],'balance_verified'=>$ledger['valid'],'customer'=>(bool)$customer,'verified'=>(bool)$verified,'can_choose'=>!empty($s['can_choose']),'care_product'=>$uid?mp2_care_product_url():''];
 }
 function mp2_screen_feed(){
  global $wpdb;
@@ -119,8 +119,7 @@ function mp2_screen_read(){
   if(isset($_POST['private'])&&$_POST['private']==='1'){if(!$uid||!check_ajax_referer('mp2_screen','nonce',false))wp_send_json_error(['message'=>'Phiên đăng nhập đã hết hạn. Tải lại trang.'],403);$out['state']=mp2_screen_snapshot();}
   try{$out['rank']=mp2_screen_rank($uid);}catch(Throwable $e){}
   try{$out['feed']=mp2_screen_feed();}catch(Throwable $e){}
-  try{$out['scores']=$out['state']['scores']??mp2_week_scores();}catch(Throwable $e){}
-  try{$out['shields']=$out['state']['shields']??mp2_screen_shield_state();}catch(Throwable $e){}
+  try{$battle=$out['state']??mp2_r94_battle_snapshot();$out['scores']=$battle['scores'];$out['shields']=$battle['shields'];$out['score_week']=$battle['score_week'];$out['shields']['cap']=(int)mp2_live14_config()['legacy_limits']['shield_cap'];}catch(Throwable $e){}
   wp_send_json_success($out);
  }catch(Throwable $e){wp_send_json_error(['message'=>'Chưa đồng bộ được dữ liệu.'],503);}
 }
@@ -143,3 +142,4 @@ function mp2_screen_giftcode_redeem(){
  }catch(Throwable $e){wp_send_json_error(['message'=>$e instanceof RuntimeException?$e->getMessage():'Chưa xác nhận được Giftcode. Kiểm tra số lượt và thử lại.'],400);}
 }
 add_action('wp_ajax_mp2_giftcode','mp2_screen_giftcode_redeem');
+

@@ -191,7 +191,7 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
    if($wpdb->query('START TRANSACTION')===false)throw new RuntimeException('Chưa mở được giao dịch.');
    try{
     $out=[];$slots=array_column($cfg['outcomes'],null,'id');
-    $spinDay=mptr_week();$eventClock=mp2_event_clock();$scoresBefore=mp2_week_scores($spinDay);$shieldsBefore=['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')];
+    $spinDay=mptr_week();$eventClock=mp2_event_clock();$before=mp2_r94_battle_snapshot($spinDay);mp2_r94_verify_settlement($before);$scoresBefore=$before['scores'];$shieldsBefore=$before['shields'];
    for($i=0;$i<$count;$i++){
     if(mptr_week()!==$spinDay)throw new RuntimeException('Tuần vừa thay đổi. Lượt được giữ nguyên.');
      $slot=(int)$e['used']+1+$i;
@@ -202,12 +202,13 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
      if(($p['type']==='voucher'&&(int)$p['amount']>$left)||($p['type']==='gift'&&$giftRemaining<1)){
       $p=$slots['p10'];$substituted=true;
      }
+     $stepBefore=mp2_r94_battle_snapshot($spinDay);$currentScores=$stepBefore['scores'];$currentShields=$stepBefore['shields'];
      $amount=(int)$p['amount'];$actual=$amount;$blocked=false;
      // Persist the visual rank in the same committed response; no second economic draw.
      $combat_rank='';if($p['id']==='a50'){$rank_draw=random_int(1,100);$combat_rank=$rank_draw<=20?'critical':($rank_draw<=90?'ultimate':'strong');}
      $kind=$p['type'];$prize='badge';$value=0;$cost=0;$boost=['amount'=>$amount,'comeback'=>false,'fever'=>false];
      if(in_array($kind,['points','attack','steal'],true)){
-      $currentScores=mp2_week_scores();if($wpdb->last_error||!isset($currentScores[$team],$currentScores[$other]))throw new RuntimeException('Chưa đọc được điểm đội.');
+      if(!isset($currentScores[$team],$currentScores[$other]))throw new RuntimeException('Chưa đọc được điểm đội.');
       $boost=mp2_event_amount($kind,$amount,$team,$currentScores,$eventClock['fever']);$amount=$actual=$boost['amount'];
      }
      if($kind==='points'){$prize='team_points_'.$team;$value=$amount;}
@@ -217,10 +218,10 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
      }elseif($kind==='voucher'){$prize='voucher';$value=$amount;$cost=$amount;$left-=$cost;}
      elseif($kind==='gift'){$prize='snack';$value=(int)$s['snack_product_id'];$giftRemaining--;}
      elseif($kind==='shield'){
-      $actual=min($amount,max(0,(int)$limits['shield_cap']-mp2_live14_shields($team)));
+      $actual=min($amount,max(0,(int)$limits['shield_cap']-$currentShields[$team]));
       if($actual)mp2_live14_event($uid,$week,'mp2_shield',$slot,'shield_add_'.$team,$actual);
      }elseif($kind==='attack'||$kind==='steal'){
-      if(mp2_live14_shields($other)>0){mp2_live14_event($uid,$week,'mp2_shield',$slot,'shield_use_'.$other,1);$blocked=true;$actual=0;}
+      if($currentShields[$other]>0){mp2_live14_event($uid,$week,'mp2_shield',$slot,'shield_use_'.$other,1);$blocked=true;$actual=0;}
       else{
        $actual=min($amount,max(0,(int)$currentScores[$other]));
        if($wpdb->last_error)throw new RuntimeException('Chưa đọc được điểm đội.');
@@ -231,12 +232,21 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
      $id=mptr_award($uid,$week,'spin',$slot,$prize,$value,$cost);
      // Read the authoritative score after each actual ledger write, before
      // advancing the next capsule. These snapshots are committed with the batch.
-     $scoreAfter=mp2_week_scores($spinDay);
-     $shieldsAfter=['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')];
-     $entry=['id'=>$p['id'],'combat_rank'=>$combat_rank,'type'=>$kind,'amount'=>$actual,'base_amount'=>(int)$p['amount'],'comeback'=>$boost['comeback'],'fever'=>$boost['fever'],'blocked'=>$blocked,'substituted'=>$substituted,'scores_after'=>$scoreAfter,'shields_after'=>$shieldsAfter,'score_week'=>$spinDay,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
+     $stepAfter=mp2_r94_battle_snapshot($spinDay);$scoreAfter=$stepAfter['scores'];$shieldsAfter=$stepAfter['shields'];
+     // Fail closed if an ordinary attack, shield or points write is not reflected in the authoritative aggregate.
+     $expected=$currentScores;$expectedShields=$currentShields;
+     if($kind==='points')$expected[$team]+=$actual;
+     elseif($kind==='shield')$expectedShields[$team]+=$actual;
+     elseif(in_array($kind,['attack','steal'],true)){
+      if($blocked)$expectedShields[$other]--;
+      else{$expected[$other]-=$actual;if($kind==='steal')$expected[$team]+=$actual;}
+     }
+     if($scoreAfter!==$expected||$shieldsAfter!==$expectedShields)throw new RuntimeException('Điểm hoặc khiên chưa được xác nhận. Lượt được giữ nguyên.');
+     mp2_r94_verify_settlement($stepAfter);
+     $entry=['id'=>$p['id'],'combat_rank'=>$combat_rank,'type'=>$kind,'amount'=>$actual,'base_amount'=>(int)$p['amount'],'comeback'=>$boost['comeback'],'fever'=>$boost['fever'],'blocked'=>$blocked,'substituted'=>$substituted,'scores_before'=>$currentScores,'shields_before'=>$currentShields,'scores_after'=>$scoreAfter,'shields_after'=>$shieldsAfter,'score_week'=>$spinDay,'reward_id'=>$id,'label'=>MondoPlay_V2_Wheel::LABELS[$p['id']]];
      if(in_array($kind,['attack','steal'],true)){
       $entry['skill_key']=mp2_r92_skill($team,$kind,$p['id'],$combat_rank,$id);
-      if($blocked&&get_option('mp2_r92_counter_enabled','1')==='1'){
+      if($blocked&&(int)get_option('mp2_r92_counter_enabled',1)===1){
        $counter=mp2_r92_counter_plan($entry['skill_key'],$team,$scoreAfter,$shieldsAfter);
        $entry['combat_initial']=['scores_after'=>$scoreAfter,'shields_after'=>$shieldsAfter];
        // A counter is a team action, not another spin or reward. Debit uses the original ledger.
@@ -246,12 +256,12 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
         // A defender's steal belongs to the team, never the triggering attacker's personal balance.
         if($counter['type']==='steal')mp2_live14_event(0,$week,'mission',$id,'team_points_'.$other,$counter['amount']);
        }
-       $entry['scores_after']=mp2_week_scores($spinDay);
-       $entry['shields_after']=['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')];
+       $counterAfter=mp2_r94_battle_snapshot($spinDay);$entry['scores_after']=$counterAfter['scores'];$entry['shields_after']=$counterAfter['shields'];
+       mp2_r94_verify_settlement($counterAfter);
        $expected=$scoreAfter;$expectedShields=$shieldsAfter;
        if($counter['blocked'])$expectedShields[$team]--;else{$expected[$team]-=$counter['amount'];if($counter['type']==='steal')$expected[$other]+=$counter['amount'];}
        if($entry['scores_after']!==$expected||$entry['shields_after']!==$expectedShields)throw new RuntimeException('Chưa đồng bộ được phản đòn. Lượt được giữ nguyên.');
-       $entry['counter_result']=array_merge($counter,['id'=>$counter['type']==='steal'?'s20':($counter['base_amount']>=46?'a50':'a20'),'label'=>'Phản đòn','is_counter'=>true,'counter_of'=>$id,'scores_after'=>$entry['scores_after'],'shields_after'=>$entry['shields_after'],'score_week'=>$spinDay]);
+       $entry['counter_result']=array_merge($counter,['id'=>$counter['type']==='steal'?'s20':($counter['base_amount']>=46?'a50':'a20'),'label'=>'Phản đòn','is_counter'=>true,'counter_of'=>$id,'scores_before'=>$scoreAfter,'shields_before'=>$shieldsAfter,'scores_after'=>$entry['scores_after'],'shields_after'=>$entry['shields_after'],'score_week'=>$spinDay]);
       }
      }
      $out[]=$entry;
@@ -269,8 +279,8 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
    if(!$row||$wpdb->last_error)throw new RuntimeException('Giao dịch đã ghi nhận; chưa đọc được phần thưởng.');
    $r['reward']=$row;if($r['type']==='gift')$r['label']=mptr_snack_name((int)$row['value']);
   }unset($r);
-  $scores=mp2_week_scores();$state=mptr_state();$state['scores']=$scores;if(function_exists('mp2_screen_live_weeks')){$ledger=mp2_screen_live_weeks($uid,$state['weeks']??[]);$state['weeks']=$ledger['weeks'];$state['balance']=$ledger['balance'];$state['balance_verified']=$ledger['valid'];}
-  return ['results'=>$out,'state'=>$state,'scores'=>$scores,'score_week'=>mptr_week(),'shields'=>['dog'=>mp2_live14_shields('dog'),'cat'=>mp2_live14_shields('cat')]];
+  $battle=mp2_r94_battle_snapshot();$scores=$battle['scores'];$state=mptr_state();$state['scores']=$scores;$state['shields']=$battle['shields'];if(function_exists('mp2_screen_live_weeks')){$ledger=mp2_screen_live_weeks($uid,$state['weeks']??[]);$state['weeks']=$ledger['weeks'];$state['balance']=$ledger['balance'];$state['balance_verified']=$ledger['valid'];}
+  return ['results'=>$out,'state'=>$state,'scores'=>$scores,'score_week'=>$battle['score_week'],'shields'=>$battle['shields']];
  });
 }
 add_action('wp_ajax_mp2_live14_spin',function(){
