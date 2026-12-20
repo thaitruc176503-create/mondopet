@@ -1,7 +1,7 @@
-/* MondoPlay: owner-supplied looping soundtrack and original procedural sound effects. */
+/* MondoPlay: Run Amok — Kevin MacLeod (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) and original procedural sound effects. */
 (()=>{'use strict';
 let ctx=null,master=null,music=null,fx=null,enabled=false,lastDuck=0,mediaNode=null,playPending=false,duckTimer=null;
-const bg=new Audio('https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-background.mp3');bg.loop=true;bg.preload='none';bg.volume=.43;bg.setAttribute('playsinline','');
+const bg=new Audio('https://mondopet.shopping/wp-content/uploads/2026/12/mondoplay-run-amok-kevin-macleod.mp3');bg.loop=true;bg.preload='auto';bg.volume=.28;bg.setAttribute('playsinline','');
 const voices=new Set();
 const hz=n=>440*Math.pow(2,(n-69)/12);
 function voice(f,to,d,t,shape,vol,bus){
@@ -13,15 +13,15 @@ function voice(f,to,d,t,shape,vol,bus){
  o.connect(g).connect(bus);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect()};o.start(t);o.stop(end+.012);
 }
 function halt(){
- bg.pause();clearTimeout(duckTimer);duckTimer=null;bg.volume=mediaNode?1:.43;
+ bg.pause();clearTimeout(duckTimer);duckTimer=null;bg.volume=mediaNode?1:.28;
  for(const o of voices){try{o.stop()}catch(e){}}voices.clear();
 }
 function start(){
  if(!enabled||document.hidden)return;
  try{
   const A=window.AudioContext||window.webkitAudioContext;
-  if(A&&!ctx){ctx=new A();master=ctx.createGain();music=ctx.createGain();fx=ctx.createGain();master.gain.value=1.05;music.gain.value=.43;fx.gain.value=1.0;music.connect(master);fx.connect(master);const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-7;limiter.knee.value=5;limiter.ratio.value=10;limiter.attack.value=.003;limiter.release.value=.10;master.connect(limiter);limiter.connect(ctx.destination);
-   try{mediaNode=ctx.createMediaElementSource(bg);mediaNode.connect(music);bg.volume=1}catch(e){bg.volume=.43}
+  if(A&&!ctx){ctx=new A();master=ctx.createGain();music=ctx.createGain();fx=ctx.createGain();master.gain.value=1.05;music.gain.value=.28;fx.gain.value=1.0;music.connect(master);fx.connect(master);const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-7;limiter.knee.value=5;limiter.ratio.value=10;limiter.attack.value=.003;limiter.release.value=.10;master.connect(limiter);limiter.connect(ctx.destination);
+   try{mediaNode=ctx.createMediaElementSource(bg);mediaNode.connect(music);bg.volume=1}catch(e){bg.volume=.28}
   }
   if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});
  }catch(e){}
@@ -32,7 +32,7 @@ function hit(f,to,ms,delay=0,shape='triangle',v=.12){if(!ctx||!enabled||document
 function play(kind){
  if(!enabled||document.hidden)return;start();if(!ctx)return;
  try{
-  const t=ctx.currentTime;if(!['tap','menu','close'].includes(kind)){lastDuck=t+.65;music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(.22,t,.025);music.gain.setTargetAtTime(.43,lastDuck,.14);if(!mediaNode){bg.volume=.22;clearTimeout(duckTimer);duckTimer=setTimeout(()=>{bg.volume=.43},650);}}
+  const t=ctx.currentTime;if(!['tap','menu','close'].includes(kind)){lastDuck=t+.65;music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(.11,t,.025);music.gain.setTargetAtTime(.28,lastDuck,.14);if(!mediaNode){bg.volume=.11;clearTimeout(duckTimer);duckTimer=setTimeout(()=>{bg.volume=.28},650);}}
   if(kind==='tap'){hit(830,470,65,0,'triangle',.18);hit(1250,850,35,32,'sine',.06)}
   else if(kind==='dog'){hit(290,520,90,0,'triangle',.10);hit(230,110,100,68,'triangle',.12);hit(310,480,65,155,'sine',.055)}
   else if(kind==='cat'){hit(680,880,95,0,'sine',.09);hit(880,420,180,83,'triangle',.075);hit(520,310,70,245,'sine',.035)}
@@ -70,4 +70,5 @@ function ticks(ms){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();else if(enabled)start()});
 window.addEventListener('pagehide',halt);
 window.MP2Audio={set,play,ticks,cheer};
+try{enabled=localStorage.getItem('mp2-sound')!=='off'}catch{enabled=true}if(enabled)start();
 })();
