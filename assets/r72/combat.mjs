@@ -1931,25 +1931,60 @@ r8Shield=function(t,p,a){
 };
 
 
-// R9.3 direct native-resolution sprites. No intermediate 340px canvas, hybrid
-// resampling, or patchwork mesh. The same calibrated dimensions/pivot apply to
-// idle, reward, ranged, melee and defensive poses.
+// R9.6: original-resolution articulated poses. The direct mesh is drawn
+// from the authored image straight into the final DPR canvas, not the old
+// 340px intermediate texture. Feet and strike frames remain anchored.
+function r96Triangle(im,src,dst,overlap){
+ const [p,q,r]=src,[P,Q,R]=dst,ax=q[0]-p[0],ay=q[1]-p[1],bx=r[0]-p[0],by=r[1]-p[1],det=ax*by-ay*bx;
+ if(Math.abs(det)<1e-8)return;
+ const a=((Q[0]-P[0])*by-(R[0]-P[0])*ay)/det,b=((Q[1]-P[1])*by-(R[1]-P[1])*ay)/det,cx=((R[0]-P[0])*ax-(Q[0]-P[0])*bx)/det,d=((R[1]-P[1])*ax-(Q[1]-P[1])*bx)/det;
+ const tx=P[0]-a*p[0]-cx*p[1],ty=P[1]-b*p[0]-d*p[1],mx=(P[0]+Q[0]+R[0])/3,my=(P[1]+Q[1]+R[1])/3;
+ g.save();g.beginPath();
+ for(let i=0;i<3;i++){const v=dst[i],dx=v[0]-mx,dy=v[1]-my,l=Math.hypot(dx,dy)||1,x=v[0]+overlap*dx/l,y=v[1]+overlap*dy/l;i?g.lineTo(x,y):g.moveTo(x,y);}
+ g.closePath();g.clip();g.transform(a,b,cx,d,tx,ty);g.drawImage(im,0,0);g.restore();
+}
+function r96WarpNative(t,p,m,a){
+ const {warp}=livingSkin(t,p,m,a),{im,b,w,h,px,py}=m;
+ // 5x5 cells, with a shared vertex grid. Fine movement without hundreds of
+ // tiny resamples, no global stretching and no second offscreen raster.
+ const N=5,grid=[],sw=b[4]-b[2],sh=b[5]-b[3];
+ const overlap=Math.min(.60,1.1/Math.max(1,Math.min(c.width/W,c.height/H*aspectFix())));
+ for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
+  const x=i/N,y=j/N,[u,v]=warp(x,y);
+  grid.push({src:[b[2]+x*sw,b[3]+y*sh],dst:[(x+clamp((u-x)*1.35,-.024,.024)-px)*w,(y+clamp((v-y)*1.35,-.024,.024)-py)*h]});
+ }
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+  const A=grid[j*(N+1)+i],B=grid[j*(N+1)+i+1],C=grid[(j+1)*(N+1)+i+1],D=grid[(j+1)*(N+1)+i];
+  for(const tri of [[A,B,C],[A,C,D]])r96Triangle(im,tri.map(x=>x.src),tri.map(x=>x.dst),overlap);
+ }
+}
+const r96IdleSource=r82Idle;
+r82Idle=function(t,clock){
+ if(!R843_IDLE_READY||reduced())return r96IdleSource(t,clock);
+ const cycle=(clock+R82_IDLE[t])%6300;
+ // One consistent standing model; a short real eyelid frame rather than
+ // jumping between independently drawn breathing poses.
+ return cycle>=2330&&cycle<2460?'new/idle-2':'new/idle-0';
+};
 function r93DrawBoss(t,p,alpha=1){
  let frame=null;
  if(p.skillSprite){
   const m=skillMeasure(t,p.skillSprite,p);
-  if(m)frame={im:m.im,b:[m.im.width,m.im.height,0,0,m.im.width,m.im.height],w:m.w,h:m.h,px:m.px,py:m.py};
+  if(m)frame={im:m.im,key:p.skillSprite,b:[m.im.width,m.im.height,0,0,m.im.width,m.im.height],w:m.w,h:m.h,px:m.px,py:m.py};
  }
  if(!frame){
   const key=r8Pose(t,p),im=R8_IMAGES[t+'/'+key]||R8_IMAGES[t+'/new/neutral'];
   if(!im)return duoBasePet(t,p,alpha);
-  const m=r81Metrics(t,key,p);frame={im,b:m.b,w:m.w,h:m.h,px:m.pivotX,py:m.pivotY};
+  const m=r81Metrics(t,key,p);frame={im,key,b:m.b,w:m.w,h:m.h,px:m.pivotX,py:m.pivotY};
  }
- const {im,b,w,h,px,py}=frame;
+ const {im,b,w,h,px,py}=frame,combat=action?.kind==='attack'?action:null;
+ const rigid=p.skillSprite||p.rigid||p.reactionStage||!living.motion||reduced()||alpha<.99;
  g.save();g.globalAlpha=alpha;g.translate(p.x,p.y-p.lift);g.scale(p.skillFlip?-1:1,aspectFix());
  if(p.labRot&&!reduced())g.rotate(p.labRot);
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- g.drawImage(im,b[2],b[3],b[4]-b[2],b[5]-b[3],-w*px,-h*py,w,h);g.restore();
+ if(!rigid)r96WarpNative(t,p,frame,combat);
+ else g.drawImage(im,b[2],b[3],b[4]-b[2],b[5]-b[3],-w*px,-h*py,w,h);
+ g.restore();
 }
 pet=r93DrawBoss;
 labPet=r93DrawBoss;
