@@ -292,7 +292,7 @@ function shard(x,y,s,rot,col,a){g.save();g.translate(x,y);g.rotate(rot);g.global
 
 
 function label(t,x,y,size,col,a){g.save();g.globalAlpha=a;g.translate(x,y);g.scale(1,aspectFix());g.font=`1000 ${size}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle='#23152d';g.lineWidth=4;g.strokeText(t,0,0);g.fillStyle=col;g.fillText(t,0,0);g.restore()}
-function resizeArena(){const game=$('game'),view=$('view');if(!game||!view||!view.clientWidth||!view.clientHeight)return;const w=view.clientWidth,h=view.clientHeight,d=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1300000/(w*h)));aspectRatio=(w/W)/(h/H);wideArena=matchMedia('(min-aspect-ratio: 6/5)').matches;arenaPetScale=wideArena?Math.min(.91,.83/aspectRatio):.91;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const week=$('week');if(week){const rect=view.getBoundingClientRect(),y=wideArena?6:week.getBoundingClientRect().bottom-rect.top+4;game.style.setProperty('--ribbon-top',Math.round(y)+'px');const controls=game.querySelector('.controls'),ribbon=game.querySelector('.ribbon');if(controls)groundY=wideArena?H*.78:Math.min(H*.77,(controls.getBoundingClientRect().top-rect.top-12)/h*H);if(ribbon){const bottom=(ribbon.getBoundingClientRect().bottom-rect.top+8)/h*H;machineScale=wideArena?.78:clamp((groundY-49*aspectFix()-bottom)/(280*aspectFix()),.55,.9)}}}
+function resizeArena(){const game=$('game'),view=$('view');if(!game||!view||!view.clientWidth||!view.clientHeight)return;const w=view.clientWidth,h=view.clientHeight,d=Math.min(3,window.devicePixelRatio||1,Math.sqrt(2200000/(w*h)));aspectRatio=(w/W)/(h/H);wideArena=matchMedia('(min-aspect-ratio: 6/5)').matches;arenaPetScale=wideArena?Math.min(.91,.83/aspectRatio):.91;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const week=$('week');if(week){const rect=view.getBoundingClientRect(),y=wideArena?6:week.getBoundingClientRect().bottom-rect.top+4;game.style.setProperty('--ribbon-top',Math.round(y)+'px');const controls=game.querySelector('.controls'),ribbon=game.querySelector('.ribbon');if(controls)groundY=wideArena?H*.78:Math.min(H*.77,(controls.getBoundingClientRect().top-rect.top-12)/h*H);if(ribbon){const bottom=(ribbon.getBoundingClientRect().bottom-rect.top+8)/h*H;machineScale=wideArena?.78:clamp((groundY-49*aspectFix()-bottom)/(280*aspectFix()),.55,.9)}}}
 if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(resizeArena);ro.observe($('game'));for(const el of document.querySelectorAll('#game .controls,#game .ribbon,#week'))ro.observe(el)}
 window.addEventListener('resize',resizeArena);
 function goldenAura(t,p,front=false){
@@ -1232,7 +1232,7 @@ const duoBasePet=pet;pet=(t,p,alpha=1)=>{if(!duoDraw(t,p,alpha))duoBasePet(t,p,a
 const duoBaseLabPet=labPet;labPet=(t,p,alpha=1)=>{if(!duoDraw(t,p,alpha))duoBaseLabPet(t,p,alpha);};
 // Render painted ice/fire forms at contact positions; no new damage, hits or points.
 function duoEffect(im,x,y,w,h,alpha=1,rot=0){if(!im||alpha<=0||w<=0||h<=0)return;g.save();g.globalAlpha=clamp(alpha);g.translate(x,y);g.scale(1,aspectFix());g.rotate(rot);g.drawImage(im,-w/2,-h/2,w,h);g.restore();}
-function duoCinematicBackdrop(a){if(!duoBg)return festival(a);g.drawImage(duoBg,-12,-8,W+24,H+16);if(a){let col=a.team==='dog'?'#1a386344':'#6b241a44';g.fillStyle=col;g.fillRect(-12,-8,W+24,H+16);}}
+function duoCinematicBackdrop(a){festival(a);if(a?.kind==='attack'){g.save();g.fillStyle='rgba(8,16,30,.40)';g.fillRect(-15,-15,W+30,H+30);g.restore();}}
 const duoOldUltimate=labUltimateFX,duoOldImpact=labImpact;
 labUltimateFX=(a,ps,dt,behind)=>{
  if(!duoReady||!duoFX[a.team])return duoOldUltimate(a,ps,dt,behind);
@@ -1342,7 +1342,7 @@ function skillPoint(t,p){
 }
 function skillTarget(t,p){let m=r81Metrics(t,'new/neutral',p);return {x:p.x+dir(t)*m.w*.27,y:p.y-p.lift-m.h*.48*aspectFix()};}
 function illusionStageShift(a,dt){return a?.team==='cat'&&a.s.id==='illusion'&&!a.blocked?55*skillEase(dt/280)*(1-skillEase((dt-a.hitTimes.at(-1)-100)/Math.max(1,a.duration-a.hitTimes.at(-1)-100))):0;}
-function skillScaledPose(t,a){const p=skillBasePose(t,a);if(t==='dog'&&labMode==='new'&&living.motion&&!reduced())p.w*=1.15*LAIKY_SIZE_MULTIPLIER;return p;}
+function skillScaledPose(t,a){const p=skillBasePose(t,a);if(labMode==='new')p.w=r81Metrics(t,'new/neutral',p).w;return p;}
 function skillPose(t,a){
  let p=skillScaledPose(t,a);
  if(!skillReady||!a||a.kind!=='attack'||labMode!=='new')return p;
@@ -1636,7 +1636,7 @@ render=function(){
  g.setTransform(c.width/W,0,0,c.height/H,0,0);duoCinematicBackdrop(a);
  let shake=living.camera&&age>=0&&age<170?Math.sin(age*.084)*(1-age/170)*(ult&&a.done===a.hitTimes.length?3.7:2.1):0;
  g.save();g.translate(shake,shake*.21);
- impactLightStage(a,ps,dt,e);
+ // R9.3: darken the same arena only; no stage-wide color wash.
  if(living.fx){skillFX(a,ps,dt,true);impactExtra(a,ps,dt,true);statusFX(other(a.team),rp[other(a.team)],a,dt,true);}
  for(const t of ['dog','cat']){const p=rp[t];shadow(p.x,p.y+1,p.w*(1-Math.min(.22,p.lift*.01)),.39);}
  if(living.fx)skillGhosts(a,ps,dt);
@@ -1811,18 +1811,16 @@ Promise.all(bodyAtlasNames.map(n=>duoLoad('impact-'+n+'.png'))).then(ims=>{
  bodyAtlasNames.forEach((n,i)=>bodyAtlas[n]=ims[i]);bodyAtlasReady=true;
 }).catch(e=>{bodyAtlasError=e.message;console.error(e)});
 const LAIKY_SIZE_MULTIPLIER=1.18;
-function bodyHeight(t){return (t==='dog'?152.95*LAIKY_SIZE_MULTIPLIER:133)*arenaPetScale;}
-// Room for the larger Laiky without shifting Mơ or the OLD comparison.
-anchor.dog=108;
-// One size per boss, independent of pose/bounding box or hit duration.
-// Legacy ready tiles were authored at a smaller raster density; correct them once.
-const bodySourceCorrection={dog:{ready:1.13},cat:{ready:1.17}};
+function bodyHeight(t){return (t==='dog'?150:118)*arenaPetScale;}
+// Preserve Laiky as the visibly larger boss, but leave more room around both.
+anchor.dog=103;
+const r93PoseHeight={crouch:.84,pounce:.80,swipe:.91,brace:.86,fall:.76,dizzy:.67,land:.91,rise:.79,cheer:1.02,cast:.97,angry:.98,'new/ult-prepare':.89,'new/ult-charge':.95,'new/ult-release':.98,'new/ult-recover':1};
 r81Metrics=function(t,key,p){
  if(labMode!=='new')return body90Metrics(t,key,p);
- const b=R8_BOUNDS[t+'/'+key]||R8_BOUNDS[t+'/new/neutral'],n=R8_BOUNDS[t+'/new/neutral'];
- const scale=bodyHeight(t)/(n[5]-n[3])*(bodySourceCorrection[t][key]||1);
+ const b=R8_BOUNDS[t+'/'+key]||R8_BOUNDS[t+'/new/neutral'];
+ const h=bodyHeight(t)*(r93PoseHeight[key]??1);
  const [pivotX,pivotY,hitX,hitY]=R82_MARKS[t][key]||R82_MARKS[t]['new/neutral'];
- return {b,w:(b[4]-b[2])*scale,h:(b[5]-b[3])*scale,pivotX,pivotY,hitX,hitY};
+ return {b,w:h*(b[4]-b[2])/(b[5]-b[3]),h,pivotX,pivotY,hitX,hitY};
 };
 // Each separately authored melee frame has a fixed source-density calibration,
 // preserving the source aspect ratio. No dynamic fit, stretch or squash.
@@ -1932,6 +1930,33 @@ r8Shield=function(t,p,a){
  g.save();g.globalAlpha*=q.alpha;g.translate(aim.x+dir(t)*8,aim.y);g.scale(1,aspectFix());g.drawImage(im,-w/2,-h/2,w,h);g.restore();
 };
 
+
+// R9.3 direct native-resolution sprites. No intermediate 340px canvas, hybrid
+// resampling, or patchwork mesh. The same calibrated dimensions/pivot apply to
+// idle, reward, ranged, melee and defensive poses.
+function r93DrawBoss(t,p,alpha=1){
+ let frame=null;
+ if(p.skillSprite){
+  const m=skillMeasure(t,p.skillSprite,p);
+  if(m)frame={im:m.im,b:[m.im.width,m.im.height,0,0,m.im.width,m.im.height],w:m.w,h:m.h,px:m.px,py:m.py};
+ }
+ if(!frame){
+  const key=r8Pose(t,p),im=R8_IMAGES[t+'/'+key]||R8_IMAGES[t+'/new/neutral'];
+  if(!im)return duoBasePet(t,p,alpha);
+  const m=r81Metrics(t,key,p);frame={im,b:m.b,w:m.w,h:m.h,px:m.pivotX,py:m.pivotY};
+ }
+ const {im,b,w,h,px,py}=frame;
+ g.save();g.globalAlpha=alpha;g.translate(p.x,p.y-p.lift);g.scale(p.skillFlip?-1:1,aspectFix());
+ if(p.labRot&&!reduced())g.rotate(p.labRot);
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ g.drawImage(im,b[2],b[3],b[4]-b[2],b[5]-b[3],-w*px,-h*py,w,h);g.restore();
+}
+pet=r93DrawBoss;
+labPet=r93DrawBoss;
+livingPet=(t,p,a)=>r93DrawBoss(t,p);
+r82HitPoint=function(t,p){
+ const m=r81Metrics(t,r8Pose(t,p),p);return {x:p.x+(m.hitX-m.pivotX)*m.w,y:p.y-p.lift+(m.hitY-m.pivotY)*m.h*aspectFix()};
+};
 function fromResult(r,i,t){if(r.actor_team==='dog'||r.actor_team==='cat')t=r.actor_team;const kind=r.type==='steal'||r.type==='attack'?'attack':r.type==='extra_spin'?'points':r.type;let s=null,crit=false;if(kind==='attack'){const pool=skills[t].filter(x=>r.type==='steal'?x.steal:!x.steal),id=Number(r.reward_id)||i;const rank=['critical','ultimate','strong'].includes(r.combat_rank)?r.combat_rank:null;crit=r.id==='a50'&&(rank?rank==='critical':!r.blocked&&Number(r.amount)>Number(r.base_amount||50)&&!!(r.fever||r.comeback));const ultimate=r.id==='a50'&&(rank?rank!=='strong':crit||id%2===0);const tier=r.id==='a50'?1:0;const choices=pool.filter(x=>x.tier===tier);s=r.type==='steal'?pool[0]:ultimate?pool.find(x=>x.tier===2):choices[id%choices.length];if(typeof r.skill_key==='string'&&r.skill_key.startsWith(t+'/'))s=pool.find(x=>t+'/'+x.id===r.skill_key)||s}return {kind,team:t,s,crit,isCounter:!!r.is_counter,extraSpin:r.type==='extra_spin',fever:!!r.fever,comeback:!!r.comeback,damage:Math.max(0,Number(r.amount)||0),value:r.amount,blocked:!!r.blocked,label:r.label||r.id,reward:r.reward,scores_after:r.scores_after,shields_after:r.shields_after}}
 let skillSerial=0;
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data?.mpR72)return;const d=e.data;
