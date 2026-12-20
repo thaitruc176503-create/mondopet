@@ -33,7 +33,7 @@ function mp2_live14_health($include_batch=true){
  foreach(['mptr_award','mptr_coupon','mptr_eligible','mptr_lock','mptr_results','mptr_race_bonus','mptr_settings','mptr_snack_available','mptr_snack_product','mptr_gift_expiry','mpw_week_bounds','mptr_budget_left','mpts_state','mpe_live_weeks','mpw_customer','mpp_verified'] as $fn)if(!function_exists($fn))$errors[]='Thiếu '.$fn;
  if($errors)return $errors;
  $file=(new ReflectionFunction('mptr_race_bonus'))->getFileName();
- if(!$file||hash_file('sha256',$file)!=='5fad2aa581879b151202a4d26d4d9bf41346b97d9330bb619b95e61c604ad690')$errors[]='Phiên bản sổ điểm gốc chưa được xác minh.';
+ if(!$file||hash_file('sha256',$file)!=='02182f22068203c5d33a8d6664130a80a88770f7068cdc3f51eaaaf17e87aee9')$errors[]='Phiên bản sổ điểm gốc chưa được xác minh.';
  $tables=[mptr_table(),mpts_tables()[0],mpts_tables()[1]];if($include_batch)$tables[]=mp2_live14_table();
  foreach($tables as $t){
   $engine=$wpdb->get_var($wpdb->prepare('SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s',$t));
@@ -74,7 +74,7 @@ function mp2_live14_score_query($sql){
 }
 // Never perform option reads or nested queries from a database query filter.
 // Pure exact-match SQL transformation; never calls options or the database.
-if(mp2_live14_enabled())add_filter('query','mp2_live14_score_query',20);
+// R9.5: the legacy weekly result calls the canonical aggregate directly. Never rely on SQL rewriting.
 function mp2_live14_event($uid,$week,$kind,$slot,$prize,$value){
  global $wpdb;
  $ok=$wpdb->insert(mptr_table(),['user_id'=>$uid,'week'=>$week,'kind'=>$kind,'slot'=>$slot,'prize'=>$prize,'value'=>$value,'cost'=>0,'status'=>'issued','created_at'=>current_time('mysql',true)]);
@@ -225,7 +225,7 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
       else{
        $actual=min($amount,max(0,(int)$currentScores[$other]));
        if($wpdb->last_error)throw new RuntimeException('Chưa đọc được điểm đội.');
-       if($actual)mp2_live14_event($uid,$week,'mission',2000000+$slot,'team_debit_'.$other,$actual);
+       if($actual)mp2_live14_event($uid,$week,'mp2_debit',2000000+$slot,'team_debit_'.$other,$actual);
        if($kind==='steal'){$prize='team_points_'.$team;$value=$actual;}
       }
      }else throw new RuntimeException('Kết quả không hợp lệ.');
@@ -252,7 +252,7 @@ function mp2_live14_play($uid,$week,$count,$request,$reconcile=false){
        // A counter is a team action, not another spin or reward. Debit uses the original ledger.
        if($counter['blocked'])mp2_live14_event($uid,$week,'mp2_shield',3000000+$slot,'shield_use_'.$team,1);
        elseif($counter['amount']){
-        mp2_live14_event($uid,$week,'mission',3000000+$slot,'team_debit_'.$team,$counter['amount']);
+        mp2_live14_event($uid,$week,'mp2_debit',3000000+$slot,'team_debit_'.$team,$counter['amount']);
         // A defender's steal belongs to the team, never the triggering attacker's personal balance.
         if($counter['type']==='steal')mp2_live14_event(0,$week,'mission',$id,'team_points_'.$other,$counter['amount']);
        }

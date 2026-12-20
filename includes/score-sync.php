@@ -9,25 +9,30 @@ function mp2_r94_battle_snapshot($week=null){
    SELECT team,COUNT(*) score_delta,0 shield_delta FROM $daily WHERE day BETWEEN %s AND %s AND team IN ('dog','cat') GROUP BY team
    UNION ALL
    SELECT RIGHT(prize,3) team,SUM(CASE WHEN prize IN ('team_debit_dog','team_debit_cat') THEN -CAST(value AS SIGNED) ELSE CAST(value AS SIGNED) END) score_delta,0 shield_delta FROM $t
-   WHERE status='issued' AND prize IN ('team_points_dog','team_points_cat','team_debit_dog','team_debit_cat') AND ((kind IN ('spin','mission') AND created_at >= %s AND created_at < %s) OR (kind='daily' AND week=%s)) GROUP BY RIGHT(prize,3)
+   WHERE status='issued' AND (
+     (prize IN ('team_points_dog','team_points_cat') AND ((kind IN ('spin','mission') AND created_at >= %s AND created_at < %s) OR (kind='daily' AND week=%s)))
+     OR (prize IN ('team_debit_dog','team_debit_cat') AND kind='mp2_debit' AND created_at >= %s AND created_at < %s)
+   ) GROUP BY RIGHT(prize,3)
    UNION ALL
    SELECT RIGHT(prize,3) team,0 score_delta,SUM(CASE WHEN prize IN ('shield_add_dog','shield_add_cat') THEN CAST(value AS SIGNED) ELSE -CAST(value AS SIGNED) END) shield_delta FROM $t
    WHERE kind='mp2_shield' AND status='issued' AND prize IN ('shield_add_dog','shield_add_cat','shield_use_dog','shield_use_cat') AND created_at >= %s AND created_at < %s GROUP BY RIGHT(prize,3)
  ) mp_battle GROUP BY team";
- $rows=$wpdb->get_results($wpdb->prepare($sql,$week,mptr_end($week),$a,$b,$week,$a,$b),ARRAY_A);
+ $rows=$wpdb->get_results($wpdb->prepare($sql,$week,mptr_end($week),$a,$b,$week,$a,$b,$a,$b),ARRAY_A);
  if($wpdb->last_error||!is_array($rows))throw new RuntimeException('Chưa đồng bộ được điểm và khiên.');
  $scores=['dog'=>0,'cat'=>0];$shields=['dog'=>0,'cat'=>0];
  foreach($rows as $row){$team=$row['team'];if(isset($scores[$team])){$scores[$team]=(int)$row['score'];$shields[$team]=max(0,(int)$row['shields']);}}
  return ['score_week'=>$week,'scores'=>$scores,'shields'=>$shields];
 }
-function mp2_week_scores($week=null){return mp2_r94_battle_snapshot($week)['scores'];}
+// Grandfather all pre-R9.5 mission debits; no rows are changed or deleted.
+function mp2_r95_team_totals($week=null){return mp2_r94_battle_snapshot($week)['scores'];}
+function mp2_week_scores($week=null){return mp2_r95_team_totals($week);}
 function mp2_r94_verify_settlement($snapshot){
  global $wpdb;$legacy=mptr_results($snapshot['score_week']);
  if($wpdb->last_error||!isset($legacy['scores']['dog'],$legacy['scores']['cat'])||['dog'=>(int)$legacy['scores']['dog'],'cat'=>(int)$legacy['scores']['cat']]!==$snapshot['scores'])throw new RuntimeException('Sổ điểm tuần chưa đồng bộ. Lượt được giữ nguyên.');
 }
 function mp2_r94_battle_read(){
  nocache_headers();
- try{$snapshot=mp2_r94_battle_snapshot();$snapshot['shields']['cap']=(int)mp2_live14_config()['legacy_limits']['shield_cap'];wp_send_json_success($snapshot);}
+ try{$snapshot=mp2_r94_battle_snapshot();$snapshot['shields']['cap']=(int)mp2_live14_config()['legacy_limits']['shield_cap'];$settlement=mptr_results($snapshot['score_week']);$snapshot['settlement_synced']=isset($settlement['scores'])&&$settlement['scores']===$snapshot['scores'];$snapshot['score_revision']='r95';wp_send_json_success($snapshot);}
  catch(Throwable $e){wp_send_json_error(['message'=>'Chưa đồng bộ được điểm và khiên.'],503);}
 }
 add_action('wp_ajax_mp2_r94_battle_read','mp2_r94_battle_read');
